@@ -394,6 +394,12 @@ export const galleryData = [
         url: alpsEpisodes.triglav.youtubeUrl,
       },
       {
+        id: alpsEpisodes.grossglockner.youtubeId,
+        title: alpsEpisodes.grossglockner.title,
+        label: 'Odcinek 2/5',
+        url: alpsEpisodes.grossglockner.youtubeUrl,
+      },
+      {
         "id": "l3KltGrKz2U",
         "title": "Across the Alps",
         "label": "Zwiastun",

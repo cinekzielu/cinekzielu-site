@@ -1,4 +1,4 @@
-import { alpsStory, alpsStoryHash } from './alpsStory.js'
+import { alpsStory, alpsStoryHash, alpsSummitChapter } from './alpsStory.js'
 
 // Author-confirmed visits (August 2026); coordinates and activity facts are
 // shared with the published story. These points do not describe a GPS route.
@@ -12,7 +12,7 @@ export const alpsPlaces = alpsStory.map(chapter => ({
   parent: countryByPeak[chapter.id], altitude: `${chapter.altitude} m`,
   lat: chapter.lat, lng: chapter.lng, icon: 'mountain', related: ['alpy'],
   coordinateSource: `https://www.openstreetmap.org/node/${chapter.osmNode}`,
-  ...(chapter.episode ? { chapter: { videoId: chapter.episode.youtubeId, ...chapter.episode.chapters.find(part => part.title === chapter.title) } } : {}),
+  ...(chapter.episode ? { chapter: { videoId: chapter.episode.youtubeId, ...alpsSummitChapter(chapter) } } : {}),
   description: `${chapter.country} · Across the Alps 2026. ${chapter.id === 'grauspitz' ? 'Vorder Grauspitz.' : 'Szczyt zdobyty podczas sierpniowej wyprawy.'}`,
   visit: {
     year: '2026', expeditionId: 'alpy-2026', number: chapter.number,
