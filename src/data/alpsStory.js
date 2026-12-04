@@ -58,5 +58,7 @@ export const alpsTotals = { peaks: 5, countries: 5, participants: 4, distance: 1
 export const alpsLocations = alpsStory.map(({ id, title, lat, lng, osmNode }) => ({ id, name: title, lat, lng, icon: 'mountain', coordinateSource: `https://www.openstreetmap.org/node/${osmNode}` }))
 export const alpsLocationById = Object.fromEntries(alpsLocations.map(point => [point.id, point]))
 export const alpsStoryHash = chapter => `#alpy-${chapter.id}`
+export const alpsSummitChapter = ({ episode, title }) =>
+  episode?.chapters.find(part => part.title.toLowerCase() === title.toLowerCase())
 // Preserve links to the first local draft after its editorial restructuring.
 export const alpsLegacyChapters = { skaly: 'triglav', doliny: 'grossglockner', jezioro: 'dufourspitze', snieg: 'dufourspitze', lodowiec: 'dufourspitze', zielen: 'grauspitz', swiatlo: 'zugspitze' }

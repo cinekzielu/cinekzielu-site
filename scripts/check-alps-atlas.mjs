@@ -18,6 +18,7 @@ const expected = [
 ]
 assert.equal(alpsCountryIds.length, 5)
 assert.equal(alpsPlaces.length, 5)
+const released = { triglav: 'C8weHwRNLiE', grossglockner: '6PYhYehoKeA' }
 for (const [id, country, distance, ascent, movingTime] of expected) {
   const node = atlasNodeById[id], chapter = alpsStory.find(item => item.id === id)
   assert.equal(node.parent, country)
@@ -35,8 +36,8 @@ for (const [id, country, distance, ascent, movingTime] of expected) {
   const current = getAtlasMaterials(id, '2026')
   assert.deepEqual(current.galleries.map(item => item.id), ['alpy-2026'])
   assert.equal(current.photoCount, 52, 'Whole-trip gallery counted once')
-  assert.deepEqual(current.films.map(film => film.youtubeId), id === 'triglav' ? ['C8weHwRNLiE'] : [], 'Only the confirmed Triglav episode is released')
-  assert.equal(getAtlasMaterials(country, '2026').films[0].youtubeId, id === 'triglav' ? 'C8weHwRNLiE' : 'l3KltGrKz2U')
+  assert.deepEqual(current.films.map(film => film.youtubeId), released[id] ? [released[id]] : [], 'Only confirmed episodes appear at the matching summit')
+  assert.equal(getAtlasMaterials(country, '2026').films[0].youtubeId, released[id] || 'l3KltGrKz2U')
   assert.equal(getAtlasMaterials(country, '2026').photoCount, 52)
   assert(searchSite(`${node.name} 2026`).some(item => item.id === `place:${id}`))
   assert(searchSite(node.name).some(item => item.id === 'expedition:alpy-2026'))

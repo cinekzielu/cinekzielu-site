@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
-import { filmCatalog, filterFilms } from '../src/data/filmCatalog.js'
+import { filmCatalog, filterFilms, findFilm } from '../src/data/filmCatalog.js'
 import { defaultFilmFilters, filmLengths, filmDurationSeconds, readFilmFilters, filmLibraryHref, filterFilmLibrary } from '../src/data/filmLibrary.js'
 import { searchSite } from '../src/data/siteSearch.js'
-import { getAtlasMaterials, atlasNodeById } from '../src/data/atlasContent.js'
+import { getAtlasMaterials, atlasNodeById, atlasFilmLibraryHref } from '../src/data/atlasContent.js'
+import { homeUpdates } from '../src/data/homeUpdates.js'
 import { getDestination } from '../src/data/destinations.js'
 import { resolveFilmLink } from '../src/data/videoPlayer.js'
 
@@ -44,4 +45,34 @@ assert.deepEqual(result.actions.filter(action => action.href.startsWith('/trasy'
 assert(!searchSite('Dufourspitze').some(item => item.id === 'film:C8weHwRNLiE'))
 assert.deepEqual(triglav[0].chapters.map(part => part.seconds), [0,57,207,615,1478,2282])
 assert(triglav[0].chapters.every(part => part.seconds < filmDurationSeconds(triglav[0].duration)))
+const grossglockner = findFilm('grossglockner')
+assert.equal(grossglockner.youtubeId, '6PYhYehoKeA')
+assert.equal(filmCatalog.filter(film => film.youtubeId === grossglockner.youtubeId).length, 1)
+assert.equal(grossglockner.publishedAt, '2026-12-03')
+assert.equal(filmDurationSeconds(grossglockner.duration), 2944)
+assert.equal(grossglockner.series, 'Across the Alps · 02/05')
+assert.equal(homeUpdates[0].href, grossglockner.youtubeUrl)
+assert.equal(atlasFilmLibraryHref('austria'), '/filmy?miejsce=austria')
+assert.equal(readFilmFilters('?miejsce=austria').region, 'austria')
+for (const region of ['austria', 'alpy']) {
+  assert.deepEqual(select({ query: 'Großglockner', format: 'film', region, length: 'ponad-40' }), [grossglockner])
+}
+for (const place of ['world', 'europe', 'alpy', 'austria', 'grossglockner']) {
+  assert(getAtlasMaterials(place, '2026').films.includes(grossglockner), place)
+}
+for (const place of ['slovenia', 'switzerland', 'triglav', 'dufourspitze']) {
+  assert(!getAtlasMaterials(place, '2026').films.includes(grossglockner), place)
+}
+assert.deepEqual(grossglockner.chapters.map(part => part.seconds), [0,18,415,914,1665,1767,2512])
+for (const part of grossglockner.chapters) {
+  assert.equal(filmDurationSeconds(part.time), part.seconds)
+  const resolved = resolveFilmLink(`${grossglockner.youtubeUrl}&t=${part.seconds}s`)
+  assert.equal(resolved.film, grossglockner)
+  assert.equal(resolved.start, part.seconds)
+}
+assert.equal(atlasNodeById.grossglockner.chapter.seconds, 1665)
+const grossglocknerResult = searchSite('Grossglockner').find(item => item.id === `film:${grossglockner.youtubeId}`)
+assert.equal(resolveFilmLink(grossglocknerResult.href).start, 1665)
+assert.equal(grossglockner.expeditionHref, '/wyprawy/alpy-2026#alpy-grossglockner')
+assert(grossglocknerResult.actions.some(action => action.href === grossglockner.galleryHref))
 console.log('PASS: format and duration combinations, hour-long films, disjoint boundaries, Polish search, country compatibility, URL round trips and invalid filter defaults.')

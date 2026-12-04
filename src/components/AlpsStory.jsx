@@ -1,5 +1,5 @@
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { alpsStory, alpsStoryGallery, alpsStoryHash, alpsTotals, alpsLocations, alpsLocationById, alpsLegacyChapters } from '../data/alpsStory'
+import { alpsStory, alpsStoryGallery, alpsStoryHash, alpsSummitChapter, alpsTotals, alpsLocations, alpsLocationById, alpsLegacyChapters } from '../data/alpsStory'
 import { ResponsivePhoto } from './ResponsivePhoto'
 import { PhotoGrid } from './PhotoGrid'
 import { FilmLink } from './SiteTools'
@@ -92,12 +92,22 @@ export function AlpsStory() {
     <div className="cz-alps-layout">
       <StoryStageNav stages={stageLinks} activeId={active} label="Etapy Across the Alps" />
       <nav className="cz-alps-rail" aria-label="Rozdziały Alp">{alpsStory.map(chapter => <a key={chapter.id} href={alpsStoryHash(chapter)} aria-current={active === chapter.id ? 'step' : undefined}><span>{chapter.number}</span><span>{chapter.title}<small>{chapter.country} · {chapter.altitude} m</small></span></a>)}<a className="cz-alps-atlas" href="#alpy-mapa">Mapa pięciu szczytów ↑</a></nav>
-      <div className="cz-alps-chapters"><aside className="cz-alps-preparation" aria-label="Przed pierwszym wejściem"><h3>Przed pierwszym wejściem</h3><StoryPhotoGroup group={alpsPhotoStory['przed-triglavem']} tripId="alpy-2026" /></aside>{alpsStory.map(chapter => <React.Fragment key={chapter.id}><section id={`alpy-${chapter.id}`} data-alps-chapter={chapter.id} tabIndex={-1} aria-labelledby={`alps-title-${chapter.id}`}>
+      <div className="cz-alps-chapters"><aside className="cz-alps-preparation" aria-label="Przed pierwszym wejściem"><h3>Przed pierwszym wejściem</h3><StoryPhotoGroup group={alpsPhotoStory['przed-triglavem']} tripId="alpy-2026" /></aside>{alpsStory.map(chapter => {
+        const summit = alpsSummitChapter(chapter)
+        return <React.Fragment key={chapter.id}><section id={`alpy-${chapter.id}`} data-alps-chapter={chapter.id} tabIndex={-1} aria-labelledby={`alps-title-${chapter.id}`}>
         <header><span className="cz-alps-number">{chapter.number} / 05</span><div><p className="cz-alps-kicker">{chapter.country} · {chapter.altitude} m n.p.m.</p><h3 id={`alps-title-${chapter.id}`}>{chapter.title}</h3></div></header>
         <p className="cz-alps-description">{chapter.description}</p>
         {chapter.episode && <div className="cz-alps-episode">
           <FilmLink className="cz-alps-episode-cover" href={chapter.episode.youtubeUrl} aria-label={`Obejrzyj: ${chapter.episode.title}`}><img src={chapter.episode.thumbnail} width="1280" height="720" loading="lazy" alt="" /><span aria-hidden="true">▷</span></FilmLink>
-          <div><p className="cz-alps-kicker">Across the Alps · Odcinek {Number(chapter.number)}/5 · {chapter.episode.duration}</p><h4>{chapter.title} {chapter.altitude} m</h4><nav aria-label={`Film z etapu ${chapter.title}`}><FilmLink href={chapter.episode.youtubeUrl}>Obejrzyj odcinek ↗</FilmLink>{chapter.episode.chapters.filter(part => part.title === chapter.title).map(part => <FilmLink key={part.seconds} href={`${chapter.episode.youtubeUrl}&t=${part.seconds}s`}>Na szczycie · {part.time} ↗</FilmLink>)}</nav></div>
+          <div>
+            <p className="cz-alps-kicker">Across the Alps · Odcinek {Number(chapter.number)}/5 · {chapter.episode.duration}</p>
+            <h4>{chapter.title} {chapter.altitude} m</h4>
+            {chapter.episode.shortDescription && <p>{chapter.episode.shortDescription}</p>}
+            <nav aria-label={`Film z etapu ${chapter.title}`}>
+              <FilmLink href={chapter.episode.youtubeUrl}>Obejrzyj odcinek ↗</FilmLink>
+              {summit && <FilmLink href={`${chapter.episode.youtubeUrl}&t=${summit.seconds}s`}>Na szczycie · {summit.time} ↗</FilmLink>}
+            </nav>
+          </div>
         </div>}
         <dl className="cz-alps-stage-stats"><div><dt>Dystans</dt><dd>{number(chapter.distance, 2)} km</dd></div><div><dt>Podejścia</dt><dd>+{number(chapter.ascent)} m</dd></div><div><dt>Czas ruchu</dt><dd>{chapter.movingTime}</dd></div></dl>
         {chapter.statsNote && <p className="cz-alps-stats-note">{chapter.statsNote}</p>}
@@ -105,10 +115,11 @@ export function AlpsStory() {
         {chapter.id !== 'dufourspitze' && <TripRoute routeId={chapter.id} showPhotos={false} />}
         {chapter.photos.length > 0 && <StoryPhotos title={chapter.title} photos={chapter.photos} groupId={chapter.id} />}
         {chapter.days?.map((day, index) => <div className="cz-alps-day" key={day.title}><p className="cz-alps-kicker">Dzień {index + 1} / 3</p><h4>{day.title}</h4><p className="cz-alps-description">{day.description}</p><StoryPhotos title={`Dufourspitze · ${day.title}`} photos={day.photos} groupId={dayGroups[index]} /></div>)}
-      </section>{chapter.pause && <aside className="cz-alps-pause" aria-label={`Przerwa po ${chapter.title}`}><p className="cz-alps-kicker">Między szczytami · {chapter.number} → {String(Number(chapter.number) + 1).padStart(2, '0')}</p><h3>{chapter.pause.title}</h3><p className="cz-alps-description">{chapter.pause.description}</p><StoryPhotos title={chapter.pause.title} photos={chapter.pause.photos} groupId={pauseGroups[chapter.id]} /></aside>}</React.Fragment>)}</div>
+      </section>{chapter.pause && <aside className="cz-alps-pause" aria-label={`Przerwa po ${chapter.title}`}><p className="cz-alps-kicker">Między szczytami · {chapter.number} → {String(Number(chapter.number) + 1).padStart(2, '0')}</p><h3>{chapter.pause.title}</h3><p className="cz-alps-description">{chapter.pause.description}</p><StoryPhotos title={chapter.pause.title} photos={chapter.pause.photos} groupId={pauseGroups[chapter.id]} /></aside>}</React.Fragment>
+      })}</div>
     </div>
     <section className="cz-alps-crew" aria-labelledby="alps-crew-title"><p className="cz-alps-kicker">Ekipa</p><h2 id="alps-crew-title">Marcin, Max, Karol i Agata.</h2><p>Fotografie i filmy: Marcin Zieliński / Cinek Zielu.</p></section>
-    <section className="cz-alps-series" aria-labelledby="alps-series-title"><p className="cz-alps-kicker">Seria filmowa</p><h2 id="alps-series-title">Odcinki Across the Alps</h2><p>Pierwszy odcinek z Triglavu jest już dostępny. Kolejne odcinki są w przygotowaniu.</p><ol>{alpsStory.map(chapter => <li key={chapter.id}><span>{chapter.number}</span><strong>{chapter.title}</strong>{chapter.episode ? <FilmLink href={chapter.episode.youtubeUrl}>Obejrzyj · {chapter.episode.duration} ↗</FilmLink> : <small>{chapter.episodeStatus}</small>}</li>)}</ol><FilmLink href={trailer.url}>Obejrzyj zwiastun ↗</FilmLink></section>
+    <section className="cz-alps-series" aria-labelledby="alps-series-title"><p className="cz-alps-kicker">Seria filmowa</p><h2 id="alps-series-title">Odcinki Across the Alps</h2><ol>{alpsStory.map(chapter => <li key={chapter.id}><span>{chapter.number}</span><strong>{chapter.title}</strong>{chapter.episode ? <FilmLink href={chapter.episode.youtubeUrl}>Obejrzyj · {chapter.episode.duration} ↗</FilmLink> : <small>{chapter.episodeStatus}</small>}</li>)}</ol><FilmLink href={trailer.url}>Obejrzyj zwiastun ↗</FilmLink></section>
     <div className="cz-alps-ending"><p className="cz-alps-kicker">Cała kolekcja</p><h2>{alpsStoryGallery.photos.length} fotografie w galerii.</h2><a href="/galerie/alpy-2026">Otwórz galerię ↗</a></div>
   </section>
 }

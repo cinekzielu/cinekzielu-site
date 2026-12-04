@@ -32,6 +32,7 @@ const countries = europeAtlasNodes.filter(node => ['country', 'microstate'].incl
   ...(node.id === 'romania' ? { description: 'Rowerowa wyprawa przez Rumunię w lipcu 2024. Zdjęcia z drogi i biwaków.' } : {}),
   ...(node.id === 'italy' ? { related:['sicily'], description:'Zdjęcia z Katanii, Taorminy i zboczy Etny.' } : {}),
   ...(node.id === 'hungary' ? { regions:['wegry'], description:'Hungaroring — fotografie i film z weekendu Formuły 1.' } : {}),
+  ...(node.id === 'austria' ? { regions: ['austria'] } : {}),
   ...(node.id === 'switzerland' ? { regions: ['szwajcaria'], related:['alpy'], description:'Moje wyjazdy do Szwajcarii. Możesz wybrać rok albo zobaczyć wszystkie.' } : {}),
   ...(node.id === 'poland' ? { regions: ['jura'], filmIds: ['rs4zN-7f60Q', 'QRSSYlhRGMM', 'BJC4tc71d50'], related: ['tatry', 'gorce', 'jura'] } : {}),
   ...(node.id === 'slovakia' ? { related: ['tatry'], filmIds: Object.entries(summitFilms).filter(([id]) => !['koscielec', 'swinica', 'mieguszowiecki-szczyt-wielki'].includes(id)).flatMap(([, films]) => films) } : {}),

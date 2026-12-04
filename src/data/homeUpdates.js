@@ -4,10 +4,21 @@ import { portfolioPhotos } from './portfolioData.js'
 
 const hungaroring = photoGalleries.find(gallery => gallery.id === 'hungaroring-2026')
 
-// Dates describe publication on the site, not the trip or photograph date.
+// Dates describe film publication on YouTube or photo updates on the site, not the trip date.
 // Keep this a short editorial selection of material updates; copy fixes are omitted.
 // Photography entries were published together in PR189 on 2 November 2026.
 export const homeUpdates = [
+  {
+    id: 'grossglockner-episode-two',
+    publishedAt: alpsEpisodes.grossglockner.publishedAt,
+    kind: 'film',
+    label: 'Nowy film',
+    title: 'Grossglockner — odcinek 2',
+    description: `Across the Alps · ${alpsEpisodes.grossglockner.duration}`,
+    href: alpsEpisodes.grossglockner.youtubeUrl,
+    action: 'Obejrzyj odcinek',
+    thumbnail: alpsEpisodes.grossglockner.thumbnail,
+  },
   {
     id: 'triglav-episode-one',
     publishedAt: alpsEpisodes.triglav.publishedAt,

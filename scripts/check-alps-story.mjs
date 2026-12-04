@@ -20,9 +20,10 @@ for (const photo of photos) {
   assert(alpsStoryGallery.photos.includes(photo))
   for (const field of ['src', 'full', 'mobileSrc']) assert(existsSync(`public${photo[field]}`))
 }
+const released = { triglav: 'C8weHwRNLiE', grossglockner: '6PYhYehoKeA' }
 for (const chapter of alpsStory) {
-  assert.equal(chapter.episodeStatus, chapter.id === 'triglav' ? 'Dostępny' : 'W przygotowaniu')
-  assert.equal(chapter.episode?.youtubeId, chapter.id === 'triglav' ? 'C8weHwRNLiE' : undefined)
+  assert.equal(chapter.episodeStatus, released[chapter.id] ? 'Dostępny' : 'W przygotowaniu')
+  assert.equal(chapter.episode?.youtubeId, released[chapter.id])
   assert.equal(chapter.episodeUrl, undefined)
   assert.equal(chapter.isoDate, undefined)
 }
@@ -32,9 +33,8 @@ for (const point of alpsLocations) {
   assert(point.lat > 45 && point.lat < 48 && point.lng > 7 && point.lng < 15)
   assert(point.coordinateSource.startsWith('https://www.openstreetmap.org/node/'))
 }
-assert.equal(alpsStoryGallery.films.length, 2)
-assert.equal(alpsStoryGallery.films[0].label, 'Odcinek 1/5')
+assert.deepEqual(alpsStoryGallery.films.map(film => film.label), ['Odcinek 1/5', 'Odcinek 2/5', 'Zwiastun'])
 assert.equal(findFilm(alpsStoryGallery.films[0].id).duration, '39:33')
-assert.equal(alpsStoryGallery.films[1].label, 'Zwiastun')
-assert.equal(findFilm(alpsStoryGallery.films[1].id).duration, '1:34')
-console.log('PASS: five confirmed summits in order, existing activity/photo data, Triglav episode and preserved trailer; four unreleased episodes stay pending.')
+assert.equal(findFilm(alpsStoryGallery.films[1].id).duration, '49:04')
+assert.equal(findFilm(alpsStoryGallery.films[2].id).duration, '1:34')
+console.log('PASS: five confirmed summits in order, existing activity/photo data, first two episodes and preserved trailer; three episodes stay pending.')
