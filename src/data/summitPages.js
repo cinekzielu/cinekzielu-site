@@ -10,6 +10,9 @@ const descriptions = {
   gerlach: 'Moje wejścia na Gerlach: wrzesień 2024 i zima 2025. Są tu trasy GPX oraz kadry z zimowego wyjścia.',
   'baranie-rogi': 'Baranie Rogi zimą w 2025 i latem w 2026 roku. Zdjęcia, filmy i trasy z obu wejść.',
   dufourspitze: 'Dufourspitze podczas Across the Alps 2026. Zdjęcia i trasa z trzech dni: podejścia, wejścia na szczyt i powrotu.',
+  lomnica: 'Letnie wejście na Łomnicę podczas wyprawy na Durny Szczyt i Łomnicę w czerwcu 2025. Film, kadry z nagrań i trasa GPX.',
+  wysoka: 'Letnie wejście na Wysoką z Gankiem i Rysami w 2026 roku oraz film z zimowego wejścia. Rok tego zimowego wejścia pozostaje nieustalony.',
+  rysy: 'Rysy podczas wyprawy z Wysoką i Gankiem w sierpniu 2026. Zdjęcia z całej wyprawy i wspólny zapis GPX.',
 }
 const tripById = new Map(expeditionPages.map(trip => [trip.id, trip]))
 const dufour = alpsStory.find(chapter => chapter.id === 'dufourspitze')
@@ -24,6 +27,8 @@ export const summitPages = Object.entries(descriptions).map(([id, description]) 
     id, path: `/szczyty/${id}`, summit,
     title: `${summit.name} — wejścia i materiały | Cinek Zielu`, description,
     cover: tripCover(trip, id),
+    coverTripId: trip.id,
+    coverMediaKind: trip.gallery.mediaKind,
     coverLabel: id === 'dufourspitze' ? 'Dufourspitze · etap Across the Alps 2026' : `${trip.title} · ${trip.year}`,
     coverHref: id === 'dufourspitze' ? '/wyprawy/alpy-2026#alpy-dufourspitze' : galleryHref(trip.gallery),
   }
@@ -57,12 +62,16 @@ export function getSummitPageContent(id, year = 'all') {
   const ascents = page.summit.ascents.filter(ascent => selected === 'all' || (ascent.year || 'unknown') === selected).sort(compareAscents)
   const trips = [...new Set(ascents.map(ascent => ascent.tripId).filter(Boolean))].map(tripId => {
     const trip = tripById.get(tripId)
+    let scope = `Zdjęcia z całej wyprawy: ${trip.title}.`
+    if (id === 'dufourspitze') scope = 'Zdjęcia etapu Dufourspitze; pełna galeria i zwiastun obejmują całą wyprawę Across the Alps.'
+    else if (trip.gallery.mediaKind === 'video-frames') scope = 'Kadry z nagrań wyprawy.'
+    else if (id === 'baranie-rogi') scope = 'Fotografie z całej wyprawy, obejmującej także Lodowy Szczyt.'
     return {
       ...trip,
       photo: tripCover(trip, id),
       href: id === 'dufourspitze' ? '/wyprawy/alpy-2026#alpy-dufourspitze' : galleryHref(trip.gallery),
       linkLabel: id === 'dufourspitze' ? 'Zdjęcia i opis etapu' : galleryLinkLabel(trip.gallery),
-      scope: id === 'dufourspitze' ? 'Zdjęcia etapu Dufourspitze; pełna galeria i zwiastun obejmują całą wyprawę Across the Alps.' : trip.gallery.mediaKind === 'video-frames' ? 'Kadry z nagrań wyprawy.' : 'Fotografie z całej wyprawy, obejmującej także Lodowy Szczyt.',
+      scope,
     }
   })
   const films = [...new Map(ascents.flatMap(ascentFilms).map(film => [film.youtubeId, film])).values()]
