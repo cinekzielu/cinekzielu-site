@@ -25,7 +25,7 @@ export const sitePages = [
   page('/mapa', 'Mapa wypraw — Cinek Zielu', 'Miejsca z moich wyjazdów. Wybierz punkt na mapie, żeby zobaczyć zdjęcia, filmy i trasy.'),
   page('/filmy', 'Filmy z gór i podróży — Cinek Zielu', 'Moje filmy z Tatr, Alp, Jury, Maroka i Hungaroringu. Dłuższe filmy, krótkie nagrania i pierwszy odcinek Across the Alps.', shareImages['maroko-2025']),
   page('/szczyty', 'Moje szczyty — Cinek Zielu', 'Szczyty, na które wszedłem, latem i zimą. Daty wejść, zdjęcia, filmy i trasy z moich wypraw.', shareImages['konczysta-2026']),
-  ...summitPages.map(item => page(item.path, item.title, item.description, item.id === 'gerlach' ? shareImages['gerlach-zima-2025'] : photoShareImage(item.cover))),
+  ...summitPages.map(item => page(item.path, item.title, item.description, ['video-frames', 'trip-photos'].includes(item.coverMediaKind) ? shareImages[item.coverTripId] : photoShareImage(item.cover))),
   page('/galerie', 'Galerie z wypraw — Cinek Zielu', `${galleryCollectionCount(photoGalleries)} z ${photoGalleries.length} wypraw. Moje zdjęcia z Alp, Tatr, Sycylii i Hungaroringu.`, shareImages['szwajcaria-2025']),
   page('/trasy', 'Trasy GPX — atlas przejść | Cinek Zielu', `Moje przejścia w Tatrach, Alpach, Gorcach i Atlasie Wysokim. ${routeCatalog.length} tras GPX do obejrzenia na mapie i porównania.`, shareImages['alpy-2026']),
   page('/kierunki', 'Kierunki — kraje i pasma | Cinek Zielu', 'Moje wyjazdy według krajów i pasm górskich. Wybierz miejsce, żeby zobaczyć zdjęcia, filmy i trasy.', shareImages['szwajcaria-2025']),

@@ -29,13 +29,22 @@ function webpDimensions(bytes) {
   if (chunk === 'VP8L') { const bits = bytes.readUInt32LE(21); return [(bits & 0x3fff) + 1, ((bits >>> 14) & 0x3fff) + 1] }
   throw new Error(`Unexpected WebP chunk ${chunk}`)
 }
+const summitShareExports = {
+  gerlach: 'gerlach-zima-2025',
+  lomnica: 'durny-lomnica-2025',
+  wysoka: 'wysoka-ganek-rysy-2026',
+  rysy: 'wysoka-ganek-rysy-2026',
+}
 for (const summit of summitPages) {
   const metadata = getPageMetadata(summit.path)
   assert.equal(pageStructuredData(metadata).breadcrumb.itemListElement[1].name, 'Szczyty')
-  if (summit.id === 'gerlach') {
-    assert.deepEqual(metadata.image, shareImages['gerlach-zima-2025'], 'Video frames use their verified sharing export, not the 2000px photograph assumption')
+  const imageFile = new URL(metadata.image.src.slice(1), root)
+  const sharedTrip = summitShareExports[summit.id]
+  if (sharedTrip) {
+    assert.deepEqual(metadata.image, shareImages[sharedTrip], `Use the expedition sharing export for ${summit.path}`)
+    assert((await stat(imageFile)).size > 1000)
   } else {
-    const actual = webpDimensions(await readFile(new URL(metadata.image.src.slice(1), root)))
+    const actual = webpDimensions(await readFile(imageFile))
     assert.deepEqual([metadata.image.width, metadata.image.height], actual, summit.path)
   }
 }

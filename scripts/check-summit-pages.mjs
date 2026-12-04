@@ -4,7 +4,7 @@ import { summits } from '../src/data/summits.js'
 import { summitPages, findSummitPage, summitPageHref, summitPageMapHref, summitPageListHref, readSummitPageYear, getSummitPageContent } from '../src/data/summitPages.js'
 import { summitRoutes } from '../src/data/relatedRoutes.js'
 
-assert.deepEqual(summitPages.map(page => page.id), ['gerlach', 'baranie-rogi', 'dufourspitze'])
+assert.deepEqual(summitPages.map(page => page.id), ['gerlach', 'baranie-rogi', 'dufourspitze', 'lomnica', 'wysoka', 'rysy'])
 for (const page of summitPages) {
   assert.equal(page.summit, summits.find(summit => summit.id === page.id))
   assert.equal(summitPageHref(page.id), page.path)
@@ -45,4 +45,28 @@ assert.equal(dufour.ascents[0].date, '18–28 sierpnia 2026')
 assert.equal(dufour.trips[0].href, '/wyprawy/alpy-2026#alpy-dufourspitze')
 assert.equal(dufour.films[0].format, 'Zwiastun')
 assert(dufour.trips[0].scope.includes('całą wyprawę'))
-console.log('Summit pages OK: 3 existing peaks, original ascent dates, scoped years/materials, safe fallback links and no new media.')
+
+const lomnica = getSummitPageContent('lomnica', '2025')
+assert.deepEqual(lomnica.films.map(film => film.youtubeId), ['zb8zqv8gpZk'])
+assert.equal(lomnica.trips[0].href, '/wyprawy/durny-lomnica-2025#kadry')
+assert(lomnica.routes.some(route => route.id === 'lomnica-2025'))
+
+const winterWysoka = getSummitPageContent('wysoka', 'unknown')
+assert.equal(winterWysoka.ascents.length, 1)
+assert.equal(winterWysoka.ascents[0].year, null)
+assert.equal(winterWysoka.ascents[0].season, 'zima')
+assert.deepEqual(winterWysoka.films.map(film => film.youtubeId), ['jTsfNdsWHxg'])
+assert.equal(winterWysoka.routes.length, 0)
+assert.equal(winterWysoka.trips.length, 0)
+const wysoka2025 = getSummitPageContent('wysoka', '2025')
+assert.equal(wysoka2025.films.length, 0)
+assert(wysoka2025.routes.some(route => route.id === 'wysoka-2025'))
+assert.equal(getSummitPageContent('wysoka', '2026').films.length, 0)
+
+const rysy = getSummitPageContent('rysy')
+assert.equal(rysy.summit.altitude, 2499)
+assert(rysy.summit.heightNote.includes('granicznego'))
+assert.equal(rysy.trips[0].href, '/wyprawy/wysoka-ganek-rysy-2026#zdjecia')
+assert(rysy.routes.some(route => route.id === 'ganek-wysoka-rysy'))
+assert.equal(rysy.films.length, 0)
+console.log('Summit pages OK: six existing peaks, original ascent dates, scoped years/materials, route links and no new media.')
