@@ -1,6 +1,7 @@
 import { summits, summitYears, compareAscents, ascentFilms } from './summits.js'
 import { expeditionPages } from './expeditionPages.js'
 import { alpsStory } from './alpsStory.js'
+import alpsPhotoStages from './alpsPhotoStages.json' with { type: 'json' }
 import { summitRoutes } from './relatedRoutes.js'
 import { galleryHref, galleryLinkLabel } from './galleryNavigation.js'
 
@@ -13,6 +14,8 @@ const descriptions = {
   lomnica: 'Letnie wejście na Łomnicę podczas wyprawy na Durny Szczyt i Łomnicę w czerwcu 2025. Film, kadry z nagrań i trasa GPX.',
   wysoka: 'Letnie wejście na Wysoką z Gankiem i Rysami w 2026 roku oraz film z zimowego wejścia. Rok tego zimowego wejścia pozostaje nieustalony.',
   rysy: 'Rysy podczas wyprawy z Wysoką i Gankiem w sierpniu 2026. Zdjęcia z całej wyprawy i wspólny zapis GPX.',
+  triglav: 'Od Triglavu w Słowenii zaczęliśmy Across the Alps. Po zejściu ruszyliśmy pod Grossglockner.',
+  grossglockner: 'Po Triglavie pojechaliśmy na Grossglockner. Górną część trasy przeszliśmy we mgle.',
 }
 const tripById = new Map(expeditionPages.map(trip => [trip.id, trip]))
 const dufour = alpsStory.find(chapter => chapter.id === 'dufourspitze')
@@ -23,14 +26,23 @@ const tripCover = (trip, id) => id === 'dufourspitze'
 export const summitPages = Object.entries(descriptions).map(([id, description]) => {
   const summit = summits.find(peak => peak.id === id)
   const trip = tripById.get(summit.ascents.find(ascent => ascent.tripId).tripId)
+  const chapter = alpsStory.find(chapter => chapter.id === id && chapter.episode)
+  const photoStage = chapter && alpsPhotoStages.find(stage => stage.routeId === id)
+  const stage = photoStage && {
+    country: chapter.country,
+    episode: chapter.episode,
+    routeId: photoStage.routeId,
+    gallery: { ...trip.gallery, title: chapter.title, photos: photoStage.photos.map(number => trip.gallery.photos[number - 1]) },
+  }
   return {
     id, path: `/szczyty/${id}`, summit,
     title: `${summit.name} — wejścia i materiały | Cinek Zielu`, description,
-    cover: tripCover(trip, id),
+    stage,
+    cover: stage?.gallery.photos[0] ?? tripCover(trip, id),
     coverTripId: trip.id,
     coverMediaKind: trip.gallery.mediaKind,
-    coverLabel: id === 'dufourspitze' ? 'Dufourspitze · etap Across the Alps 2026' : `${trip.title} · ${trip.year}`,
-    coverHref: id === 'dufourspitze' ? '/wyprawy/alpy-2026#alpy-dufourspitze' : galleryHref(trip.gallery),
+    coverLabel: stage || id === 'dufourspitze' ? `${summit.name} · etap Across the Alps 2026` : `${trip.title} · ${trip.year}`,
+    coverHref: stage?.episode.galleryHref ?? (id === 'dufourspitze' ? '/wyprawy/alpy-2026#alpy-dufourspitze' : galleryHref(trip.gallery)),
   }
 })
 
@@ -75,6 +87,7 @@ export function getSummitPageContent(id, year = 'all') {
     }
   })
   const films = [...new Map(ascents.flatMap(ascentFilms).map(film => [film.youtubeId, film])).values()]
+    .filter(film => !page.stage || film.youtubeId === page.stage.episode.youtubeId)
   const routes = summitRoutes(id, { year: selected })
   const years = [...new Set([...page.summit.ascents.map(ascent => ascent.year || 'unknown'), ...summitRoutes(id).map(route => route.sortDate.slice(0, 4))])].sort().reverse()
   return { ...page, year: selected, ascents, trips, films, routes, years }

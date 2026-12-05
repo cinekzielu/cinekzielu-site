@@ -7,9 +7,25 @@ import { atlasContentNodes, atlasNodeById, atlasAncestry, atlasListNodes, getAtl
 import { filmCatalog } from '../src/data/filmCatalog.js'
 import { moroccoPlaces, moroccoMapPlaces, moroccoPosition, moroccoTerrainLocations, atlasFilmHref } from '../src/data/moroccoPlaces.js'
 import { mercator, unproject } from '../src/data/terrainMap.js'
+import { getAtlasTripPreview } from '../src/data/atlasTripPreview.js'
 
 assert.equal(new Set(atlasContentNodes.map(node => node.id)).size, atlasContentNodes.length)
 const filmIds = new Set(filmCatalog.map(film => film.youtubeId))
+assert.equal(getAtlasTripPreview('missing'), null)
+for (const gallery of getAtlasMaterials('world').galleries) {
+  const preview = getAtlasTripPreview(gallery.id)
+  assert.equal(preview.trip.gallery, gallery)
+  assert(preview.previewPhotos.length >= 1 && preview.previewPhotos.length <= 3)
+  assert(preview.previewPhotos.every(photo => gallery.photos.includes(photo)))
+  assert.equal(new Set(preview.previewPhotos.map(photo => photo.src)).size, preview.previewPhotos.length)
+  assert(preview.films.every(film => film.expeditionId === gallery.id))
+  assert(preview.routes.every(route => route.trip === gallery.id && route.dates))
+}
+const alpsPreview = getAtlasTripPreview('alpy-2026')
+assert.equal(alpsPreview.routes.length, 5)
+assert(alpsPreview.films.some(film => film.youtubeId === 'C8weHwRNLiE'))
+assert(alpsPreview.films.some(film => film.youtubeId === '6PYhYehoKeA'))
+assert.equal(getAtlasTripPreview('durny-lomnica-2025').trip.gallery.mediaKind, 'video-frames')
 for (const node of atlasContentNodes) {
   const path = atlasAncestry(node.id)
   assert.equal(path[0].id, 'world', `Disconnected place: ${node.id}`)
