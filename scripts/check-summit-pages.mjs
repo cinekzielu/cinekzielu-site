@@ -3,8 +3,10 @@ import { existsSync } from 'node:fs'
 import { summits } from '../src/data/summits.js'
 import { summitPages, findSummitPage, summitPageHref, summitPageMapHref, summitPageListHref, readSummitPageYear, getSummitPageContent } from '../src/data/summitPages.js'
 import { summitRoutes } from '../src/data/relatedRoutes.js'
+import { alpsEpisodes } from '../src/data/alpsEpisodes.js'
+import { tripRoutes } from '../src/data/tripRoutes.js'
 
-assert.deepEqual(summitPages.map(page => page.id), ['gerlach', 'baranie-rogi', 'dufourspitze', 'lomnica', 'wysoka', 'rysy'])
+assert.deepEqual(summitPages.map(page => page.id), ['gerlach', 'baranie-rogi', 'dufourspitze', 'lomnica', 'wysoka', 'rysy', 'triglav', 'grossglockner'])
 for (const page of summitPages) {
   assert.equal(page.summit, summits.find(summit => summit.id === page.id))
   assert.equal(summitPageHref(page.id), page.path)
@@ -69,4 +71,21 @@ assert(rysy.summit.heightNote.includes('granicznego'))
 assert.equal(rysy.trips[0].href, '/wyprawy/wysoka-ganek-rysy-2026#zdjecia')
 assert(rysy.routes.some(route => route.id === 'ganek-wysoka-rysy'))
 assert.equal(rysy.films.length, 0)
-console.log('Summit pages OK: six existing peaks, original ascent dates, scoped years/materials, route links and no new media.')
+
+for (const [id, height, count, moment, photoCount] of [['triglav', 2864, 6, 1478, 6], ['grossglockner', 3798, 7, 1665, 4]]) {
+  const { summit, stage, ascents, films, routes, coverHref } = getSummitPageContent(id, '2026')
+  assert.equal(summit.altitude, height)
+  assert.equal(ascents[0].date, '18–28 sierpnia 2026')
+  assert.equal(ascents[0].tripHref, alpsEpisodes[id].expeditionHref)
+  assert.equal(stage.episode, alpsEpisodes[id])
+  assert.deepEqual(films.map(film => film.youtubeId), [stage.episode.youtubeId])
+  assert.equal(stage.episode.chapters.length, count)
+  assert(stage.episode.chapters.some(chapter => chapter.seconds === moment))
+  assert.equal(stage.gallery.photos.length, photoCount)
+  assert(stage.gallery.photos.every(photo => existsSync(`public${photo.full}`)))
+  assert.equal(coverHref, stage.episode.galleryHref)
+  assert.equal(stage.routeId, id)
+  assert.equal(routes[0].id, id)
+  assert(tripRoutes[id].peaks.some(peak => peak.id === id && peak.altitude === height))
+}
+console.log('Summit pages OK: eight existing peaks, original dates, stage photos, episode chapters and GPX.')

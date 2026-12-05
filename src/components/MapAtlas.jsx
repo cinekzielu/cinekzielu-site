@@ -15,6 +15,7 @@ import { atlasFilmHref } from '../data/moroccoPlaces'
 import { atlasViewHref, ATLAS_SAVE_VIEW, ATLAS_VIEW_SAVED } from '../data/atlasViewState'
 import { routeAtlasHref } from '../data/routeAtlas'
 import { summitPageHref } from '../data/summitPages'
+import { AtlasTripPreview } from './AtlasTripPreview'
 import '../mapStyles.css'
 import '../atlasExplorer.css'
 
@@ -147,6 +148,7 @@ export function MapAtlas({ standalone = false }) {
   const [showAllFilms, setShowAllFilms] = useState(false)
   const [showAllTrips, setShowAllTrips] = useState(false)
   const [showAllRoutes, setShowAllRoutes] = useState(false)
+  const [previewTripId, setPreviewTripId] = useState(null)
   const [hoveredId, setHoveredId] = useState(null)
   const [query, setQuery] = useState('')
   const [onlyMaterials, setOnlyMaterialsState] = useState(() => new URLSearchParams(window.location.search).get('miejsca') !== 'wszystkie')
@@ -178,7 +180,11 @@ export function MapAtlas({ standalone = false }) {
     if (nav) observer.observe(nav)
     return () => observer.disconnect()
   }, [])
-  useEffect(() => { setShowAllTrips(false); setShowAllRoutes(false) }, [selectedId, year, contextId])
+  useEffect(() => {
+    setShowAllTrips(false)
+    setShowAllRoutes(false)
+    setPreviewTripId(null)
+  }, [selectedId, year, contextId])
   const terrainPoints = (terrain?.locations || []).filter(point => (!onlyMaterials && year === 'all') || hasAtlasMaterials(point.id, year) || showPlannedSummit(point.id, year))
   const selectedCountry = ancestry.find(node => node.kind === 'Kraj')?.id
   const selectedContinent = ancestry.find(node => node.kind === 'Kontynent')?.id
@@ -253,6 +259,10 @@ export function MapAtlas({ standalone = false }) {
   const filmLabel = count => typeLabel(count, 'film', 'filmy', 'filmów')
   const summary = selected.status === 'planned' ? 'W planach' : `${materials.galleries.length ? typeLabel(materials.galleries.length, 'wyprawa', 'wyprawy', 'wypraw') + ' · ' : ''}${filmLabel(materials.films.length)}${materials.routes.length ? ` · ${materials.routes.length} GPX` : ''}`
   const showPanel = () => { panelRef.current?.scrollIntoView({ behavior: 'instant', block: 'start' }); panelRef.current?.focus({ preventScroll: true }) }
+  const closeTripPreview = () => {
+    setPreviewTripId(null)
+    requestAnimationFrame(() => panelRef.current?.querySelector(`[data-trip-preview="${previewTripId}"]`)?.focus())
+  }
   const showMap = () => {
     // Keep the mounted map, its viewport and the current history entry intact.
     mapRef.current?.scrollIntoView({ behavior: 'instant', block: 'start' })
@@ -353,6 +363,7 @@ export function MapAtlas({ standalone = false }) {
         </div></>}
       </div>
       <aside className="cz-atlas-detail" ref={panelRef} id={`${sectionId}-materials`} tabIndex={-1} aria-label={`Materiały: ${selected.name}`}>
+        {previewTripId ? <AtlasTripPreview key={previewTripId} id={previewTripId} placeName={selected.name} onBack={closeTripPreview} onMap={showMap} /> : <>
         <button type="button" className="cz-atlas-panel-return" onClick={showMap}>Wróć do mapy ↑</button>
         {selected.status === 'planned' && <span className="cz-atlas-planned-status">☆ W planach</span>}
         <p className="cz-atlas-kicker">{selected.kind}{selected.altitude ? ` · ${selected.altitude}` : ''}</p>
@@ -375,7 +386,7 @@ export function MapAtlas({ standalone = false }) {
         {selected.related?.length > 0 && <div className="cz-atlas-related">{selected.related.map(id => <button type="button" key={id} onClick={() => select(id)}>{atlasNodeById[id].name} →</button>)}</div>}
         {materials.galleries.length > 0 && <section className="cz-atlas-trips" aria-label="Wyprawy"><h4>Wyprawy</h4>{materials.galleries.slice(0, showAllTrips ? undefined : 3).map(gallery => <article key={gallery.id}>
           <a href={`/wyprawy/${gallery.id}`} tabIndex={-1} aria-hidden="true"><img src={gallery.coverImage} alt="" width={gallery.coverWidth} height={gallery.coverHeight} loading="lazy" /></a>
-          <div><a className="cz-atlas-trip-title" href={`/wyprawy/${gallery.id}`}>{gallery.title} <span>{gallery.year}</span> ↗</a><a className="cz-atlas-gallery-link" href={galleryHref(gallery)}>{selected.visit?.expeditionId === gallery.id ? 'Galeria całej wyprawy' : galleryLinkLabel(gallery)} · {galleryItemCount(gallery)} ↗</a></div>
+          <div><a className="cz-atlas-trip-title" href={`/wyprawy/${gallery.id}`}>{gallery.title} <span>{gallery.year}</span> ↗</a><a className="cz-atlas-gallery-link" href={galleryHref(gallery)}>{selected.visit?.expeditionId === gallery.id ? 'Galeria całej wyprawy' : galleryLinkLabel(gallery)} · {galleryItemCount(gallery)} ↗</a><button type="button" className="cz-atlas-preview-open" data-trip-preview={gallery.id} aria-label={`Podejrzyj wyprawę: ${gallery.title}`} onClick={() => { setPreviewTripId(gallery.id); showPanel() }}>Podejrzyj wyprawę</button></div>
         </article>)}{materials.galleries.length > 3 && <button type="button" className="cz-atlas-library" aria-expanded={showAllTrips} onClick={() => setShowAllTrips(value => !value)}>{showAllTrips ? 'Zwiń wyprawy' : `Pokaż wszystkie wyprawy (${materials.galleries.length})`}</button>}</section>}
         {materials.routes.length > 0 && (routeRegion || selected.routeIds?.length || selected.kind === 'Szczyt' || (!materials.galleries.length && !materials.films.length)) && <section className="cz-atlas-routes" aria-label={`Trasy GPX: ${selected.name}`}><h4>{routeRegion ? 'Wybrane trasy GPX' : <>Trasy GPX <span>{materials.routes.length}</span></>}</h4>
           {materials.routes.slice(0, !routeRegion && showAllRoutes ? undefined : 3).map(route => <article key={route.id}><a href={`/trasy?trasa=${route.id}#profil`}>{route.title} ↗</a><small>{route.dates} · {(route.distance / 1000).toLocaleString('pl-PL', { maximumFractionDigits: 1 })} km · ↗ ≈ {route.ascentEstimate.toLocaleString('pl-PL')} m</small></article>)}
@@ -385,6 +396,7 @@ export function MapAtlas({ standalone = false }) {
         </section>}
         {materials.films.length > 0 && <section className="cz-atlas-films" aria-label="Filmy z tego miejsca"><h4>{selected.chapter ? 'Ten moment w filmie' : 'Filmy'} <span>{materials.films.length}</span></h4>{materials.films.slice(0, showAllFilms ? undefined : 3).map(film => <FilmLink key={film.id} href={atlasFilmHref(selected, film)} target="_blank" rel="noreferrer"><Play size={15} aria-hidden="true" /><span>{film.title}<small>{selected.chapter?.videoId === film.youtubeId ? `Oglądaj od ${selected.chapter.time}` : `${film.format} · ${film.duration}`}</small></span><span aria-hidden="true">▷</span></FilmLink>)}{materials.films.length > 3 && <button type="button" className="cz-atlas-library" aria-expanded={showAllFilms} onClick={() => setShowAllFilms(value => !value)}>{showAllFilms ? 'Zwiń filmy' : `Pokaż wszystkie filmy (${materials.films.length})`}</button>}</section>}
         {selected.status !== 'planned' && !materials.films.length && !materials.galleries.length && !materials.routes.length && <div className="cz-atlas-no-content"><p>{year === 'all' ? 'Nie ma jeszcze opublikowanych materiałów z tego miejsca.' : 'Brak materiałów z wybranego roku.'}</p><button type="button" onClick={() => select(selected.parent || 'world')}>← {atlasNodeById[selected.parent || 'world'].name}</button></div>}
+        </>}
       </aside>
     </div>
     <span className="cz-atlas-announcement" role="status" aria-live="polite" aria-atomic="true">{selected.name}: {summary}</span>
