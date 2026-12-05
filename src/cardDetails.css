@@ -56,16 +56,6 @@
 .cz-route-result .cz-route-compare-toggle:disabled { opacity:.5; color:#bfb4a1; }
 .cz-route-result .cz-save-button.is-icon { border:1px solid #c9a36d66; background:transparent; padding:0; backdrop-filter:none; }
 .cz-route-result .cz-save-button[aria-pressed=true] { color:#f1cf90; background:#c9a36d17; }
-.is-list .cz-route-catalog-row.cz-route-result { grid-template-columns:minmax(220px,1.15fr) minmax(290px,1fr) minmax(230px,.85fr); gap:26px; padding:20px; }
-.is-list .cz-route-result h3 { font-size:23px; }
-.is-list .cz-route-result .cz-route-result-metrics { margin:0; }
-.is-list .cz-route-result .cz-route-row-actions { border-top:0; border-left:1px solid #c9a36d29; padding:0 0 0 22px; margin:0; gap:2px; }
-
-@media(max-width:1100px) {
-  .is-list .cz-route-catalog-row.cz-route-result { grid-template-columns:minmax(0,1fr) 230px; gap:18px 24px; }
-  .is-list .cz-route-result .cz-route-result-metrics { grid-column:1; }
-  .is-list .cz-route-result .cz-route-row-actions { grid-column:2; grid-row:1/3; align-content:center; }
-}
 @media(max-width:900px) {
   .cz-trip-card.cz-expedition-save-row .cz-expedition-row,
   .cz-expedition-list.is-compact .cz-trip-card .cz-expedition-row { grid-template-columns:180px minmax(0,1fr); gap:22px; }
@@ -89,13 +79,10 @@
   .cz-trip-card-footer .cz-card-materials { padding-right:0; gap:10px 18px; }
   .cz-trip-card-footer .cz-card-open { min-height:44px; padding-right:54px; }
   .cz-trip-card.cz-expedition-save-row > .cz-save-control { bottom:15px; right:15px; }
-  .cz-route-catalog-row.cz-route-result,
-  .is-list .cz-route-catalog-row.cz-route-result { display:block; padding:16px; margin-bottom:12px; }
-  .cz-route-result h3, .is-list .cz-route-result h3 { font-size:22px; }
-  .cz-route-result-metrics, .is-list .cz-route-result .cz-route-result-metrics { gap:10px; margin:16px 0 0; }
+  .cz-route-catalog-row.cz-route-result { display:block; padding:16px; margin-bottom:12px; }
+  .cz-route-result h3 { font-size:22px; }
+  .cz-route-result-metrics { gap:10px; margin:16px 0 0; }
   .cz-route-result-metrics dt { font-size:11px; gap:5px; }
   .cz-route-result-metrics dd { font-size:18px; }
-  .cz-route-result .cz-route-row-actions,
-  .is-list .cz-route-result .cz-route-row-actions { border-left:0; border-top:1px solid #c9a36d29; padding:10px 0 0; margin-top:16px; gap:8px 12px; }
-  .is-list .cz-route-result .cz-route-result-controls { width:100%; justify-content:space-between; }
+  .cz-route-result .cz-route-row-actions { border-left:0; border-top:1px solid #c9a36d29; padding:10px 0 0; margin-top:16px; gap:8px 12px; }
 }

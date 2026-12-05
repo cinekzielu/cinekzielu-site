@@ -25,6 +25,7 @@ const number = (value, digits = 0) => value.toLocaleString('pl-PL', { maximumFra
 export function RouteCatalog() {
   const initial = useInitialLocation()
   const mapSection = useRef(null)
+  const listSection = useRef(null)
   const searchRef = useRef(initial.search)
   const [state, setState] = useState(() => readRouteAtlas(initial.search))
   const [tracks, setTracks] = useState({})
@@ -36,6 +37,7 @@ export function RouteCatalog() {
   const [hovered, setHovered] = useState(null)
   const [profilePoint, setProfilePoint] = useState(null)
   const [mapNearby, setMapNearby] = useState(false)
+  const [listInView, setListInView] = useState(false)
   const { region, distance, ascent, year, material, area, selected: requestedSelected, compare, view, sort } = state
   const candidates = useMemo(() => catalog.filter(row => matchesRouteFilters(row, { region, distance, ascent, year, material })), [region, distance, ascent, year, material])
   const requiredIds = requiredRouteTracks(candidates.map(row => row.id), state, mapNearby)
@@ -58,6 +60,14 @@ export function RouteCatalog() {
     observer.observe(mapSection.current)
     return () => observer.disconnect()
   }, [view, mapNearby])
+  useEffect(() => {
+    if (view !== 'list' || !listSection.current) return
+    const observer = new IntersectionObserver(([entry]) => setListInView(entry.isIntersecting), {
+      rootMargin: '0px 0px -96px 0px',
+    })
+    observer.observe(listSection.current)
+    return () => observer.disconnect()
+  }, [view])
   useEffect(() => {
     let live = true
     setLoadError(false)
@@ -105,6 +115,14 @@ export function RouteCatalog() {
   }
   const selectedRow = catalog.find(row => row.id === selected)
   const toggleCompare = id => update({ compare: compare.includes(id) ? compare.filter(value => value !== id) : compare.length < 2 ? [...compare, id] : compare, compareDays: ['all', 'all'] })
+  const openComparison = (patch = {}) => {
+    update(patch, '#porownanie')
+    requestAnimationFrame(() => {
+      const section = document.getElementById('porownanie')
+      section?.scrollIntoView({ behavior: 'instant', block: 'start' })
+      section?.focus({ preventScroll: true })
+    })
+  }
   const selectRoute = id => {
     update({ selected: id })
     if (view === 'list') { requestAnimationFrame(() => document.getElementById('profil')?.scrollIntoView({ behavior: 'instant', block: 'start' })); return }
@@ -121,13 +139,7 @@ export function RouteCatalog() {
     <div className="cz-gallery-intro"><h1>Trasy</h1><span className="cz-gallery-count">{catalog.length} tras GPX · {routeRegions.join(' · ')}</span></div>
     <p className="cz-route-catalog-intro">Moje przejścia na mapie. Wybierz trasę, zobacz jej przebieg albo porównaj dwa profile wysokości.</p>
     <RouteLinkNotice search={searchRef.current} outsideArea={areaReady && Boolean(requestedSelected) && !selected} />
-    <ComparisonPicks state={state} onSelect={pick => {
-      update({ compare: pick.compare, compareDays: pick.compareDays }, '#porownanie')
-      requestAnimationFrame(() => {
-        const section = document.getElementById('porownanie')
-        section?.scrollIntoView({ behavior: 'instant', block: 'start' }); section?.focus({ preventScroll: true })
-      })
-    }} />
+    <ComparisonPicks state={state} onSelect={pick => openComparison({ compare: pick.compare, compareDays: pick.compareDays })} />
     <div className="cz-route-catalog-tools"><div role="group" aria-label="Pasmo tras">{[['all', 'Wszystkie'], ...routeRegions.map(name => [name, name])].map(([value, label]) => <button key={value} type="button" aria-pressed={region === value} onClick={() => selectRegion(value)}>{label}</button>)}</div><a href="#porownanie">Porównaj trasy <span>{compare.length}/2</span> ↓</a></div>
     <div className="cz-route-view-tools"><div role="group" aria-label="Widok tras">{[['map', 'Mapa'], ['list', 'Lista']].map(([value, label]) => <button type="button" key={value} aria-pressed={view === value} onClick={() => update({ view: value })}>{label}</button>)}</div><a href="#karta-trasy">Karta trasy ↓</a><label>Sortowanie<select value={sort} onChange={event => update({ sort: event.target.value })}>{routeSorts.map(entry => <option key={entry.id} value={entry.id}>{entry.label}</option>)}</select></label></div>
     <div className="cz-route-mobile-filter-bar"><button type="button" aria-controls="route-filter-panel" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(value => !value)}>{filtersOpen ? 'Zwiń filtry' : 'Filtry'}{chips.length > 0 && ` · ${chips.length}`} <span aria-hidden="true">{filtersOpen ? '−' : '+'}</span></button><a href={view === 'map' ? '#mapa-tras' : '#lista-tras'}>Do wyników ↓</a><span role="status">{areaReady ? `${rows.length} z ${catalog.length} tras` : loadError ? 'Obszar niedostępny' : 'Wczytywanie…'}</span></div>
@@ -155,9 +167,12 @@ export function RouteCatalog() {
         {!!rows.length && <div className="cz-route-atlas-map-caption"><span><i />{selected ? 'Wybrana trasa wyróżniona na złoto' : 'Kliknij punkt na mapie lub nazwę na liście'}</span>{selectedRow && <a href={routeHref(selectedRow, tripRoutes[selected])}>{selectedRow.trip ? 'Profil i wyprawa ↗' : 'Profil trasy ↓'}</a>}</div>}
         {selected && <a className="cz-route-related-jump" href="#podobne">Podobne przejścia ↓</a>}{selected && <RoutePhotoPreview key={selected} routeId={selected} />}
       </section>}
-      <section id="lista-tras" className="cz-route-atlas-list" aria-label="Lista tras">
+      <section id="lista-tras" ref={listSection} className="cz-route-atlas-list" aria-label="Lista tras">
         <div className="cz-route-atlas-list-heading"><h2>Trasy</h2><span role="status">{rows.length} z {catalog.length} · {routeSorts.find(entry => entry.id === sort).label.toLocaleLowerCase('pl')}</span></div>
         {!rows.length && areaReady && <div className="cz-route-compare-empty"><p>Brak tras dla tych filtrów.</p><button type="button" onClick={clearFilters}>Wyczyść filtry</button></div>}
+        {view === 'list' && rows.length > 0 && <div className="cz-route-list-columns" aria-hidden="true">
+          <span>Trasa</span><div><span>Dystans</span><span>Podejścia GPS</span><span>Najwyższy szczyt</span></div>
+        </div>}
         <div className="cz-route-catalog-list">{rows.map(row => {
           const route = tripRoutes[row.id], peak = highestPeak(route), slot = compare.indexOf(row.id)
           return <article className="cz-route-catalog-row cz-route-result" data-selected={selected === row.id} key={row.id} onMouseEnter={() => setHovered(row.id)} onMouseLeave={() => setHovered(null)} onFocus={() => setHovered(row.id)} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setHovered(null) }}>
@@ -168,7 +183,10 @@ export function RouteCatalog() {
             <dl className="cz-route-result-metrics">
               <div><dt><MaterialIcon name="route" size={18} />Dystans</dt><dd>{number(row.distance / 1000, 1)} <small>km</small></dd></div>
               <div><dt><MaterialIcon name="ascent" size={18} />Podejścia GPS</dt><dd>≈ {number(row.ascentEstimate)} <small>m</small></dd></div>
-              {peak && <div><dt><MaterialIcon name="summit" size={18} /><span title={peak.name}>Szczyt<span className="cz-card-sr-only">: {peak.name}</span></span></dt><dd>{peak.altitude.toLocaleString('pl-PL')} <small>m</small></dd></div>}
+              {(peak || view === 'list') && <div>
+                <dt><MaterialIcon name="summit" size={18} /><span title={peak?.name}>Szczyt{peak && <span className="cz-card-sr-only">: {peak.name}</span>}</span></dt>
+                <dd>{peak ? <>{number(peak.altitude)} <small>m</small></> : <><span aria-hidden="true">—</span><span className="cz-card-sr-only">Brak danych</span></>}</dd>
+              </div>}
             </dl>
             <div className="cz-route-row-actions">
               <div className="cz-route-result-links">{view === 'list' && <button type="button" aria-label={`Na mapie: ${route.title}`} onClick={() => { update({ view: 'map', selected: row.id }); requestAnimationFrame(() => mapSection.current?.scrollIntoView({ behavior: 'instant', block: 'start' })) }}><MaterialIcon name="map" size={17} />Na mapie</button>}<a href={routeHref(row, route)}>{row.trip ? 'Trasa i wyprawa' : 'Profil trasy'}<MaterialIcon name="arrow" size={16} /></a></div>
@@ -178,6 +196,19 @@ export function RouteCatalog() {
         })}</div>
         <p className="cz-route-selection-note" role="status">{compare.length === 2 ? 'Dwie trasy wybrane. Porównanie znajdziesz poniżej; trasy i dni możesz zmienić w jego ustawieniach.' : 'Zaznacz dwie trasy do porównania. Możesz łączyć różne pasma i lata.'}</p>
         <p className="cz-route-selection-note">To część moich górskich przejść. Kolejne trasy będą uzupełniane.</p>
+        {view === 'list' && compare.length > 0 && <aside className="cz-route-compare-dock" aria-label="Pasek porównania tras" hidden={!listInView}>
+          <ul aria-label="Wybrane trasy" aria-live="polite">
+            {['A', 'B'].map((letter, slot) => {
+              const route = tripRoutes[compare[slot]]
+              const day = state.compareDays[slot]
+              return <li key={letter} className={`cz-route-compare-slot is-${slot}`}>
+                <span className="cz-route-dock-letter">{letter}</span>
+                <span className="cz-route-dock-name" title={route?.title}>{route ? route.title : 'Wybierz drugą trasę'}{day !== 'all' && <small> · Dzień {day}</small>}</span>
+              </li>
+            })}
+          </ul>
+          <button type="button" disabled={compare.length < 2} onClick={() => openComparison()}>Porównaj <span aria-hidden="true">↓</span></button>
+        </aside>}
       </section>
     </div>
     <RouteCard selected={selected} />

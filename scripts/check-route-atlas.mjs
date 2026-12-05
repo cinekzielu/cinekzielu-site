@@ -49,6 +49,9 @@ assert.equal(readComparisonDistance(new URL(sharedUrl,'https://www.cinekzielu.pl
 assert.equal(comparisonPaths(long,shared)[0].split(' L')[1],comparisonPaths(short,shared)[0].split(' L')[1], 'Same distance/elevation must occupy exactly the same coordinate on both profiles')
 const html = await readFile(new URL('../dist/trasy.html',import.meta.url),'utf8')
 assert(html.includes('id="porownanie"') && html.includes('aria-label="Mapa tras"'))
-assert.equal((html.match(/class="cz-route-catalog-row"/g)||[]).length,catalog.length)
+const routeRows = [...html.matchAll(/<article\b[^>]*\bclass="([^"]*)"/g)]
+  .filter(([, classes]) => classes.split(/\s+/).includes('cz-route-catalog-row'))
+assert.equal(routeRows.length, catalog.length)
+assert(routeRows.every(([, classes]) => classes.split(/\s+/).includes('cz-route-result')))
 assert(html.includes('Suma podejść') || html.includes('suma podejść'))
 console.log('PASS: ascent noise and gaps, URL validation/history state, all real tracks, shared distance/elevation scales and server-rendered list.')
