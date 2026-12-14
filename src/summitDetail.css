@@ -21,3 +21,19 @@ html:has(.cz-summit-detail){scroll-behavior:auto}
 .cz-summit-stage-chapters a>span{color:#c9a36d;font-variant-numeric:tabular-nums}
 .cz-summit-stage-chapters a:hover{background:#c9a36d0d}
 @media(max-width:760px){.cz-summit-stage-film{grid-template-columns:minmax(0,1fr)}}
+
+.cz-summit-stage-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:12px 0 16px;padding:24px 0;border-block:1px solid #c9a36d33}
+.cz-summit-stage-stats dt{font-size:14px;color:#b7aa9b;margin-bottom:10px}
+.cz-summit-stage-stats dd{margin:0;color:#eadac0;font-size:clamp(22px,3vw,30px);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cz-summit-stage-stats small{font-size:16px}
+.cz-summit-stage-note{max-width:760px;color:#bfb3a2;font-size:16px;line-height:1.8;margin:12px 0 18px}
+.cz-summit-stage-days{display:flex;flex-wrap:wrap;gap:8px 24px;margin:18px 0 8px}
+.cz-summit-stage-days a{display:inline-flex;align-items:center;min-height:44px;color:#e2c99e;font-size:14px}
+.cz-summit-stage-day{padding:28px 0;scroll-margin-top:24px}
+.cz-summit-stage-day+.cz-summit-stage-day{border-top:1px solid #c9a36d26}
+.cz-summit-stage-day:last-child{padding-bottom:0}
+.cz-summit-stage-day>.cz-summit-detail-kicker{font-size:14px;margin:0 0 10px}
+.cz-summit-stage-day h3{font-size:clamp(24px,3vw,30px);margin:0 0 10px}
+.cz-summit-stage-day .cz-story-photo-group{margin:22px 0 8px}
+.cz-summit-stage-day .cz-story-photo-date,.cz-summit-stage-day .cz-story-photo-date span,.cz-summit-stage-day .cz-story-photo-more,.cz-summit-stage-day>.cz-summit-detail-inline-link{font-size:14px}
+@media(max-width:600px){.cz-summit-stage-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}.cz-summit-stage-stats>div:last-child{grid-column:1/-1}.cz-summit-stage-days{gap:4px 18px}.cz-summit-stage-day{padding:24px 0}}

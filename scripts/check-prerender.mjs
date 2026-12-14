@@ -5,6 +5,7 @@ import { sitePages, utilityPages, sharePageMetadata, SITE_ORIGIN } from '../src/
 import { sharePages } from '../src/data/sharePages.js'
 import { photoGalleries } from '../src/data/galleryData.js'
 import { summits } from '../src/data/summits.js'
+import { alpsPhotoStory } from '../src/data/storyPhotoGroups.js'
 
 const dist = new URL('../dist/', import.meta.url)
 const read = file => readFile(new URL(file, dist), 'utf8')
@@ -62,6 +63,26 @@ for (const summit of summits) {
   assert(summitBody.includes(`id="szczyt-${summit.id}"`))
   assert(summitBody.includes(summit.name), `${summit.name} must be crawlable without running JavaScript`)
 }
+const dufourBody = rootContent(htmlByPath.get('/szczyty/dufourspitze'))
+for (const id of ['dufour-podejscie', 'dufour-szczyt', 'dufour-powrot']) {
+  assert(dufourBody.includes(`href="#dzien-${id}"`), `Day navigation missing: ${id}`)
+  assert.equal(dufourBody.split(`id="dzien-${id}"`).length - 1, 1, `One day section: ${id}`)
+  assert(dufourBody.includes(`id="zdjecia-${id}"`), `Photo group missing: ${id}`)
+  assert(dufourBody.includes(`href="/galerie/alpy-2026?etap=${id}"`), `Day gallery link missing: ${id}`)
+  assert(dufourBody.includes(`src="${alpsPhotoStory[id].photos[0].src}"`), `Initial day photograph missing: ${id}`)
+}
+const dufourStats = dufourBody.match(/<dl\b[^>]*aria-label="Statystyki całego etapu"[^>]*>([\s\S]*?)<\/dl>/)?.[1] || ''
+const dufourStatsText = decode(dufourStats.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ')
+assert.match(dufourStatsText, /50,26\s*km/, 'Confirmed distance is visible before hydration')
+assert.match(dufourStatsText, /\+\s*4\s*127\s*m/, 'Confirmed ascent is visible before hydration')
+assert(dufourStatsText.includes('24:24:59'), 'Confirmed moving time is visible before hydration')
+assert(dufourBody.includes('cały trzydniowy etap'), 'Statistics describe their full three-day scope')
+assert(dufourBody.includes('id="trasy"') && dufourBody.includes('id="dufour-trasa"'), 'The inline GPX section exists without an episode')
+assert(dufourBody.includes('Zwiastun'), 'Keep the expedition trailer available')
+assert(!dufourBody.includes('Rozdziały filmu'), 'A pending episode has no fabricated film chapters')
+const alpsBody = rootContent(htmlByPath.get('/wyprawy/alpy-2026'))
+const dufourChapterBody = alpsBody.slice(alpsBody.indexOf('id="alpy-dufourspitze"'), alpsBody.indexOf('id="alpy-grauspitz"'))
+assert(dufourChapterBody.includes('href="/szczyty/dufourspitze"'), 'The Dufour expedition chapter links to its summit page before the episode is released')
 for (const gallery of photoGalleries) {
   const body = rootContent(htmlByPath.get(`/galerie/${gallery.id}`))
   const initialPhotos = gallery.curatedPhotoIds ? curatedGalleryPhotos(gallery) : gallery.photos

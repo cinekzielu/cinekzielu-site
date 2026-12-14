@@ -95,10 +95,11 @@ export function AlpsStory() {
       <nav className="cz-alps-rail" aria-label="Rozdziały Alp">{alpsStory.map(chapter => <a key={chapter.id} href={alpsStoryHash(chapter)} aria-current={active === chapter.id ? 'step' : undefined}><span>{chapter.number}</span><span>{chapter.title}<small>{chapter.country} · {chapter.altitude} m</small></span></a>)}<a className="cz-alps-atlas" href="#alpy-mapa">Mapa pięciu szczytów ↑</a></nav>
       <div className="cz-alps-chapters"><aside className="cz-alps-preparation" aria-label="Przed pierwszym wejściem"><h3>Przed pierwszym wejściem</h3><StoryPhotoGroup group={alpsPhotoStory['przed-triglavem']} tripId="alpy-2026" /></aside>{alpsStory.map(chapter => {
         const summit = alpsSummitChapter(chapter)
-        const summitHref = chapter.episode && summitPageHref(chapter.id)
+        const summitHref = summitPageHref(chapter.id)
         return <React.Fragment key={chapter.id}><section id={`alpy-${chapter.id}`} data-alps-chapter={chapter.id} tabIndex={-1} aria-labelledby={`alps-title-${chapter.id}`}>
         <header><span className="cz-alps-number">{chapter.number} / 05</span><div><p className="cz-alps-kicker">{chapter.country} · {chapter.altitude} m n.p.m.</p><h3 id={`alps-title-${chapter.id}`}>{chapter.title}</h3></div></header>
         <p className="cz-alps-description">{chapter.description}</p>
+        {summitHref && <a className="cz-alps-summit-link" href={summitHref}>Strona szczytu</a>}
         {chapter.episode && <div className="cz-alps-episode">
           <FilmLink className="cz-alps-episode-cover" href={chapter.episode.youtubeUrl} aria-label={`Obejrzyj: ${chapter.episode.title}`}><img src={chapter.episode.thumbnail} width="1280" height="720" loading="lazy" alt="" /><span aria-hidden="true">▷</span></FilmLink>
           <div>
@@ -108,7 +109,6 @@ export function AlpsStory() {
             <nav aria-label={`Film z etapu ${chapter.title}`}>
               <FilmLink href={chapter.episode.youtubeUrl}>Obejrzyj odcinek ↗</FilmLink>
               {summit && <FilmLink href={`${chapter.episode.youtubeUrl}&t=${summit.seconds}s`}>Na szczycie · {summit.time} ↗</FilmLink>}
-              {summitHref && <a href={summitHref}>Strona szczytu ↗</a>}
             </nav>
           </div>
         </div>}

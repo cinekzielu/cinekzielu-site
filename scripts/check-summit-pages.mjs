@@ -4,6 +4,8 @@ import { summits } from '../src/data/summits.js'
 import { summitPages, findSummitPage, summitPageHref, summitPageMapHref, summitPageListHref, readSummitPageYear, getSummitPageContent } from '../src/data/summitPages.js'
 import { summitRoutes } from '../src/data/relatedRoutes.js'
 import { alpsEpisodes } from '../src/data/alpsEpisodes.js'
+import { alpsStory } from '../src/data/alpsStory.js'
+import { alpsPhotoStory } from '../src/data/storyPhotoGroups.js'
 import { tripRoutes } from '../src/data/tripRoutes.js'
 
 assert.deepEqual(summitPages.map(page => page.id), ['gerlach', 'baranie-rogi', 'dufourspitze', 'lomnica', 'wysoka', 'rysy', 'triglav', 'grossglockner'])
@@ -47,6 +49,36 @@ assert.equal(dufour.ascents[0].date, '18–28 sierpnia 2026')
 assert.equal(dufour.trips[0].href, '/wyprawy/alpy-2026#alpy-dufourspitze')
 assert.equal(dufour.films[0].format, 'Zwiastun')
 assert(dufour.trips[0].scope.includes('całą wyprawę'))
+const dufourChapter = alpsStory.find(chapter => chapter.id === 'dufourspitze')
+assert.equal(dufour.summit.altitude, 4634)
+assert(dufour.stage, 'Photos, confirmed totals and GPX must be available without an episode')
+assert.equal(dufour.stage.episode, null, 'The Dufour stage is available before its episode')
+assert.equal(dufour.stage.routeId, 'dufourspitze')
+assert.equal(dufour.stage.galleryHref, '/szczyty/dufourspitze#materialy')
+assert.equal(dufour.coverHref, dufour.stage.galleryHref)
+assert.deepEqual(dufour.routes.map(route => route.id), ['dufourspitze'])
+assert.deepEqual(dufour.films.map(film => film.format), ['Zwiastun'], 'The expedition trailer remains separate from the pending episode')
+assert.deepEqual(dufour.stage.stats, {
+  distance: 50.26, ascent: 4127, movingTime: '24:24:59', note: dufourChapter.statsNote,
+}, 'Use the confirmed three-day totals, not distances recalculated from GPX')
+assert.deepEqual(dufour.stage.days.map(day => day.id), ['dufour-podejscie', 'dufour-szczyt', 'dufour-powrot'])
+assert.deepEqual(dufour.stage.days.map(day => day.photos.length), [14, 15, 9])
+for (const [index, day] of dufour.stage.days.entries()) {
+  const group = alpsPhotoStory[day.id]
+  assert.equal(day.date, group.date)
+  assert.equal(day.dateLabel, group.dateLabel)
+  assert.equal(day.title, dufourChapter.days[index].title)
+  assert.equal(day.description, dufourChapter.days[index].description)
+  assert.equal(day.galleryHref, `/galerie/alpy-2026?etap=${day.id}`)
+  assert.deepEqual(day.photos, group.photos, `${day.id}: reuse all existing photos in their original order`)
+  for (const photo of day.photos) {
+    for (const field of ['src', 'full', 'mobileSrc']) assert(existsSync(`public${photo[field]}`), `${day.id}: ${field} ${photo[field]}`)
+  }
+}
+assert.equal(dufour.stage.gallery.photos.length, 38)
+assert.equal(new Set(dufour.stage.gallery.photos.map(photo => photo.full)).size, 38, 'No duplicates across the three days')
+assert.deepEqual(dufour.stage.gallery.photos, dufour.stage.days.flatMap(day => day.photos))
+assert.equal(getSummitPageContent('dufourspitze', '2026').stage, dufour.stage)
 
 const lomnica = getSummitPageContent('lomnica', '2025')
 assert.deepEqual(lomnica.films.map(film => film.youtubeId), ['zb8zqv8gpZk'])
@@ -83,9 +115,11 @@ for (const [id, height, count, moment, photoCount] of [['triglav', 2864, 6, 1478
   assert(stage.episode.chapters.some(chapter => chapter.seconds === moment))
   assert.equal(stage.gallery.photos.length, photoCount)
   assert(stage.gallery.photos.every(photo => existsSync(`public${photo.full}`)))
-  assert.equal(coverHref, stage.episode.galleryHref)
+  assert.equal(stage.galleryHref, `/galerie/alpy-2026?etap=${id}`)
+  assert.equal(stage.galleryHref, stage.episode.galleryHref)
+  assert.equal(coverHref, stage.galleryHref)
   assert.equal(stage.routeId, id)
   assert.equal(routes[0].id, id)
   assert(tripRoutes[id].peaks.some(peak => peak.id === id && peak.altitude === height))
 }
-console.log('Summit pages OK: eight existing peaks, original dates, stage photos, episode chapters and GPX.')
+console.log('Summit pages OK: eight existing peaks, original dates, three Dufour days and confirmed totals without an episode, stage photos, episode chapters and GPX.')

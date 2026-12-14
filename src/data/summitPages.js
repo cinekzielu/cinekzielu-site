@@ -2,6 +2,7 @@ import { summits, summitYears, compareAscents, ascentFilms } from './summits.js'
 import { expeditionPages } from './expeditionPages.js'
 import { alpsStory } from './alpsStory.js'
 import alpsPhotoStages from './alpsPhotoStages.json' with { type: 'json' }
+import { alpsPhotoStory } from './storyPhotoGroups.js'
 import { summitRoutes } from './relatedRoutes.js'
 import { galleryHref, galleryLinkLabel } from './galleryNavigation.js'
 
@@ -26,23 +27,39 @@ const tripCover = (trip, id) => id === 'dufourspitze'
 export const summitPages = Object.entries(descriptions).map(([id, description]) => {
   const summit = summits.find(peak => peak.id === id)
   const trip = tripById.get(summit.ascents.find(ascent => ascent.tripId).tripId)
-  const chapter = alpsStory.find(chapter => chapter.id === id && chapter.episode)
-  const photoStage = chapter && alpsPhotoStages.find(stage => stage.routeId === id)
-  const stage = photoStage && {
+  const chapter = alpsStory.find(chapter => chapter.id === id)
+  const photoStages = chapter ? alpsPhotoStages.filter(stage => stage.routeId === id) : []
+  const stageGalleryHref = photoStage => `/galerie/${trip.gallery.id}?etap=${photoStage.id}`
+  // Multi-day stages reuse the fuller photo story, including its dates and assets.
+  // A published episode is optional and never controls access to these materials.
+  const days = chapter?.days ? photoStages.map((photoStage, index) => ({
+    ...alpsPhotoStory[photoStage.id],
+    title: chapter.days[index].title,
+    description: chapter.days[index].description,
+    galleryHref: stageGalleryHref(photoStage),
+  })) : []
+  const stage = photoStages.length > 0 ? {
     country: chapter.country,
     episode: chapter.episode,
-    routeId: photoStage.routeId,
-    gallery: { ...trip.gallery, title: chapter.title, photos: photoStage.photos.map(number => trip.gallery.photos[number - 1]) },
-  }
+    routeId: id,
+    galleryHref: days.length ? `/szczyty/${id}#materialy` : stageGalleryHref(photoStages[0]),
+    days,
+    stats: { distance: chapter.distance, ascent: chapter.ascent, movingTime: chapter.movingTime, note: chapter.statsNote },
+    gallery: {
+      ...trip.gallery,
+      title: chapter.title,
+      photos: days.length ? days.flatMap(day => day.photos) : photoStages.flatMap(photoStage => photoStage.photos.map(number => trip.gallery.photos[number - 1])),
+    },
+  } : null
   return {
     id, path: `/szczyty/${id}`, summit,
     title: `${summit.name} — wejścia i materiały | Cinek Zielu`, description,
     stage,
-    cover: stage?.gallery.photos[0] ?? tripCover(trip, id),
+    cover: id === 'dufourspitze' ? tripCover(trip, id) : stage?.gallery.photos[0] ?? tripCover(trip, id),
     coverTripId: trip.id,
     coverMediaKind: trip.gallery.mediaKind,
     coverLabel: stage || id === 'dufourspitze' ? `${summit.name} · etap Across the Alps 2026` : `${trip.title} · ${trip.year}`,
-    coverHref: stage?.episode.galleryHref ?? (id === 'dufourspitze' ? '/wyprawy/alpy-2026#alpy-dufourspitze' : galleryHref(trip.gallery)),
+    coverHref: stage?.galleryHref ?? galleryHref(trip.gallery),
   }
 })
 
@@ -87,7 +104,7 @@ export function getSummitPageContent(id, year = 'all') {
     }
   })
   const films = [...new Map(ascents.flatMap(ascentFilms).map(film => [film.youtubeId, film])).values()]
-    .filter(film => !page.stage || film.youtubeId === page.stage.episode.youtubeId)
+    .filter(film => !page.stage?.episode || film.youtubeId === page.stage.episode.youtubeId)
   const routes = summitRoutes(id, { year: selected })
   const years = [...new Set([...page.summit.ascents.map(ascent => ascent.year || 'unknown'), ...summitRoutes(id).map(route => route.sortDate.slice(0, 4))])].sort().reverse()
   return { ...page, year: selected, ascents, trips, films, routes, years }
