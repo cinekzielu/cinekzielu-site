@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dufourspitze i Matterhorn w 3D · Cinek Zielu</title>
+<meta name="robots" content="noindex,follow">
+<link rel="stylesheet" href="/alpy-3d/viewer.css">
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+<symbol id="spin" viewBox="0 0 24 24"><path d="M8 16c-4-.7-6-2-6-4 0-3 5-5 10-5s10 2 10 5-5 5-10 5m3-3-3 3 3 3"/></symbol>
+<symbol id="full" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M7 5v14m10-14v14" stroke-width="4"/></symbol>
+<symbol id="flag" viewBox="0 0 24 24"><path d="M5 21V4l7-1 7 3v9l-7-3-7 1"/></symbol>
+<symbol id="route" viewBox="0 0 24 24"><path d="M5 17c0-6 14 0 14-7 0-3-3-3-7-3H9"/><circle cx="6" cy="7" r="2.4"/><circle cx="5" cy="19" r="2.4"/></symbol>
+<symbol id="lines" viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5zm0 4 9 5 9-5M3 16l9 5 9-5"/></symbol>
+</defs></svg>
+<div id="all">
+<header><div class="brand"><img src="/alpy-3d/logo.svg" width="1481" height="486" alt="Cinek Zielu"></div><div class="sub cap">ALPY PENNIŃSKIE &nbsp; / &nbsp; 3D</div>
+<nav class="seg" aria-label="Wybór góry"><button data-k="D" aria-pressed="true">Dufourspitze</button><button data-k="M" aria-pressed="false">Matterhorn</button></nav>
+</header>
+<main>
+<aside>
+<div id="intro"><div class="cap" id="range">Monte Rosa</div>
+<h1>Dufourspitze</h1>
+<div id="stat"><strong id="height">4 634 m</strong><span id="coords">45,9369° N &nbsp; 7,8667° E</span></div></div>
+<div class="opts">
+<div class="caption cap">Podkład</div>
+<div class="materials"><button data-mode="T" aria-pressed="true">Zdjęcie lotnicze</button><button data-mode="H">Relief</button><button data-mode="N">Mapa topo</button><button data-mode="S">Atlas 1900</button></div>
+<div id="note">Zdjęcie lotnicze SWISSIMAGE na rzeźbie terenu z modelu swissALTI3D.</div>
+</div>
+<div class="opts" id="toggles">
+<button id="track" class="switch" aria-pressed="true"><svg><use href="#route"/></svg>Ślad wejścia · dzień 2<i></i></button>
+<button id="label" class="switch" aria-pressed="true"><svg><use href="#flag"/></svg>Punkty orientacyjne<i></i></button>
+<button id="iso" class="switch" aria-pressed="false"><svg><use href="#lines"/></svg>Warstwice co 100 m<i></i></button>
+<p id="guide">Animacja pokazuje przebieg podejścia, bez odwzorowania tempa. Wysokości pochodzą z modelu terenu. Ślad nie służy do nawigacji.</p>
+</div>
+<div id="credits">© swisstopo &nbsp;·&nbsp; swissALTI3D, SWISSIMAGE,<br> LK25, Siegfriedkarte &nbsp;·&nbsp; <a href="https://map.geo.admin.ch/" target="_blank" rel="noopener">geo.admin.ch ↗</a></div>
+</aside>
+<section id="scene" aria-label="Model terenu">
+<div class="views" role="group" aria-label="Pozycja kamery"><button data-view="0" aria-pressed="true">Od lodowca</button><button data-view="1">Od Włoch</button><button data-view="2">Z góry</button></div>
+<div id="stage">
+<div id="shadow"></div>
+<canvas id="v" tabindex="0" aria-label="Obracany model terenu. Strzałki zmieniają kierunek, plus i minus przybliżenie, a zero przywraca widok."></canvas>
+<div id="pins" aria-hidden="true"></div>
+<div id="loading" role="status">Wczytuję teren…</div>
+</div>
+<div id="compass" aria-hidden="true"><b>N</b><svg viewBox="0 0 24 38"><path fill="currentColor" d="M12 1 5 19l7-3 7 3Z"/><path stroke="currentColor" fill="none" d="M12 37 5 19l7-3 7 3Z"/></svg></div>
+<div id="tools">
+<button id="spinBtn" title="Automatyczny obrót" aria-label="Automatyczny obrót" aria-pressed="false"><svg><use href="#spin"/></svg></button>
+<button id="plusBtn" title="Przybliż" aria-label="Przybliż"><svg><use href="#plus"/></svg></button>
+<button id="minusBtn" title="Oddal" aria-label="Oddal"><svg><use href="#minus"/></svg></button>
+<button id="resetBtn" title="Widok początkowy" aria-label="Widok początkowy"><svg><use href="#reset"/></svg></button>
+<button id="fullBtn" title="Pełny ekran" aria-label="Pełny ekran"><svg><use href="#full"/></svg></button>
+</div>
+<span id="attribution">© swisstopo</span>
+<div id="below">
+<div id="player">
+<button id="go" aria-label="Odtwórz podejście" title="Odtwórz podejście"><svg><use href="#play"/></svg></button>
+<div id="progress"><div><b>Rejon Monte Rosa Hütte <span>→</span> Dufourspitze</b><output id="ele" aria-live="off" title="Wysokość terenu według swissALTI3D. Na końcu podano wysokość szczytu.">4 634 m</output></div><input id="seek" type="range" min="0" max="1000" value="1000" aria-label="Postęp podejścia"></div>
+</div>
+<div class="helper"><span id="helper">Obracaj myszą · Przesuwaj z Shift · Przybliżaj kółkiem</span><span id="extent">6 × 4 km</span></div>
+</div>
+</section>
+</main>
+<footer>© swisstopo · swissALTI3D, SWISSIMAGE, LK25, Siegfriedkarte</footer>
+</div>
+<script type="module" src="/alpy-3d/viewer.js"></script>
+</body></html>
+
+<!--
+Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+-->
