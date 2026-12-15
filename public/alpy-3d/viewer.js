@@ -1,15 +1,26 @@
-'use strict';
+import { terrain } from './terrain.js'
 if (window.parent !== window) document.documentElement.classList.add('embedded')
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],cvs=$('#v'),pins=$('#pins'),rad=Math.PI/180;
-const state={k:location.hash==='#matterhorn'?'M':'D',mode:'T',view:0,track:true,iso:false,label:true,pos:1,play:false,spin:false,zoom:1,pan:[0,0],yaw:0,tilt:28};
+const state={k:'D',mode:'T',view:0,track:true,iso:false,label:true,pos:1,play:false,spin:false,zoom:1,pan:[0,0],yaw:0,tilt:28};
 const data={
- D:{w:6000,h:4000,base:2500,nx:601,ny:401,range:'Monte Rosa',name:'Dufourspitze',alt:4634,coords:'45,9369° N   7,8667° E',views:[[-161,23,'Od lodowca'],[72,22,'Od Włoch'],[0,90,'Z góry']],pins:[[4405,2655,4634,'Dufourspitze'],[342,446,2883,'Monte Rosa Hütte'],[4649,2085,4608,'Nordend'],[4765,3177,4563,'Zumsteinspitze']]},
- M:{w:4000,h:3000,base:2520,nx:481,ny:361,range:'Monte Cervino',name:'Matterhorn',alt:4478,coords:'45,9764° N   7,6586° E',views:[[131,23,'Od Zermatt'],[-15,18,'Od Włoch'],[0,90,'Z góry']],pins:[[1999,1497,4478,'Matterhorn'],[3424,852,3260,'Hörnlihütte']]}
+ D:{slug:'dufourspitze',tracks:['ascent'],w:6000,h:4000,base:2500,nx:601,ny:401,range:'Monte Rosa',name:'Dufourspitze',alt:4634,coords:'45,9369° N   7,8667° E',views:[[-161,23,'Od lodowca'],[72,22,'Od Włoch'],[0,90,'Z góry']],pins:[[4405,2655,4634,'Dufourspitze'],[342,446,2883,'Monte Rosa Hütte'],[4649,2085,4608,'Nordend'],[4765,3177,4563,'Zumsteinspitze']]},
+ M:{slug:'matterhorn',tracks:[],w:4000,h:3000,base:2520,nx:481,ny:361,range:'Monte Cervino',name:'Matterhorn',alt:4478,coords:'45,9764° N   7,6586° E',views:[[131,23,'Od Zermatt'],[-15,18,'Od Włoch'],[0,90,'Z góry']],pins:[[1999,1497,4478,'Matterhorn'],[3424,852,3260,'Hörnlihütte']]},
+ ...terrain
 };
-let path
-const thumb={"DT": "DT-thumb.webp", "DH": "DH-thumb.webp", "DN": "DN-thumb.webp", "DS": "DS-thumb.webp", "MT": "MT-thumb.webp", "MH": "MH-thumb.webp", "MN": "MN-thumb.webp", "MS": "MS-thumb.webp"};
-const fallbacks={"D": "D.jpg", "M": "M.jpg"};
-const src={"DT": "DT.webp", "DH": "DH.webp", "DN": "DN.webp", "DS": "DS.webp", "MT": "MT.webp", "MH": "MH.webp", "MN": "MN.webp", "MS": "MS.webp"};
+let path, trackId, loadId=0
+const hash=location.hash.slice(1)
+const keys=Object.keys(data)
+const initial=keys.find(k=>(data[k].slug || k)===hash || (k==='gerlach' && data[k].tracks.includes(hash))) || 'D'
+const swiss=k=>k==='D'||k==='M'
+const credit=$('#credits').innerHTML, footer=$('footer').innerHTML
+const demCredit='<a href="https://registry.opendata.aws/copernicus-dem/" target="_blank" rel="noopener">Copernicus DEM GLO-30</a> · <a href="https://registry.opendata.aws/sentinel-2-l2a-cogs/" target="_blank" rel="noopener">Sentinel-2</a><details><summary>Źródła i prawa do danych</summary><p>Contains modified Copernicus Sentinel data 2024.</p><p>produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</p><p>Położenie szczytów © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL).</p></details>'
+for (const k of keys) {
+  const button=document.createElement('button')
+  button.dataset.k=k
+  button.textContent=data[k].name
+  $('nav').append(button)
+  $('#peak').add(new Option(data[k].name,k))
+}
 async function resource(url) {
   const response = await fetch(new URL(url,import.meta.url))
   if (!response.ok) throw new Error('Nie udało się wczytać ' + url)
@@ -63,7 +74,7 @@ function updatePins(r){
   rects.push([x,y,u]);
   if(shift){box.style.marginLeft=shift+'px';box.style.setProperty('--shift',-shift+'px')}
  }
- if(state.k==='D'&&state.track&&state.pos<.998){
+ if(path&&state.track&&state.pos<.998){
   let q=at(state.pos);add(q,value(q[2]),'now')
  }
  if(state.label)p.pins.forEach((q,i)=>add(q,q[3],i===0?'summit':''));
@@ -166,17 +177,18 @@ void main(){
   return cache[key]=t;
  }
  function routeCanvas(){
-  const c=document.createElement('canvas');c.width=innerWidth<=850?1800:3000;c.height=c.width*2/3;
-  let ctx=c.getContext('2d');ctx.scale(c.width/data.D.w,c.height/data.D.h);ctx.lineJoin='round';ctx.lineCap='round';
+  const c=document.createElement('canvas');c.width=innerWidth<=850?1800:3000;const p=data[state.k];c.height=Math.round(c.width*p.h/p.w);
+  if(c.height>3000){c.width=Math.round(3000*p.w/p.h);c.height=3000}
+  let ctx=c.getContext('2d');ctx.scale(c.width/p.w,c.height/p.h);ctx.lineJoin='round';ctx.lineCap='round';
   for(let [wid,rgb] of [[48,'0,0'],[31,'255,0'],[13,'255,255']]){
-   ctx.lineWidth=wid;
+   ctx.lineWidth=wid*Math.min(1,p.w/6000);
    for(let j=1;j<path.length;j++){
     ctx.strokeStyle='rgb('+Math.round(path[j][3]*.0255)+','+rgb+')';
     ctx.beginPath();ctx.moveTo(path[j-1][0],path[j-1][1]);ctx.lineTo(path[j][0],path[j][1]);ctx.stroke()
    }
   }return c
  }
- let routeTex, currentLayer;
+ let routeTex, drawnTrack, currentLayer;
  function mesh(p){
   // Allocate the grid and the four side walls once, without temporary JS arrays.
   const {w,h,nx,ny,z}=p, samples=[];
@@ -233,10 +245,14 @@ void main(){
    }
   }
   const a=tex(k+'H',images[k+'H']),b=tex(k+mode,images[k+mode]);
-  if (k==='D' && !routeTex) routeTex=tex('route',routeCanvas());
+  if (drawnTrack!==trackId) {
+    if(routeTex){ g.deleteTexture(routeTex); delete cache.route }
+    drawnTrack=trackId
+    routeTex=path ? tex('route',routeCanvas()) : null
+  }
   bind(a,'hills',0);bind(b,'surface',1);
   bind(routeTex || a,'road',2);
-  i('mode','THNS'.indexOf(mode));i('iso',state.iso);i('route',state.track&&k==='D');f('mark',state.pos);
+  i('mode',!swiss(k)&&mode==='S'?2:'THNS'.indexOf(mode));i('iso',state.iso);i('route',state.track&&!!path);f('mark',state.pos);
   g.bindVertexArray(m.vao);g.drawElements(g.TRIANGLES,m.count,g.UNSIGNED_INT,0);g.bindVertexArray(null);
   updatePins(r)
  }
@@ -245,7 +261,7 @@ void main(){
 cvs.addEventListener('webglcontextlost',()=>fallback());
 function setPos(p){
  state.pos=clamp(p,0,1);$('#seek').value=state.pos*1000;$('#seek').style.setProperty('--part',(100*state.pos)+'%');
- const height=value(state.pos===1?data.D.alt:at(state.pos)[2]);
+ const height=value(state.pos===1||!path?data[state.k].alt:at(state.pos)[2]);
  $('#ele').textContent=height;
  $('#seek').setAttribute('aria-valuetext',Math.round(100*state.pos)+'%, '+height);
 }
@@ -267,11 +283,30 @@ function reset(v=0){
 function activeView(v){all('[data-view]').forEach((q,n)=>on(q,v===n))}
 const notes={T:'Zdjęcie lotnicze SWISSIMAGE na modelu terenu swissALTI3D.',H:'Cieniowana rzeźba terenu. Skala pionowa i pozioma są takie same.',N:'Szwajcarska mapa topograficzna w skali źródłowej 1 : 25 000.',S:'Atlas Siegfrieda (stan na 1900 r.) na współczesnym terenie. Dawne lodowce miały inny zasięg.'};
 function texture(code){
- if(!promises[code])promises[code]=(async()=>{let img=new Image();img.src=new URL(src[code],import.meta.url);await img.decode();images[code]=img})();
+ if(!promises[code])promises[code]=(async()=>{let img=new Image();img.src=new URL(code+'.webp',import.meta.url);await img.decode();images[code]=img})();
  return promises[code]
 }
+const originalLayers=all('[data-mode]').map(el=>el.textContent)
+const localLayers=['Satelita','Relief','Wysokość','Nachylenie']
+const configureLayers=(k,mode)=>{
+  const p=data[k],legend=$('#scale')
+  const info={
+    T:'Zdjęcie satelitarne Sentinel-2 · '+p.date+'.',
+    H:'Rzeźba terenu w świetle z północnego zachodu. Skala pionowa i pozioma są takie same.',
+    N:'Kolor pokazuje wysokość terenu nad poziomem morza.',
+    S:'Nachylenie powierzchni w modelu terenu. Wartości są przybliżone.'
+  }
+  $('#note').textContent=swiss(k)?notes[mode]:info[mode]
+  legend.hidden=swiss(k)||!['N','S'].includes(mode)
+  if(!legend.hidden) {
+    const slope=mode==='S'
+    legend.firstElementChild.textContent=slope?'0°':value(p.base+100)
+    legend.lastElementChild.textContent=slope?'90°':value(p.alt)
+    legend.style.setProperty('--ramp',slope?'linear-gradient(to right,#2c485d,#377880 16.7%,#b7ba83 33.3%,#efa651 50%,#c14d31 66.7%,#621f35)':'linear-gradient(to right,#2e5854,#759170 32%,#cbb98a 62%,#b3906f 85%,#fff6e0)')
+  }
+}
 async function changeMode(mode){
- state.mode=mode;all('[data-mode]').forEach(q=>on(q,q.dataset.mode===mode));$('#note').textContent=notes[mode];
+ state.mode=mode;all('[data-mode]').forEach(q=>on(q,q.dataset.mode===mode));configureLayers(state.k,mode);
  if(unavailable)return;
  const k=state.k;
  try { await texture(k+mode) } catch (error) { if(k===state.k && state.mode===mode)throw error }
@@ -279,30 +314,66 @@ async function changeMode(mode){
 }
 function ui(){
  for(let n of ['track','label','iso'])on($('#'+n),state[n]);
- let show=state.track&&state.k==='D';$('#player').hidden=!show;$('#stage').classList.toggle('relaxed',!show);
- $('#track').hidden=state.k!=='D';$('#extent').textContent=state.k==='D'?'6 × 4 km':'4 × 3 km';request()
+ const p=data[state.k], show=state.track && !!trackId
+ $('#player').hidden=!show;$('#stage').classList.toggle('relaxed',!show)
+ $('#track').hidden=!trackId
+ $('#extent').textContent=[p.w,p.h].map(v=>(v/1000).toLocaleString('pl-PL')).join(' × ')+' km'
+ request()
 }
-async function change(k){
- ready=false;state.k=k;play(false);$('#seek').disabled=$('#go').disabled=true;let p=data[k];
- all('[data-k]').forEach(el=>on(el,el.dataset.k===k));$('h1').textContent=p.name;$('#range').textContent=p.range;$('#height').textContent=value(p.alt);$('#coords').textContent=p.coords;
- all('[data-view]').forEach((q,n)=>q.textContent=p.views[n][2]);
- all('[data-mode]').forEach(q=>q.style.setProperty('--img','url('+new URL(thumb[k+q.dataset.mode],import.meta.url)+')'));
- reset();setPos(1);ui();pins.replaceChildren();
- $('#guide').hidden=k!=='D';
- if(unavailable)return fallback();
- $('#loading').hidden=false;
- if(!draw)draw=engine();
- const height=p.z?null:heights(k).then(z=>p.z=z);
- const ascent=k==='D' && !path ? resource('ascent.json').then(r=>r.json()).then(points=>path=points) : null;
- try { await Promise.all([height,ascent,texture(k+'H'),changeMode(state.mode)]) } catch(error) { if(k===state.k)throw error;return }
- if(k!==state.k || unavailable)return;
- ready=true;$('#seek').disabled=$('#go').disabled=false;draw(false);$('#loading').hidden=true
+const defaultGuide=$('#guide').textContent
+const ascentTitle=$('#leg').innerHTML
+const defaultEle=$('#ele').title
+function describe(k) {
+ const p=data[k],original=swiss(k)
+ $('#peak').value=k
+ $('.sub').textContent=(original?'Alpy Pennińskie':p.range)+'  /  3D'
+ $('#credits').innerHTML=original?credit:demCredit
+ $('footer').innerHTML=original?footer:demCredit
+ $('#attribution').textContent=original?'© swisstopo':'Copernicus'
+ $('#guide').hidden=!trackId
+ $('#guide').textContent=original?defaultGuide:'Odtwarzanie według dystansu GPS. Model o rozdzielczości ok. 30 m wygładza granie. Na końcu podaję wysokość szczytu. Ślad nie służy do nawigacji.'
+ $('#track-label').textContent=k==='D'?'Ślad wejścia · dzień 2':k==='rysy'?'Ślad od Ganku':'Ślad podejścia'
+ $('#passes').hidden=k!=='gerlach'
+ for (const el of all('[data-pass]')) on(el,el.dataset.pass===trackId)
+ $('#leg').innerHTML=k==='D'?ascentTitle:k==='rysy'?'Ganek <span>→</span> Wysoka <span>→</span> Rysy':k==='gerlach'?'Gerlach · '+(trackId==='gerlach-2024'?'wrzesień 2024':'zima 2025'):'Start GPS <span>→</span> '+p.name
+ $('#ele').title=original?defaultEle:'Wysokość z modelu Copernicus DEM. Na końcu podano wysokość szczytu.'
+ all('[data-k]').forEach(el=>on(el,el.dataset.k===k))
+ $('h1').textContent=p.name;$('#range').textContent=p.range;$('#height').textContent=value(p.alt);$('#coords').textContent=p.coords
+ all('[data-view]').forEach((q,n)=>q.textContent=p.views[n][2])
+ all('[data-mode]').forEach((q,n)=>{
+   q.textContent=(original?originalLayers:localLayers)[n]
+   q.style.setProperty('--img','url('+new URL(k+q.dataset.mode+'-thumb.webp',import.meta.url)+')')
+ })
+}
+async function change(k,selected){
+ const current=++loadId, p=data[k], same=state.k===k&&ready
+ ready=false
+ if(swiss(state.k)!==swiss(k) && ['N','S'].includes(state.mode))state.mode='T'
+ state.k=k;play(false);$('#seek').disabled=$('#go').disabled=true
+ trackId=p.tracks.includes(selected)?selected:p.tracks[0]
+ path=null
+ if(selected)state.track=true
+ describe(k)
+ if(!same)reset()
+ setPos(1);ui();pins.replaceChildren()
+ if(unavailable)return fallback()
+ $('#loading').hidden=false
+ if(!draw)draw=engine()
+ const height=p.z?null:heights(k).then(z=>p.z=z)
+ const ascent=trackId?resource(trackId+'.json').then(r=>r.json()):null
+ try {
+   const [points]=await Promise.all([ascent,height,texture(k+'H'),changeMode(state.mode)])
+   if(current!==loadId||unavailable)return
+   path=points
+   ready=true;$('#seek').disabled=$('#go').disabled=false
+   draw(false);$('#loading').hidden=true
+ } catch(error) {if(current===loadId)throw error}
 }
 function fallback(e){
  unavailable=true;ready=false;play(false);spin(false);$('#loading').hidden=false;
  $('#v').hidden=true;$('#guide').hidden=true;
  $('#loading').textContent='Podgląd statyczny · model 3D wymaga WebGL 2 i dostępu do danych terenu.';$('#loading').style.cssText='inset:auto 0 6px;font-size:12px;text-align:center';
- $('#stage').style.background='url('+new URL(fallbacks[state.k],import.meta.url)+') center/contain no-repeat';
+ $('#stage').style.background='url('+new URL((trackId==='gerlach-2024'?trackId:state.k)+'.jpg',import.meta.url)+') center/contain no-repeat';
  for(let q of all('.opts,.views,#player,#tools,.helper,#compass,#shadow'))q.hidden=true;
  $('#stage').style.inset='10px';pins.replaceChildren()
 }
@@ -358,7 +429,11 @@ cvs.onkeydown=e=>{
  if(e.key==='0')reset();if(e.key==='+'||e.key==='=')zoom(1.25);if(e.key==='-')zoom(.8)
 };
 new ResizeObserver(()=>{$('#helper').textContent=innerWidth<=850?'Obrót i zoom palcami':'Obracaj myszą  ·  Przesuwaj z Shift  ·  Przybliżaj kółkiem';request()}).observe(cvs);
-change(state.k).catch(fallback);
+$('#peak').onchange=event=>change(event.target.value).catch(fallback)
+all('[data-pass]').forEach(el=>el.onclick=()=>{
+ if(trackId!==el.dataset.pass)change('gerlach',el.dataset.pass).catch(fallback)
+})
+change(initial,hash).catch(fallback);
 if(window.parent!==window){
  addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('big')){e.preventDefault();document.body.classList.remove('big');updateFullscreen();return}
  if(e.key==='Escape'&&!document.fullscreenElement&&/^https?:$/.test(location.protocol))window.parent.postMessage('cz-terrain-close',location.origin)})

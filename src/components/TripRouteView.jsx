@@ -1,3 +1,4 @@
+import { TerrainButton } from './SummitTerrain'
 import React, { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { RouteLoadBoundary } from './RouteLoadBoundary'
 import { TatryTerrainMap } from './TatryTerrainMap'
@@ -95,6 +96,7 @@ function RouteDayDetail({ track, route, headingLevel, onReady, day, expanded }) 
       onSelect={id => { const index = peakIndices[id]; choose(index); setFocus({ ...points[index] }) }} resetLabel={day ? 'Trasa tego dnia' : 'Cała trasa'} initialTone="natural"
       surfaceLabel={`Trasa ${route.title} na mapie terenu. Strzałki przesuwają mapę, plus i minus przybliżają, Home pokazuje całą trasę.`}
       renderOverlay={overlay} trackFocus={focus} />
+    <TerrainButton routeId={route.id} day={day?.id} />
     <div className="cz-route-profile-heading"><Heading>Profil wysokości</Heading><span>Pomiar GPS · m n.p.m.</span></div>
     <svg ref={profile} className="cz-route-profile" viewBox={`0 0 ${profileWidth} ${profileHeight}`} preserveAspectRatio="none" role="img" aria-label={`Profil wysokości: ${route.title}`}
       onPointerDown={event => { pointer.current = event.pointerId; event.currentTarget.setPointerCapture(event.pointerId); nearest(event) }}

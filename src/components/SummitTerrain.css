@@ -21,7 +21,7 @@
 .cz-terrain button:focus-visible {outline: 2px solid #e2c99e; outline-offset: 3px}
 .cz-terrain__open::after {content: ""; position: absolute; inset: 0}
 .cz-terrain button:hover {background: #e8d8b8; color: #171411}
-.cz-terrain .cz-terrain__dialog {
+.cz-terrain__dialog {
   position: fixed;
   inset: 0;
   box-sizing: border-box;
@@ -36,11 +36,11 @@
   overflow: hidden;
 }
 .cz-terrain__dialog::backdrop {background: #0d0b09dc}
-.cz-terrain .cz-terrain__close {position: absolute; z-index: 1; width: 44px; min-height: 44px; right: 12px; top: 10px; padding: 0; background: #211e1a; color: #e8d8b8; border-color: #c9a36d66}
+.cz-terrain__dialog .cz-terrain__close {position: absolute; z-index: 1; display: grid; place-items: center; cursor: pointer; border: 1px solid; width: 44px; height: 44px; right: 12px; top: 10px; padding: 0; background: #211e1a; color: #e8d8b8; border-color: #c9a36d66}
 .cz-terrain__dialog iframe {position: static; display: block; margin: 0; width: 100%; height: 100%; max-width: none; max-height: none; aspect-ratio: auto; border: none}
 html:has(.cz-terrain__dialog[open]) {overflow: hidden; scrollbar-gutter: stable}
 @media (max-width: 920px), (max-height: 720px) {
-  .cz-terrain .cz-terrain__dialog {width: 100vw; height: 100dvh; border: 0}
+  .cz-terrain__dialog {width: 100vw; height: 100dvh; border: 0}
 }
 @media (max-width: 760px) {
   .cz-terrain {grid-template-columns: minmax(0, 1fr); margin-top: 24px; background: linear-gradient(0deg, #1a1714, #24211c 58%)}
@@ -52,5 +52,22 @@ html:has(.cz-terrain__dialog[open]) {overflow: hidden; scrollbar-gutter: stable}
   .cz-terrain__open {width: 100%}
 }
 @media (max-width: 480px) {
-  .cz-terrain .cz-terrain__close {right: 14px; top: 6px}
+  .cz-terrain__dialog .cz-terrain__close {right: 14px; top: 6px}
+}
+
+.cz-terrain__dialog .cz-terrain__close:hover {background:#453b30}
+button.cz-terrain-link {
+  display: inline-flex; gap: 9px; align-items: center; justify-content: center;
+  font: inherit; font-size: 13px; line-height: 1.4; color: #ead5b0;
+  background: #c9a36d0d; border: 1px solid #c9a36d70; border-radius: 3px;
+  min-height: 44px; padding: 9px 14px; cursor: pointer;
+}
+button.cz-terrain-link:hover {color:#171411; background:#e8d8b8}
+button.cz-terrain-link:focus-visible, .cz-terrain__close:focus-visible {outline:2px solid #ead5b0; outline-offset:2px}
+.cz-atlas-detail button.cz-terrain-link {display: flex; margin: 4px 0 16px}
+.cz-terrain-route {display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; margin: 14px 0}
+.cz-terrain-route small {font-size: 12px; color: #c8bba6; line-height: 1.5}
+@media (max-width: 520px) {
+  .cz-terrain-route button.cz-terrain-link {width: 100%}
+  .cz-terrain-route small {width: 100%; text-align: center}
 }

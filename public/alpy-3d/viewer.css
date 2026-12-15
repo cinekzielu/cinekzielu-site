@@ -273,3 +273,34 @@ nav button{font-size:10px;padding:8px}
 @media (max-height: 550px) and (min-width: 570px) {
   .embedded .big #tools {top: 60px; right: 12px}
 }
+
+/* Six peaks. Keep native selection within reach when there is too little space for the row. */
+header nav button {padding: 10px clamp(10px,1.15vw,19px)}
+.picker {display: none}
+#passes {display: flex; padding: 4px; background: #141210; margin: 14px 0 0; border-radius: 3px}
+#passes button {flex: 1; font-size: 12px; line-height: 1.4; color: var(--muted); min-height: 40px; padding: 5px}
+#passes button[aria-pressed=true] {color: #241b13; background: var(--cream); border-radius: 2px}
+#scale {display: flex; align-items: center; gap: 8px; margin: 12px 0; color: var(--cream); font-size: 11px}
+#scale i {flex: 1; height: 7px; border-radius: 2px; background: var(--ramp)}
+#credits details,footer details {margin-top: 6px}
+#credits summary,footer summary {cursor: pointer; color: var(--cream); padding-block: 4px}
+#credits details p,footer details p {line-height: 1.55; margin: 5px 0 0}
+#stat {line-height: 1.5}
+@media(min-width:851px) {
+  #intro h1 {font-size:clamp(34px,3vw,49px)}
+}
+@media(max-width:1110px) {
+  header .sub {display:none}
+}
+@media(max-width:940px) {
+  header nav.seg {display:none}
+  .picker {display:flex; align-items:center; gap:12px; margin-left:auto; color:var(--muted); font-size:12px}
+  .picker select {max-width:52vw; min-height:42px; border:1px solid #d6b17e77; background:#28221c; color:var(--cream); padding:0 12px; border-radius:3px; font: 14px i, sans-serif; cursor:pointer}
+}
+@media(max-width:520px) {
+  .picker {margin:0; justify-content:space-between; width:100%; gap:6px; padding-left:6px}
+  .picker select {flex:1; max-width:76%; padding-inline:8px}
+}
+@media(max-width:850px) and (orientation:portrait) {
+  #intro {scroll-margin-top:64px}
+}
