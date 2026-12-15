@@ -1,3 +1,4 @@
+import { TerrainButton } from './SummitTerrain'
 import { showPlannedSummit } from '../data/plannedSummits'
 import '../plannedSummits.css'
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react'
@@ -369,6 +370,7 @@ export function MapAtlas({ standalone = false }) {
         <p className="cz-atlas-kicker">{selected.kind}{selected.altitude ? ` · ${selected.altitude}` : ''}</p>
         <h3>{selected.name}</h3>
         {summitPageHref(selectedId, year) && <a className="cz-atlas-summit-page" href={summitPageHref(selectedId, year)}>Wejścia i materiały szczytu ↗</a>}
+        <TerrainButton summitId={selectedId} year={year} />
         {selected.description && <p className="cz-atlas-description">{selected.description}</p>}
         {selected.visit && (year === 'all' || year === selected.visit.year) && <section className="cz-atlas-visit" aria-label="Dane wejścia">
           <p>Across the Alps · {selected.visit.year} · {selected.visit.number}/05</p>

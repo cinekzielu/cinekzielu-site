@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Dufourspitze i Matterhorn w 3D · Cinek Zielu</title>
+<title>Szczyty Alp i Tatr w 3D · Cinek Zielu</title>
 <meta name="robots" content="noindex,follow">
 <link rel="stylesheet" href="/alpy-3d/viewer.css">
 </head>
@@ -21,8 +21,8 @@
 <symbol id="lines" viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5zm0 4 9 5 9-5M3 16l9 5 9-5"/></symbol>
 </defs></svg>
 <div id="all">
-<header><div class="brand"><img src="/alpy-3d/logo.svg" width="1481" height="486" alt="Cinek Zielu"></div><div class="sub cap">ALPY PENNIŃSKIE &nbsp; / &nbsp; 3D</div>
-<nav class="seg" aria-label="Wybór góry"><button data-k="D" aria-pressed="true">Dufourspitze</button><button data-k="M" aria-pressed="false">Matterhorn</button></nav>
+<header><div class="brand"><img src="/alpy-3d/logo.svg" width="1481" height="486" alt="Cinek Zielu"></div><div class="sub cap">SZCZYTY &nbsp; / &nbsp; 3D</div>
+<nav class="seg" aria-label="Wybór góry"></nav><label class="picker">Szczyt<select id="peak" aria-label="Wybierz szczyt"></select></label>
 </header>
 <main>
 <aside>
@@ -32,10 +32,15 @@
 <div class="opts">
 <div class="caption cap">Podkład</div>
 <div class="materials"><button data-mode="T" aria-pressed="true">Zdjęcie lotnicze</button><button data-mode="H">Relief</button><button data-mode="N">Mapa topo</button><button data-mode="S">Atlas 1900</button></div>
+<div id="scale" hidden><span></span><i></i><span></span></div>
 <div id="note">Zdjęcie lotnicze SWISSIMAGE na rzeźbie terenu z modelu swissALTI3D.</div>
 </div>
 <div class="opts" id="toggles">
-<button id="track" class="switch" aria-pressed="true"><svg><use href="#route"/></svg>Ślad wejścia · dzień 2<i></i></button>
+<div id="passes" role="group" aria-label="Ślad na Gerlach" hidden>
+<button data-pass="gerlach-2024">Wrzesień 2024</button>
+<button data-pass="gerlach-zima-2025">Zima 2025</button>
+</div>
+<button id="track" class="switch" aria-pressed="true"><svg><use href="#route"/></svg><span id="track-label">Ślad wejścia · dzień 2</span><i></i></button>
 <button id="label" class="switch" aria-pressed="true"><svg><use href="#flag"/></svg>Punkty orientacyjne<i></i></button>
 <button id="iso" class="switch" aria-pressed="false"><svg><use href="#lines"/></svg>Warstwice co 100 m<i></i></button>
 <p id="guide">Animacja pokazuje przebieg podejścia, bez odwzorowania tempa. Wysokości pochodzą z modelu terenu. Ślad nie służy do nawigacji.</p>
@@ -62,7 +67,7 @@
 <div id="below">
 <div id="player">
 <button id="go" aria-label="Odtwórz podejście" title="Odtwórz podejście"><svg><use href="#play"/></svg></button>
-<div id="progress"><div><b>Rejon Monte Rosa Hütte <span>→</span> Dufourspitze</b><output id="ele" aria-live="off" title="Wysokość terenu według swissALTI3D. Na końcu podano wysokość szczytu.">4 634 m</output></div><input id="seek" type="range" min="0" max="1000" value="1000" aria-label="Postęp podejścia"></div>
+<div id="progress"><div><b id="leg">Rejon Monte Rosa Hütte <span>→</span> Dufourspitze</b><output id="ele" aria-live="off" title="Wysokość terenu według swissALTI3D. Na końcu podano wysokość szczytu.">4 634 m</output></div><input id="seek" type="range" min="0" max="1000" value="1000" aria-label="Postęp podejścia"></div>
 </div>
 <div class="helper"><span id="helper">Obracaj myszą · Przesuwaj z Shift · Przybliżaj kółkiem</span><span id="extent">6 × 4 km</span></div>
 </div>

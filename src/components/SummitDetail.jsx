@@ -6,7 +6,8 @@ import { FilmLink } from './SiteTools'
 import { SummitRoutes } from './RelatedRoutes'
 import { TripRoute } from './TripRoute'
 import { SummitStageFilm, SummitStagePhotos } from './AlpsSummitStage'
-import SummitTerrain, { summitTerrains } from './SummitTerrain'
+import SummitTerrain from './SummitTerrain'
+import { terrainForSummit } from '../data/summitTerrains'
 import { NotFound } from './NotFound'
 import { usePageLocation } from '../PageLocation'
 import { getSummitPageContent, readSummitPageYear, summitPageHref, summitPageMapHref, summitPageListHref } from '../data/summitPages'
@@ -22,8 +23,7 @@ export function SummitDetail({ id }) {
   if (!data) return <NotFound />
   const { summit, ascents, trips, films, routes } = data
   const stage = trips.length > 0 ? data.stage : null
-  const model = summitTerrains[id]
-  const terrain = model && ascents.some(ascent => ascent.year === model.year) ? model : null
+  const terrain = ascents.length ? terrainForSummit(id, year) : null
   const years = [...new Set([...data.years, ...(year !== 'all' ? [year] : [])])].sort().reverse()
   const hasContent = ascents.length || trips.length || routes.length || films.length
   return <CollectionShell section="szczyty" detail className="cz-summit-detail">
