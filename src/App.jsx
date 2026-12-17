@@ -40,6 +40,7 @@ import { expeditionPages, findExpeditionPage } from './data/expeditionPages'
 import iconMap from './assets/icons/icon-map.svg'
 import iconFilm from './assets/icons/icon-film.svg'
 import iconLocationMark from './assets/icons/icon-location-mark.svg'
+import './collectionRhythm.css'
 
 const MapPage = React.lazy(() => import('./components/MapPage').then(module => ({ default: module.MapPage })))
 

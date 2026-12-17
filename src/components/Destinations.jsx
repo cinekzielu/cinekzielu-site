@@ -10,7 +10,7 @@ import '../destinations.css'
 
 export function DestinationsIndex() {
   return <CollectionShell section="wyprawy" className="cz-directions">
-    <header className="cz-directions-intro"><p className="cz-directions-kicker">Kraje i pasma</p><h1>Kierunki</h1><p>Wybierz kraj lub pasmo, żeby zobaczyć moje wyjazdy.</p></header>
+    <header className="cz-gallery-intro"><h1>Kierunki</h1><span className="cz-gallery-count">Kraje i pasma</span></header>
     <div className="cz-directions-grid">{destinations.map(item => {
       const data = getDestination(item.id)
       return <a key={item.id} href={destinationHref(item)} className="cz-direction-card">

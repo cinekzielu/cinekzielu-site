@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { tatryLocations, tatryLocationById } from '../src/data/tatryAtlas.js'
-import { atlasContentNodes, hasAtlasMaterials } from '../src/data/atlasContent.js'
-import { mercator, unproject, worldSize, fitTerrain, terrainScreen, terrainMarkers, visibleTerrainTiles, reprojectTerrainTile, zoomTerrainAt, gestureTerrain, MIN_TERRAIN_ZOOM, MAX_TERRAIN_ZOOM } from '../src/data/terrainMap.js'
+import { atlasContentNodes, atlasNodeById, hasAtlasMaterials } from '../src/data/atlasContent.js'
+import { atlasTerrainProfile } from '../src/data/atlasTerrain.js'
+import { mercator, unproject, worldSize, fitTerrain, terrainScreen, terrainMarkers, atlasTerrainLabels, visibleTerrainTiles, reprojectTerrainTile, zoomTerrainAt, gestureTerrain, MIN_TERRAIN_ZOOM, MAX_TERRAIN_ZOOM } from '../src/data/terrainMap.js'
 
 const close = (actual, expected, message) => assert(Math.abs(actual - expected) < 1e-7, `${message}: ${actual} != ${expected}`)
 const peaks = atlasContentNodes.filter(node => node.parent === 'tatry' && node.kind === 'Szczyt')
@@ -19,7 +20,34 @@ for (const point of tatryLocations) {
   close(inverse.lng, point.lng, 'Longitude round trip')
 }
 
+function checkAtlasLabels(size) {
+  for (const points of [tatryLocations, atlasTerrainProfile('alpy').locations, atlasTerrainProfile('morocco-atlas').locations]) {
+    for (const point of points) {
+      for (const zoom of [9, 10, 11, 12, 13, 13.5, 14, MAX_TERRAIN_ZOOM]) {
+        const view = { ...mercator(point), zoom }
+        const groups = terrainMarkers(points, view, size)
+        const hover = groups.find(g => !g.points.includes(point))
+        const labels = atlasTerrainLabels(groups, size, zoom, point.id, hover?.id, atlasNodeById)
+        assert(labels[0]?.selected && labels[0].title.startsWith(atlasNodeById[point.id].name), `Selected caption first for ${point.id} at ${zoom}`)
+        if (point.status === 'planned') assert.match(labels[0].note, /W planach/)
+        if (zoom < 12) assert(!labels.some(label => !label.primary), 'No background captions on overview')
+        const blocked = groups.map(g => ({ left: g.x - 22, top: g.y - 22, width: 44, height: 44 }))
+        blocked.push({ left: size.width - 60, top: 0, width: 60, height: 206 },
+          { left: size.width - 130, top: size.height - 82, width: 130, height: 82 })
+        for (const label of labels) {
+          assert(label.left >= 8 && label.left + label.width <= size.width - 8)
+          assert(label.top >= 60 && label.top + label.height <= size.height - 64)
+          for (const box of blocked) assert(label.left >= box.left + box.width || label.left + label.width <= box.left ||
+            label.top >= box.top + box.height || label.top + label.height <= box.top, 'No caption overlaps pins, controls or other captions')
+          blocked.push(label)
+        }
+      }
+    }
+  }
+}
+
 for (const size of [{width:274,height:430},{width:342,height:430},{width:798,height:520},{width:1400,height:800}]) {
+  checkAtlasLabels(size)
   for (const points of [tatryLocations, tatryLocations.filter(point => hasAtlasMaterials(point.id))]) {
     const view = fitTerrain(points, size)
     const groups = terrainMarkers(points, view, size)
@@ -62,4 +90,4 @@ for (const size of [{width:274,height:430},{width:342,height:430},{width:798,hei
   }
 }
 assert.equal(zoomTerrainAt({x:.5,y:.5,zoom:MIN_TERRAIN_ZOOM},-100,{x:0,y:0},{width:300,height:400}).zoom,MIN_TERRAIN_ZOOM)
-console.log(`PASS: ${tatryLocations.length} sourced pins; Mercator/tile alignment; viewport coverage; cursor zoom; drag/pinch anchors; zoom limits; all peaks reachable at 4 sizes.`)
+console.log(`PASS: ${tatryLocations.length} sourced pins; Mercator/tile alignment; viewport coverage; cursor zoom; drag/pinch anchors; zoom limits; all peaks reachable and atlas captions collision-free at 4 sizes.`)

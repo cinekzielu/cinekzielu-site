@@ -13,9 +13,10 @@ export function ContinueWatching() {
     sync(); window.addEventListener(watchProgressEvent, sync); window.addEventListener('storage', storage)
     return () => { window.removeEventListener(watchProgressEvent, sync); window.removeEventListener('storage', storage) }
   }, [])
+  if (!items.length && persistent) return null
   return <section className="cz-continue" aria-labelledby="continue-title">
     <div className="cz-continue-heading"><h2 id="continue-title">Oglądaj dalej</h2>{items.length > 0 && <button type="button" onClick={() => watchStore.clear()}>Wyczyść historię</button>}</div>
-    <p>{persistent ? 'Tutaj wrócisz do przerwanego filmu. Postęp zapisuje się tylko w tej przeglądarce, bez synchronizacji z YouTube.' : 'Pamięć przeglądarki jest niedostępna. Postęp zostanie tylko do zamknięcia lub odświeżenia strony.'}</p>
+    <p>{persistent ? 'Postęp zapisuje się tylko w tej przeglądarce, bez synchronizacji z YouTube.' : 'Pamięć przeglądarki jest niedostępna. Postęp zostanie tylko do zamknięcia lub odświeżenia strony.'}</p>
     {items.length ? <div className="cz-continue-list">{items.map(item => {
       const film = filmCatalog.find(film => film.youtubeId === item.id)
       return <article key={item.id} className="cz-continue-card">
@@ -25,6 +26,6 @@ export function ContinueWatching() {
         </FilmLink>
         <button type="button" className="cz-continue-remove" aria-label={`Usuń z oglądaj dalej: ${film.title}`} onClick={() => watchStore.remove(item.id)}>Usuń</button>
       </article>
-    })}</div> : <p className="cz-continue-empty">Włącz jeden z filmów poniżej. Gdy przerwiesz, pojawi się tutaj.</p>}
+    })}</div> : <p className="cz-continue-empty">Nie masz przerwanych filmów.</p>}
   </section>
 }
