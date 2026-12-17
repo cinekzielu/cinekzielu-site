@@ -29,7 +29,7 @@ export function SimilarRoutes({ routeId }) {
       <h3><a href={routeLink(row.id)}>{tripRoutes[row.id].title}</a></h3>
       <Metrics row={row} />
       <p className="cz-related-reasons">{reasons.join(' · ')}</p>
-      <nav aria-label={`Przejście: ${tripRoutes[row.id].title}`}><a href={routeLink(row.id)}>Zobacz trasę ↗</a><a className="cz-related-compare" href={compareLink(routeId, row.id)} aria-label={`Porównaj ${tripRoutes[routeId].title} z ${tripRoutes[row.id].title}`}>Porównaj ↗</a></nav>
+      <nav aria-label={`Przejście: ${tripRoutes[row.id].title}`}><a href={routeLink(row.id)}>Profil trasy ↗</a><a className="cz-related-compare" href={compareLink(routeId, row.id)} aria-label={`Porównaj ${tripRoutes[routeId].title} z ${tripRoutes[row.id].title}`}>Porównaj ↗</a></nav>
     </article>)}</div>
     {peaks.length > 0 && <nav className="cz-related-peaks" aria-label="Szczyty tej trasy"><span>Moje szczyty:</span>{peaks.map(peak => <a key={peak.id} href={`/szczyty?q=${encodeURIComponent(peak.name)}#szczyt-${peak.id}`}>{peak.name} ↗</a>)}</nav>}
   </section>
@@ -43,7 +43,7 @@ export function SummitRoutes({ summit, filters, expanded }) {
     <p>Daty dotyczą zapisów GPS; materiały z opisanych wejść są powyżej.</p>
     <div>{rows.map(row => <article key={row.id}>
       <div><span className="cz-related-date">{tripRoutes[row.id].dates}</span><h3><a href={routeLink(row.id)}>{tripRoutes[row.id].title}</a></h3><Metrics row={row} /></div>
-      <nav aria-label={`GPS: ${tripRoutes[row.id].title}`}><a href={routeLink(row.id)}>Mapa i profil ↗</a>{row.trip && <a href={`/wyprawy/${row.trip}#${tripRoutes[row.id].anchor}`}>Trasa w wyprawie ↗</a>}</nav>
+      <nav aria-label={`GPS: ${tripRoutes[row.id].title}`}><a href={routeLink(row.id)}>Profil trasy ↗</a>{row.trip && <a href={`/wyprawy/${row.trip}#${tripRoutes[row.id].anchor}`}>Trasa w wyprawie ↗</a>}</nav>
     </article>)}</div>
     {rows.length === 2 && <><a className="cz-summit-routes-compare" href={summitCompareLink(summit.id, rows[0].id, rows[1].id)}>Porównaj te przejścia ↗</a><p>W zapisie wielodniowym porównanie wybiera dzień z tym szczytem.</p></>}
   </details>

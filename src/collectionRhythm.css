@@ -1,0 +1,125 @@
+/* Shared dimensions and colours for collections, including cards reused at home.
+   Editorial heroes and full-screen media retain their own proportions. */
+:root {
+  --cz-ink: #f5f1eb;
+  --cz-page: #151312;
+  --cz-surface: #1c1916;
+  --cz-muted: #c1b6a8;
+  --cz-gold: #e4c594;
+  --cz-rule: #d6c6a82e;
+  --cz-control: #c9a36d5e;
+  --cz-radius: 3px;
+  --cz-pad: clamp(14px, 3.35vw, 44px);
+  --cz-width: min(1360px, 100% - 2 * var(--cz-pad));
+  --cz-space: clamp(22px, 2.4vw, 32px);
+  --cz-title: clamp(34px, 4.4vw, 58px);
+  --cz-card-title: clamp(21px, 1.8vw, 25px);
+}
+.cz-collection { background:var(--cz-page); color:var(--cz-ink); min-height:100vh; }
+.cz-collection .cz-gallery-wrap, .homepage .cz-gallery-wrap, .homepage .container { width:var(--cz-width); }
+.cz-collection .cz-gallery-intro {
+  padding:clamp(36px,3.8vw,52px) 0 var(--cz-space);
+  gap:12px 24px;
+  flex-wrap:wrap;
+}
+.cz-collection .cz-gallery-intro::before { top:clamp(17px,2vw,28px); width:32px; }
+.cz-collection .cz-gallery-intro h1 { font-size:var(--cz-title); margin:0; line-height:1.12; }
+.cz-collection .cz-gallery-intro > .cz-gallery-count {
+  color:var(--cz-muted); font-size:14px; line-height:1.55; white-space:normal;
+  font-variant-numeric:tabular-nums; text-wrap:pretty;
+}
+.cz-collection .cz-gallery-intro > a { color:var(--cz-gold); font-size:14px; }
+.cz-collection :is(.cz-summit-intro > p, .cz-saved-intro, .cz-season-lead, .cz-route-catalog-intro, .cz-photography-lead p) {
+  font-size:clamp(15px,1.22vw,17px); line-height:1.65; color:var(--cz-muted); text-wrap:pretty;
+  margin-top:0; max-width:68ch;
+}
+.cz-collection :is(.cz-summit-intro > p, .cz-photography-lead p) { margin-bottom:0; }
+.cz-collection :is(.cz-saved-intro, .cz-season-lead, .cz-route-catalog-intro) { margin-bottom:var(--cz-space); }
+.cz-collection :is(.cz-photography-lead, .cz-summit-intro) { padding-bottom:var(--cz-space); }
+.cz-collection :is(.cz-summit-intro p a, .cz-photography-lead a) { white-space:nowrap; color:var(--cz-gold); }
+.cz-collection .cz-gallery-footer { margin-top:clamp(48px,6vw,88px); border-color:var(--cz-rule); }
+.cz-collection .cz-gallery-footer a { font-size:13px; }
+.cz-collection .cz-gallery-footer a:hover { color:var(--cz-gold); }
+
+/* One visual language for view switches and another for filters. */
+.cz-trip-overview, .cz-trip-shortcuts { display:flex; flex-wrap:wrap; align-items:center; }
+.cz-trip-overview { justify-content:space-between; gap:14px 28px; margin-bottom:20px; }
+.cz-trip-shortcuts, .cz-collection .cz-gallery-themes { gap:2px 22px; }
+.cz-collection :is(.cz-trip-shortcuts, .cz-gallery-themes) a {
+  display:inline-flex; align-items:center; min-height:40px; font-size:14px; color:var(--cz-gold);
+}
+.cz-collection :is(.cz-trip-shortcuts, .cz-gallery-themes) a:hover { color:var(--cz-ink); text-decoration:underline; text-underline-offset:5px; }
+.cz-collection .cz-gallery-themes { padding:0; margin-bottom:18px; border:0; }
+.cz-collection .cz-gallery-themes > span { font-size:13px; }
+.cz-collection :is(.cz-trip-view-switch, .cz-route-view-tools > div) {
+  display:inline-flex; gap:3px; padding:3px; border:1px solid var(--cz-control);
+  border-radius:calc(var(--cz-radius) + 3px); margin:0; max-width:100%;
+}
+.cz-collection :is(.cz-trip-view-switch, .cz-route-view-tools > div) button {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  border:0; border-radius:var(--cz-radius); padding:9px 16px; background:none;
+  font-size:14px; color:var(--cz-muted); min-height:40px; white-space:nowrap;
+}
+.cz-collection :is(.cz-trip-view-switch, .cz-route-view-tools > div) button:hover { color:var(--cz-ink); }
+.cz-collection :is(.cz-trip-view-switch, .cz-route-view-tools > div) button[aria-pressed=true] {
+  background:#e8d5ae; color:#1b1712;
+}
+.cz-collection :is(.cz-collection-places, .cz-route-catalog-tools > div, .cz-summit-seasons, .cz-film-filters, .cz-saved-tabs) {
+  gap:4px; flex-wrap:wrap;
+}
+.cz-collection :is(.cz-collection-places, .cz-route-catalog-tools, .cz-summit-seasons, .cz-film-filters, .cz-saved-tabs) button {
+  border-radius:0; color:var(--cz-muted); font-size:14px; line-height:1.4;
+  padding:10px 13px; min-height:46px; background:none; border:0; border-bottom:2px solid transparent;
+}
+.cz-collection :is(.cz-collection-places, .cz-route-catalog-tools, .cz-summit-seasons, .cz-film-filters, .cz-saved-tabs) button:hover {
+  color:var(--cz-ink); background:#c9a36d09;
+}
+.cz-collection :is(.cz-collection-places, .cz-route-catalog-tools, .cz-summit-seasons, .cz-film-filters, .cz-saved-tabs) button[aria-pressed=true] {
+  color:#f1d8ae; border-bottom-color:#c9a36d; background:#c9a36d0d;
+}
+.cz-collection :is(.cz-film-search,.cz-summit-search) {
+  display:flex; align-items:center; gap:10px; padding:0 12px; min-height:46px;
+  border:1px solid var(--cz-control); border-radius:var(--cz-radius); color:var(--cz-gold);
+}
+.cz-collection :is(.cz-film-search,.cz-summit-search) input { min-width:0; font-size:14px; line-height:1.5; }
+.cz-collection :is(.cz-film-search,.cz-summit-search):focus-within { outline:2px solid var(--cz-gold); outline-offset:2px; }
+.cz-collection :is(.cz-route-view-tools, .cz-route-filters, .cz-collection-year, .cz-summit-options, .cz-atlas-year) select {
+  min-height:44px; padding:8px 12px; border-radius:var(--cz-radius);
+  background:var(--cz-surface); color:var(--cz-ink); border:1px solid var(--cz-control); font-size:14px;
+}
+.cz-collection :is(.cz-collection-year, .cz-summit-options label, .cz-route-view-tools label, .cz-atlas-year) {
+  font-size:13px; color:var(--cz-muted);
+}
+.cz-collection :is(.cz-collection-results, .cz-summit-results, .cz-film-results) { font-size:13px; color:var(--cz-muted); }
+
+/* Keep photographic grids open. Align typography with the bordered itinerary cards. */
+:is(.cz-collection, .homepage) :is(.cz-film-main h2, .cz-gallery-caption h2, .cz-photo-collection-caption h2, .cz-direction-card h2, .cz-trip-card h2, .cz-trip-card h3) {
+  font-size:var(--cz-card-title); line-height:1.25; text-wrap:pretty;
+}
+:is(.cz-collection, .homepage) :is(.cz-film-main, .cz-gallery-card, .cz-trip-card, .cz-direction-card, .cz-photo-collection):hover :is(h2,h3) { color:var(--cz-gold); }
+:is(.cz-collection, .homepage) :is(.cz-trip-card.cz-expedition-save-row, .cz-route-catalog-row.cz-route-result:not([data-selected=true]), .cz-saved-card) {
+  border-radius:var(--cz-radius); border-color:var(--cz-rule); background-color:var(--cz-surface);
+}
+:is(.cz-collection, .homepage) :is(.cz-trip-card.cz-expedition-save-row, .cz-route-catalog-row.cz-route-result:not([data-selected=true]), .cz-saved-card):is(:hover,:focus-within) {
+  border-color:#c9a36d88;
+}
+.cz-collection .cz-route-catalog-list .cz-route-result { border-radius:var(--cz-radius); }
+.cz-collection .cz-atlas-heading { padding-bottom:18px; }
+@media (max-width:900px) {
+  :root { --cz-pad:20px; }
+  .cz-collection :is(.cz-atlas-year,.cz-collection-year,.cz-route-view-tools,.cz-route-filters,.cz-summit-options) select,
+  .cz-collection :is(.cz-summit-search,.cz-film-search) input { font-size:16px; }
+  .cz-collection .cz-gallery-intro > .cz-gallery-count { font-size:13px; }
+}
+@media (max-width:600px) {
+  :root { --cz-pad:16px; }
+  .cz-collection .cz-gallery-intro { gap:6px; flex-direction:column; align-items:flex-start; }
+  .cz-collection .cz-atlas-heading { gap:0; padding-bottom:6px; }
+  .cz-trip-shortcuts, .cz-collection .cz-gallery-themes { column-gap:16px; row-gap:0; }
+  .cz-collection :is(.cz-trip-shortcuts, .cz-gallery-themes) a { font-size:13px; min-height:40px; }
+  .cz-collection :is(.cz-trip-view-switch, .cz-route-view-tools > div) button { padding:9px 12px; min-height:44px; font-size:13px; }
+  .cz-collection :is(.cz-collection-places, .cz-route-catalog-tools, .cz-summit-seasons, .cz-film-filters, .cz-saved-tabs) button { padding-inline:10px; font-size:13px; }
+}
+@media (max-width:360px) {
+  :root { --cz-pad:12px; }
+}

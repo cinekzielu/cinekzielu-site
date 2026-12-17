@@ -20,3 +20,9 @@ export function AtlasHelp() {
     </div>
   </details>
 }
+export function AtlasPageHeading() {
+  return <div className="cz-gallery-intro cz-atlas-heading">
+    <h1>Mapa wypraw</h1>
+    <AtlasHelp />
+  </div>
+}

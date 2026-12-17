@@ -28,7 +28,7 @@ function FilmCard({ film, index }) {
       <div className="cz-film-meta"><span>{film.series || filmRegionLabel(film.region)}</span></div>
       <h2>{film.title}<span aria-hidden="true">↗</span></h2>
     </FilmLink>
-    {film.expeditionId && <div className="cz-film-related"><a href={film.expeditionHref || `/wyprawy/${film.expeditionId}`}>Wyprawa ↗</a>{material && <a href={film.galleryHref || galleryHref(material)}>{galleryLinkLabel(material)} ↗</a>}{film.routeIds?.length === 1 && <a href={`/trasy?trasa=${film.routeIds[0]}#profil`}>Trasa GPX ↗</a>}</div>}
+    {film.expeditionId && <div className="cz-film-related"><a href={film.expeditionHref || `/wyprawy/${film.expeditionId}`}>Wyprawa ↗</a>{material && <a href={film.galleryHref || galleryHref(material)}>{galleryLinkLabel(material)} ↗</a>}{film.routeIds?.length === 1 && <a href={`/trasy?trasa=${film.routeIds[0]}#profil`}>Profil trasy ↗</a>}</div>}
     <SaveButton itemKey={`film:${film.youtubeId}`} className="cz-film-save"/>
   </article>
 }
@@ -52,7 +52,6 @@ export function FilmIndex() {
   const filtered = filters.region !== 'wszystkie' || filters.query.trim() || filters.format !== 'wszystkie' || filters.length !== 'wszystkie'
   return <CollectionShell section="filmy" className="cz-films">
     <div className="cz-gallery-intro"><h1>Filmy</h1><span className="cz-gallery-count">{filmCatalog.length} filmów</span></div>
-    <p className="cz-film-intro">Moje filmy z gór i pozostałych wyjazdów.</p>
     <ContinueWatching />
     <div className="cz-film-tools">
       <div className="cz-film-filters" role="group" aria-label="Filtruj filmy według miejsca">{filmRegions.map(region => <button type="button" key={region.id} aria-pressed={filters.region === region.id} onClick={() => updateFilters({ ...filters, region: region.id }, true)}>{region.label}</button>)}</div>

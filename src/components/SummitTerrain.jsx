@@ -38,7 +38,7 @@ function OpenTerrain({ terrain, card }) {
     <button className={card ? 'cz-terrain__open' : 'cz-terrain-link'} type="button"
       aria-haspopup="dialog" onClick={() => setActive(true)}>
       <Box size={18} strokeWidth={1.6} aria-hidden="true" />
-      {card ? 'Otwórz model 3D' : 'Zobacz w 3D'}
+      Zobacz w 3D
     </button>
     {active && <TerrainDialog src={terrain.viewer} onClose={() => setActive(false)} />}
   </>

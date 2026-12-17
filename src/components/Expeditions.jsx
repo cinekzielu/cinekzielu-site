@@ -1,3 +1,4 @@
+import { CalendarDays, List } from 'lucide-react'
 import { CollectionShell } from './CollectionShell'
 import { ResponsivePhoto } from './ResponsivePhoto'
 import { PhotoGrid } from './PhotoGrid'
@@ -74,10 +75,16 @@ export function ExpeditionIndex() {
   }
   return <ExpeditionShell>
     <div className="cz-gallery-intro"><h1>Wyprawy</h1><span className="cz-gallery-count">{[...view.options.years].join(' · ')}</span></div>
-    <p className="cz-expedition-index-intro">Moje wyjazdy, od najnowszych. <a href="/kierunki">Kierunki ↗</a> · <a href="/szczyty">Moje szczyty ↗</a> · <a href="/trasy">Trasy GPX ↗</a> · <a href="/sezony">Sezony 2025 / 2026 ↗</a> · <a href="/kierunki/alpy">Alpy ↗</a> · <a href="/kierunki/tatry">Tatry ↗</a></p>
-    <div className="cz-trip-view-switch" role="group" aria-label="Widok wypraw">
-      <button type="button" aria-pressed={mode === 'lista'} onClick={() => changeMode('lista')}>Lista</button>
-      <button type="button" aria-pressed={mode === 'os'} onClick={() => changeMode('os')}>Oś podróży</button>
+    <div className="cz-trip-overview">
+      <div className="cz-trip-view-switch" role="group" aria-label="Widok wypraw">
+        <button type="button" aria-pressed={mode === 'lista'} onClick={() => changeMode('lista')}><List size={16} aria-hidden="true" />Lista</button>
+        <button type="button" aria-pressed={mode === 'os'} onClick={() => changeMode('os')}><CalendarDays size={16} aria-hidden="true" />Oś podróży</button>
+      </div>
+      <nav className="cz-trip-shortcuts" aria-label="Powiązane zestawienia">
+        <a href="/kierunki">Kierunki ↗</a><a href="/szczyty">Moje szczyty ↗</a>
+        <a href="/trasy">Trasy GPX ↗</a><a href="/sezony">Sezony ↗</a>
+        <a href="/kierunki/alpy">Alpy ↗</a><a href="/kierunki/tatry">Tatry ↗</a>
+      </nav>
     </div>
     <CollectionFilters view={view} emptyLabel="Brak pasujących wypraw" />
     {mode === 'os' ? <TravelTimeline expeditions={view.matches} /> : <ExpeditionList expeditions={view.matches} />}

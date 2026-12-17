@@ -27,15 +27,26 @@ export function useCollectionFilters(items, { preserveSearchKeys = [] } = {}) {
 
 export function CollectionFilters({ view, emptyLabel }) {
   const allButton = useRef(null)
+  const placeSelect = useRef(null)
   const { filters, options, update, matches, total } = view
   const filtered = filters.place !== 'wszystkie' || filters.year !== 'wszystkie'
-  const reset = () => { update(allCollectionFilters); allButton.current?.focus() }
+  const reset = () => {
+    update(allCollectionFilters)
+    const target = placeSelect.current?.getClientRects().length ? placeSelect : allButton
+    target.current?.focus()
+  }
   return <>
     <div className="cz-collection-filters">
       <div className="cz-collection-places" role="group" aria-label="Filtruj według miejsca">
         <button ref={allButton} type="button" aria-pressed={filters.place === 'wszystkie'} onClick={() => update({ ...filters, place: 'wszystkie' })}>Wszystkie</button>
         {options.places.map(place => <button type="button" key={place.id} aria-pressed={filters.place === place.id} onClick={() => update({ ...filters, place: place.id })}>{place.label}</button>)}
       </div>
+      <label className="cz-collection-year cz-collection-place-select">Miejsce
+        <select ref={placeSelect} aria-label="Miejsce wyprawy" value={filters.place} onChange={event => update({ ...filters, place: event.target.value })}>
+          <option value="wszystkie">Wszystkie miejsca</option>
+          {options.places.map(place => <option key={place.id} value={place.id}>{place.label}</option>)}
+        </select>
+      </label>
       <label className="cz-collection-year">Rok
         <select aria-label="Rok wyprawy" value={filters.year} onChange={event => update({ ...filters, year: event.target.value })}>
           <option value="wszystkie">Wszystkie lata</option>

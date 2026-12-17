@@ -54,5 +54,69 @@
 .cz-terrain-share-manual>button{position:absolute;top:0;right:0;display:grid;place-items:center;width:44px;height:44px;background:none;border:0;color:#ecd3ab}
 .cz-terrain-frame:fullscreen{width:100vw;height:100dvh;border:0;border-radius:0}
 .cz-terrain-frame:fullscreen .cz-terrain-surface{height:100dvh}
+
+/* Place atlas only. The smaller embedded maps keep their own scale and labels. */
+.is-place-atlas .cz-terrain-marker > span {
+  width: 28px;
+  height: 28px;
+  box-sizing: border-box;
+  background: #191714;
+  color: #f1d299;
+  border-color: #dbb573;
+  box-shadow: 0 1px 5px #0009;
+}
+.is-place-atlas .cz-terrain-marker.is-stack > span {
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 3px 3px 0 -1px #201d16, 3px 3px 0 0 #d9b677, 0 1px 6px #000b;
+}
+.is-place-atlas .cz-terrain-marker.is-active > span {
+  background: #f1d299;
+  color: #1b1710;
+  border-color: #ffebc4;
+  box-shadow: 0 0 0 2px #191714, 0 0 0 5px #dbb57380, 0 2px 6px #0007;
+}
+.is-place-atlas .cz-terrain-marker:is(:hover, :focus-visible) > span {
+  background: #fff0d6;
+  color: #171412;
+  border-color: #2b2113;
+}
+.is-place-atlas .cz-terrain-label {
+  box-sizing: border-box;
+  width: max-content;
+  transform: translateX(-50%);
+  padding: 6px 9px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  background: #171512f5;
+  color: #fff8eb;
+  border-color: #e1be8399;
+}
+.is-place-atlas .cz-terrain-label.is-neighbour {
+  font-size: 11px;
+  font-weight: 500;
+  border-color: #e1be8359;
+  background: #171512e8;
+}
+.is-place-atlas .cz-terrain-label.is-selected {
+  color: #f1d299;
+  border-color: #e8c585;
+}
+.is-place-atlas .cz-terrain-label span,
+.is-place-atlas .cz-terrain-label small {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.is-place-atlas .cz-terrain-label small {
+  color: #e5dfd4;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 14px;
+}
+.is-place-atlas .cz-terrain-label small.is-planned {color: #f1d299}
 @media(min-width:1600px){.cz-terrain-surface{height:580px}}
 @media(max-width:520px){.cz-terrain-surface{height:430px}.cz-terrain-top{top:10px;left:10px;right:10px;gap:8px}.cz-terrain-reset{padding:0 10px;font-size:10px;gap:6px}.cz-terrain-tone{padding:0}.cz-terrain-tone button{min-height:44px;padding:0 8px;font-size:9px}.cz-terrain-controls{top:66px;right:10px}.cz-terrain-attribution{font-size:10px;padding:5px}.cz-terrain-label{font-size:10px}}
