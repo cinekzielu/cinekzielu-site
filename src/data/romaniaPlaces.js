@@ -1,0 +1,14 @@
+// Visits confirmed by reviewed 2024 photographs and their metadata.
+// Coordinates identify public OSM places, not private photo locations or a GPX trace.
+// Road pins are geographic reference points; no route or summit claim is implied.
+export const romaniaPlaces = [
+  { id:'cluj-napoca', name:'Cluj-Napoca', kind:'Miasto', parent:'romania', view:'terrain', icon:'city', lat:46.7693790, lon:23.5899542, description:'Stąd ruszyliśmy na rowerach w lipcu 2024 roku.', coordinateSource:'https://www.openstreetmap.org/relation/3277038' },
+  { id:'rimetea', name:'Rimetea', kind:'Wieś', parent:'romania', view:'terrain', icon:'village', lat:46.4465203, lon:23.5536428, description:'Pod Rimeteą jechaliśmy wzdłuż wapiennych skał.', coordinateSource:'https://www.openstreetmap.org/relation/14654340' },
+  { id:'alba-iulia', name:'Alba Iulia', kind:'Miasto', parent:'romania', view:'terrain', icon:'castle', lat:46.0671007, lon:23.5745756, description:'W Alba Iulia zatrzymaliśmy się przy bramie twierdzy Alba Carolina.', coordinateSource:'https://www.openstreetmap.org/way/216878111' },
+  { id:'transalpina', name:'Transalpina', kind:'Droga górska', parent:'romania', view:'terrain', icon:'route', lat:45.3451706, lon:23.6566635, description:'Przejechaliśmy Transalpiną przez góry Parâng. Na mapie zaznaczyłem okolice przełęczy Urdele.', coordinateSource:'https://www.openstreetmap.org/node/370519247' },
+  { id:'pestera-polovragi', name:'Jaskinia Polovragi', kind:'Jaskinia', parent:'romania', view:'terrain', icon:'mountain', lat:45.2004675, lon:23.7835398, description:'Postój z rowerami przy wejściu do jaskini Polovragi.', coordinateSource:'https://www.openstreetmap.org/node/2634652881' },
+  { id:'curtea-de-arges', name:'Curtea de Argeș', kind:'Miasto', parent:'romania', view:'terrain', icon:'city', lat:45.1567968, lon:24.6754611, description:'W Curtea de Argeș sfotografowałem cerkiew i klasztor. Na mapie zaznaczyłem klasztor.', coordinateSource:'https://www.openstreetmap.org/way/167051371' },
+  { id:'vidraru', name:'Zapora Vidraru', kind:'Zapora', parent:'romania', view:'terrain', icon:'lakes', lat:45.3663087, lon:24.6314651, description:'Na drodze Transfăgărășan zatrzymaliśmy się na zaporze Vidraru. Stąd widać jezioro.', coordinateSource:'https://www.openstreetmap.org/way/86100335' },
+  { id:'transfagarasan', name:'Transfăgărășan', kind:'Droga górska', parent:'romania', view:'terrain', icon:'route', lat:45.5984556, lon:24.6167204, description:'Serpentyny po obu stronach gór. Na mapie zaznaczyłem okolice tunelu przy Bâlea.', coordinateSource:'https://www.openstreetmap.org/way/37339527' },
+  { id:'sibiu', name:'Sibiu', kind:'Miasto', parent:'romania', view:'terrain', icon:'city', lat:45.7973912, lon:24.1519202, description:'W Sibiu zatrzymaliśmy się w centrum. Na zdjęciach widać wieżę ratuszową i katedrę ewangelicką.', coordinateSource:'https://www.openstreetmap.org/relation/9846497' },
+]

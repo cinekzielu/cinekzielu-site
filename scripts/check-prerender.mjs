@@ -96,8 +96,10 @@ const sitemap = await read('sitemap.xml')
 assert.deepEqual([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]).sort(), sitePages.map(page => page.canonical).sort())
 assert(!sitemap.includes('/udostepnij/'), 'Sharing variants must not multiply the public sitemap')
 for (const id of ['cluj-napoca', 'rimetea', 'alba-iulia', 'transalpina', 'pestera-polovragi', 'curtea-de-arges', 'vidraru', 'transfagarasan', 'sibiu']) {
-  assert(!htmlByPath.has(`/udostepnij/mapa/${id}`))
-  assert(![...links].some(path => path === `/udostepnij/mapa/${id}`), `Paused map location leaked through static atlas navigation: ${id}`)
+  const placeView = htmlByPath.get(`/udostepnij/mapa/${id}`)
+  assert(placeView, `Missing Romania place preview: ${id}`)
+  assert(meta(placeView, 'robots').includes('noindex'))
+  assert(rootContent(placeView).includes('href="/wyprawy/rumunia-2024'), `Missing public trip link in Romania preview: ${id}`)
 }
 const missing = await read('404.html')
 assert(meta(missing, 'robots').includes('noindex'))

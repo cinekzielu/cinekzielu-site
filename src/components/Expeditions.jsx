@@ -10,6 +10,7 @@ import { expeditionPages, expeditionHref, findExpeditionPage, sortExpeditionsNew
 import { galleryHref, galleryMapLinks, galleryItemCount, isVideoCollection, isTripPhotoCollection } from '../data/galleryNavigation'
 import { relatedExpeditions } from '../data/relatedExpeditions'
 import { MoroccoStory, MoroccoStoryHero } from './MoroccoStory'
+import { RomaniaStory } from './RomaniaStory'
 import { TravelTimeline } from './TravelTimeline'
 import { AlpsStory, AlpsStoryHero } from './AlpsStory'
 import { BaranieSeasons } from './BaranieSeasons'
@@ -110,6 +111,7 @@ export function ExpeditionPage({ slug }) {
   const tripPhotos = isTripPhotoCollection(gallery)
   const hasStory = expedition.id === 'maroko-2025'
   const hasAlpsStory = expedition.id === 'alpy-2026'
+  const hasRomaniaStory = expedition.id === 'rumunia-2024'
   const cover = gallery.photos.find(photo => photo.src === gallery.coverImage)
   const preview = gallery.previewPhotoIndices
     ? gallery.previewPhotoIndices.map(index => gallery.photos[index]).filter(Boolean)
@@ -117,7 +119,7 @@ export function ExpeditionPage({ slug }) {
   return <ExpeditionShell detail>
     <article>
       <div className="cz-trip-save-bar"><SaveButton itemKey={`trip:${expedition.id}`} /></div>
-      {hasStory ? <MoroccoStoryHero /> : hasAlpsStory ? <AlpsStoryHero /> : <div className="cz-expedition-hero">
+      {hasStory ? <MoroccoStoryHero /> : hasAlpsStory ? <AlpsStoryHero /> : hasRomaniaStory ? <RomaniaStory expedition={expedition} /> : <div className="cz-expedition-hero">
         <div className="cz-expedition-hero-image"><ResponsivePhoto photo={cover} full sizes="(max-width:760px) calc(100vw - 28px), (max-width:1240px) 55vw, 660px" fetchPriority="high" /></div>
         <div className="cz-expedition-hero-body">
           <p className="cz-expedition-eyebrow">{expedition.kind}</p>
@@ -144,17 +146,13 @@ export function ExpeditionPage({ slug }) {
       {additionalRoutes.map(route => <TripRoute key={route.id} routeId={route.id} headingLevel={2} />)}
       {expedition.id === 'baranie-rogi-lodowy-szczyt-2026' && <BaraniePhotoStory />}
       {expedition.id === 'wysoka-ganek-rysy-2026' && <TripRoute routeId="ganek-wysoka-rysy" headingLevel={2} />}
-      {expedition.id === 'rumunia-2024' && <section className="cz-trip-preparation" aria-labelledby="trip-preparation-title">
-        <img src="/assets/photos/romania-pakowanie.webp" width="1182" height="1200" loading="lazy" alt="Rower, sakwy i wyposażenie przygotowane do wyprawy po Rumunii" />
-        <div><p className="cz-expedition-eyebrow">Rumunia 2024</p><h2 id="trip-preparation-title">Przed wyjazdem</h2><p>Rower i rzeczy spakowane na wyjazd.</p><a href="#zdjecia">Zdjęcia z podróży ↓</a></div>
-      </section>}
       {gallery.films.length > 0 && <section id="filmy" className="cz-expedition-films" aria-labelledby="expedition-films-title">
         <div className="cz-expedition-section-heading"><h2 id="expedition-films-title">{gallery.films[0].label === 'Zwiastun' ? 'Zwiastun' : 'Filmy'}</h2><span>YouTube</span></div>
         <div className="cz-expedition-film-list">{gallery.films.map((film, index) => <FilmLink href={film.url} key={film.id} target="_blank" rel="noreferrer" aria-label={`${film.title} — ${film.label}, odtwórz film`}>
           <span className="cz-expedition-film-number">{String(index + 1).padStart(2, '0')}</span><div><span className="cz-expedition-film-label">{film.label} · {findFilm(film.id)?.duration}</span><h3>{film.title}</h3></div><span className="cz-expedition-film-play" aria-hidden="true">↗</span>
         </FilmLink>)}</div>
       </section>}
-      {videoFrames || tripPhotos ? <section id={tripPhotos ? "zdjecia" : "kadry"} className="cz-expedition-photos cz-expedition-frames" aria-labelledby="expedition-frames-title">
+      {!hasRomaniaStory && (videoFrames || tripPhotos ? <section id={tripPhotos ? "zdjecia" : "kadry"} className="cz-expedition-photos cz-expedition-frames" aria-labelledby="expedition-frames-title">
         <div className="cz-expedition-section-heading"><h2 id="expedition-frames-title">{tripPhotos ? "Zdjęcia z wyprawy" : "Kadry z wyprawy"}</h2><span>{galleryItemCount(gallery)} · {gallery.sourceLabel}</span></div>
         <p className="cz-expedition-frames-intro">{tripPhotos ? (gallery.photoIntro || 'Wybrane zdjęcia z wyprawy.') : gallery.films.length ? 'Wybrane kadry z nagrań. Film znajdziesz wyżej.' : 'Wybrane ujęcia z nagrań wyprawy.'}</p>
         <div id="expedition-frame-grid"><PhotoGrid gallery={gallery} previewLimit={allFrames ? null : 3} /></div>
@@ -164,7 +162,7 @@ export function ExpeditionPage({ slug }) {
         <a className="cz-expedition-photo-preview" href={galleryHref(gallery)} aria-label={`Zobacz galerię: ${expedition.title} ${expedition.year}`}>
           {preview.map(photo => <ResponsivePhoto key={photo.src} photo={photo} sizes="(max-width:520px) calc(100vw - 28px), (max-width:1448px) 32vw, 440px" loading="lazy" style={{ '--ratio': photo.width / photo.height }} />)}
         </a>
-      </section>}
+      </section>)}
       {['baranie-rogi-lodowy-szczyt-2026', 'baranie-rogi-zima-2025'].includes(expedition.id) && <BaranieSeasons />}
     </article>
     <RelatedExpeditions expedition={expedition} />
