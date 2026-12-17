@@ -18,7 +18,7 @@ assert.equal(sitePages.length, 54 + summitPages.length, 'Canonical inventory inc
 assert.equal(sharePages.length, photos.length + photographyCollections.length + sharedAtlasIds.length)
 assert.equal(new Set(sharePages.map(page => page.path)).size, sharePages.length)
 assert.equal(sharePageMetadata.length, sharePages.length)
-assert.equal(sharedAtlasIds.length, 95)
+assert.equal(sharedAtlasIds.length, 104)
 const canonicalPaths = new Set(sitePages.map(page => page.path))
 function webpDimensions(bytes) {
   assert.equal(bytes.toString('ascii', 0, 4), 'RIFF')
@@ -86,7 +86,9 @@ for (const collection of photographyCollections) {
 }
 for (const video of videoFrameCollections) assert.equal(photoSharePath(video.id, video.photos[0]), null, 'No video stills in photographic share catalogue')
 for (const id of ['cluj-napoca', 'rimetea', 'alba-iulia', 'transalpina', 'pestera-polovragi', 'curtea-de-arges', 'vidraru', 'transfagarasan', 'sibiu']) {
-  assert.equal(atlasSharePath(id), null, 'Paused Romania map must not become public through share routes')
+  assert.equal(atlasSharePath(id), `/udostepnij/mapa/${id}`)
+  assert.deepEqual(resolvePageView(atlasSharePath(id)), { pathname: '/mapa', search: `?atlas=${id}` })
+  assert.equal(resolveSharePage(atlasSharePath(id)).image.src, shareImages['rumunia-2024'].src)
 }
 const mapView = resolvePageView(atlasSharePath('switzerland'), '?atlas=romania&kadr=46.5,8.2,7&podklad=dark&rok=2025&obszar=alpy&zdjecie=unknown')
 assert.equal(mapView.pathname, '/mapa')
@@ -112,7 +114,7 @@ assert.equal(sharedUrl.searchParams.get('miejsca'), 'wszystkie')
 const restoredMap = resolvePageView(sharedUrl.pathname, sharedUrl.search)
 assert.equal(restoredMap.pathname, '/mapa')
 assert.deepEqual(Object.fromEntries(new URLSearchParams(restoredMap.search)), Object.fromEntries(new URL(navigationHref, SITE_ORIGIN).searchParams))
-assert.equal(atlasShareHref('/mapa?atlas=sibiu&rok=2024'), '/mapa?atlas=sibiu&rok=2024', 'Paused map nodes retain their old local link only')
+assert.equal(atlasShareHref('/mapa?atlas=sibiu&rok=2024'), '/udostepnij/mapa/sibiu?rok=2024')
 assert.equal(atlasShareHref('/mapa?atlas=missing'), '/mapa?atlas=missing')
 assert.equal(resolveSharePage('/udostepnij/zdjecie/krywan-2025/removed-portrait'), null)
 assert.equal(photoSharePath('krywan-2025', { full: '/removed.webp' }), null)

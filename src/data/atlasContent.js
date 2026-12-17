@@ -15,6 +15,7 @@ import { galleryAtlasIds, filmMatchesRegion } from './tripGeography.js'
 import { countryPlaceIds } from './placeGeography.js'
 import { sicilyPlaces, hungaryPlaces } from './summer2026Places.js'
 import { alpsCountryIds, alpsPlaces } from './alpsPlaces.js'
+import { romaniaPlaces } from './romaniaPlaces.js'
 
 // Content associations only. Geometry, SVG IDs and summit coordinates remain in their original sources.
 const summitFilms = {
@@ -29,7 +30,7 @@ const summitFilms = {
 const countries = europeAtlasNodes.filter(node => ['country', 'microstate'].includes(node.type)).map(node => ({
   id: node.id, name: node.label, kind: 'Kraj', parent: 'europe', view: 'terrain',
   ...(alpsCountryIds.includes(node.id) ? { related: ['alpy'], description: `Across the Alps 2026 · ${alpsPlaces.find(place => place.parent === node.id).name}. Zdjęcia i trasa z tego etapu.` } : {}),
-  ...(node.id === 'romania' ? { description: 'Rowerowa wyprawa przez Rumunię w lipcu 2024. Zdjęcia z drogi i biwaków.' } : {}),
+  ...(node.id === 'romania' ? { description: 'W lipcu 2024 przejechaliśmy na rowerach Transalpinę i Transfăgărășan. Zaznaczyłem tu też kilka miejsc, w których zatrzymaliśmy się po drodze.' } : {}),
   ...(node.id === 'italy' ? { related:['sicily'], description:'Zdjęcia z Katanii, Taorminy i zboczy Etny.' } : {}),
   ...(node.id === 'hungary' ? { regions:['wegry'], description:'Hungaroring — fotografie i film z weekendu Formuły 1.' } : {}),
   ...(node.id === 'austria' ? { regions: ['austria'] } : {}),
@@ -47,6 +48,7 @@ export const atlasContentNodes = [
   { id:'sicily', name:'Sycylia', kind:'Region', parent:'italy', view:'terrain', description:'Katania, Taormina i zbocza Etny. Fotografie z podróży w czerwcu 2026.' },
   ...sicilyPlaces,
   ...hungaryPlaces,
+  ...romaniaPlaces,
   { id: 'tatry', name: 'Tatry', kind: 'Region', parent: 'europe', view: 'tatry', regions: ['tatry'], description: 'Zimowe wejścia, granie i filmy ze szczytów.' },
   { id: 'alpy', name: 'Alpy', kind: 'Region', parent: 'europe', view: 'terrain', regions: ['alpy'], related:alpsCountryIds, description: 'Miejsca z moich wyjazdów w Alpy w 2025 i 2026 roku.' },
   { id: 'jura', name: 'Jura', kind: 'Region', parent: 'poland', view: 'terrain', regions: ['jura'], description: 'Wspinanie w Dolinie Kobylańskiej.' },
@@ -84,7 +86,7 @@ for (const summit of summits) {
 const summitRouteIndex = new Map(summits.map(peak => [peak.id, summitRoutes(peak.id)]))
 
 export const atlasNodeById = Object.fromEntries(atlasContentNodes.map(node => [node.id, node]))
-export const atlasQuickIds = ['tatry', 'switzerland', 'alpy', 'morocco', 'jura']
+export const atlasQuickIds = ['tatry', 'switzerland', 'alpy', 'morocco', 'jura', 'romania']
 export const readAtlasSelection = (search = window.location.search) => {
   const id = new URLSearchParams(search).get('atlas')
   return Object.hasOwn(atlasNodeById, id) ? id : 'world'

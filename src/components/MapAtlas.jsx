@@ -1,9 +1,14 @@
+import { AtlasLayers, AtlasLayerRegions, AtlasLayerEmpty, AtlasLayerResults } from './AtlasLayers'
+import { useAtlasTracks } from './AtlasTracks'
+import { readAtlasLayers, setAtlasLayers } from '../data/atlasLayerState'
+import { filterAtlasLayers, isAtlasArea, layerTracks } from '../data/atlasLayers'
+import { packing, romaniaStory } from '../data/romaniaStory'
 import { TerrainButton } from './SummitTerrain'
 import { showPlannedSummit } from '../data/plannedSummits'
 import '../plannedSummits.css'
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { galleryHref, galleryItemCount, galleryMediaLabel, galleryLinkLabel } from '../data/galleryNavigation'
-import { Play, Mountain, Route, Images, Film, ArrowUpRight, Globe2, Star } from 'lucide-react'
+import { Play, Mountain, Route, Images, Film, ArrowUpRight, Globe2, Star, Bike } from 'lucide-react'
 import { AtlasPlaces } from './AtlasPlaces'
 import { atlasContentNodes, atlasNodeById, atlasQuickIds, readAtlasSelection, atlasAncestry, atlasListNodes, getAtlasMaterials, hasAtlasMaterials, searchAtlasNodes, atlasYears, readAtlasYear } from '../data/atlasContent'
 import { atlasMaterialLabel } from '../data/atlasMaterialLabel'
@@ -144,6 +149,7 @@ const continentMeta = [
 
 export function MapAtlas({ standalone = false }) {
   const [selectedId, setSelectedId] = useState(readAtlasSelection)
+  const [layers, setLayers] = useState(() => readAtlasLayers(window.location.search))
   const [year, setYear] = useState(readAtlasYear)
   const searchInputRef = useRef(null)
   const [contextId, setContextId] = useState(() => readAtlasContext(window.location.search))
@@ -173,6 +179,22 @@ export function MapAtlas({ standalone = false }) {
   const yearScope = terrain?.id || (view === 'tatry' ? 'tatry' : selectedId)
   const years = atlasYears(yearScope)
   const materials = getAtlasMaterials(selectedId, year)
+  const filter = useMemo(() => filterAtlasLayers(layers, year), [layers, year])
+  const scope = isTerrain || view === 'tatry' ? yearScope : selectedId
+  const area = isAtlasArea(selected)
+  const matchingIds = filter?.inArea(scope) || []
+  const overview = !terrain && view !== 'tatry'
+  const matched = id => filter ? filter.includes(id) : hasAtlasMaterials(id)
+  const hasTracks = layers.includes('trasy') && !overview
+  const rows = useMemo(() => hasTracks ? layerTracks(scope, year) : [], [hasTracks, scope, year])
+  const tracks = useAtlasTracks(rows, hasTracks, area ? [] : materials.routes)
+  const emptyArea = filter && !matchingIds.length && !rows.length
+  const stop = romaniaStory.find(item => item.id === selectedId)
+  const stageCover = stop && (stop.cover ? materials.galleries[0]?.photos[stop.cover - 1] : packing.photos[0])
+  const romaniaView = scope === 'romania'
+  const filteredOverview = filter && overview
+  const layerArea = filter && area && !romaniaView && !overview
+  const tripHref = '/wyprawy/rumunia-2024' + (stop?.href || '#zdjecia')
   const routeRegion = selectedId === 'tatry' ? 'Tatry' : selectedId === 'alpy' ? 'Alpy' : null
   useEffect(() => {
     const nav = sectionNavRef.current
@@ -187,15 +209,15 @@ export function MapAtlas({ standalone = false }) {
     setShowAllTrips(false)
     setShowAllRoutes(false)
     setPreviewTripId(null)
-  }, [selectedId, year, contextId])
-  const terrainPoints = (terrain?.locations || []).filter(point => (!onlyMaterials && year === 'all') || hasAtlasMaterials(point.id, year) || showPlannedSummit(point.id, year))
+  }, [selectedId, year, contextId, layers])
+  const terrainPoints = (terrain?.locations || []).filter(point => filter ? filter.includes(point.id) : (!onlyMaterials && year === 'all') || hasAtlasMaterials(point.id, year) || showPlannedSummit(point.id, year))
   const selectedCountry = ancestry.find(node => node.kind === 'Kraj')?.id
   const selectedContinent = ancestry.find(node => node.kind === 'Kontynent')?.id
   const worldOverlay = worldOverlayPaths
   const europeOverlay = useMemo(() => parseEuropeOverlayShapes(europeCountryOverlaysSvgRaw), [])
   const worldOverlays = worldOverlay?.continents.length ? worldOverlay.continents : worldShapes.map(shape => ({ ...shape, paths: [shape.d] }))
   useEffect(() => {
-    const sync = () => { setSelectedId(readAtlasSelection()); setContextId(readAtlasContext(window.location.search)); setYear(readAtlasYear()); setOnlyMaterialsState(new URLSearchParams(window.location.search).get('miejsca') !== 'wszystkie'); setHistoryRevision(value => value + 1); setShowAllFilms(false); setHoveredId(null); setQuery('') }
+    const sync = () => { setLayers(readAtlasLayers(window.location.search)); setSelectedId(readAtlasSelection()); setContextId(readAtlasContext(window.location.search)); setYear(readAtlasYear()); setOnlyMaterialsState(new URLSearchParams(window.location.search).get('miejsca') !== 'wszystkie'); setHistoryRevision(value => value + 1); setShowAllFilms(false); setHoveredId(null); setQuery('') }
     const saved = () => setViewRevision(value => value + 1)
     window.addEventListener('popstate', sync)
     window.addEventListener(ATLAS_VIEW_SAVED,saved)
@@ -221,7 +243,7 @@ export function MapAtlas({ standalone = false }) {
     scroller.scrollLeft = zoomCenter.current.x * scroller.scrollWidth - scroller.clientWidth / 2
     scroller.scrollTop = zoomCenter.current.y * scroller.scrollHeight - scroller.clientHeight / 2
   }, [zoom])
-  const select = (id, requestedYear = year) => {
+  const select = (id, requestedYear = year, nextLayers = layers) => {
     if (!atlasNodeById[id]) return
     window.dispatchEvent(new Event(ATLAS_SAVE_VIEW))
     const defaultProfile = atlasTerrainProfile(id)
@@ -229,6 +251,7 @@ export function MapAtlas({ standalone = false }) {
     const scope = nextContext || defaultProfile?.id || (atlasNodeById[id].view === 'tatry' ? 'tatry' : id)
     const nextYear = atlasNodeById[id].status === 'planned' || id === 'world' || atlasNodeById[id].kind === 'Kontynent' ? 'all' : requestedYear === 'all' || atlasYears(scope).includes(requestedYear) ? requestedYear : 'all'
     const url = new URL(window.location.href)
+    setAtlasLayers(url.searchParams, nextLayers)
     if (id !== selectedId || nextContext !== contextId) url.searchParams.delete('kadr')
     if (!defaultProfile && atlasNodeById[id].view !== 'tatry') url.searchParams.delete('podklad')
     if (nextContext) url.searchParams.set('obszar',nextContext); else url.searchParams.delete('obszar')
@@ -237,8 +260,25 @@ export function MapAtlas({ standalone = false }) {
     if (!standalone) url.hash = 'map'
     const next = url.pathname + url.search + url.hash
     if (next !== window.location.pathname + window.location.search + window.location.hash) window.history.pushState({}, '', next)
+    setLayers(nextLayers)
     setSelectedId(id); setContextId(nextContext); setYear(nextYear); setShowAllFilms(false); setHoveredId(null)
     if (id !== selectedId) setQuery('')
+  }
+  const changeYear = value => {
+    const keepPin = filter ? filterAtlasLayers(layers, value).includes(selectedId) : hasAtlasMaterials(selectedId, value)
+    select(keepPin ? selectedId : yearScope, value)
+  }
+  const changeLayers = next => {
+    const nextFilter = filterAtlasLayers(next, year)
+    // Keep the user's area and zoom when a pin still belongs on screen.
+    // Leaving an incompatible pin returns to the whole area in one history step.
+    const hidePin = !area && nextFilter && !nextFilter.includes(selectedId)
+    let id = hidePin ? scope : selectedId
+    if (selectedId === 'world' && next.length === 1) {
+      if (next[0] === 'rowery') id = 'romania'
+      if (next[0] === 'plany') id = 'matterhorn'
+    }
+    select(id, year, next)
   }
   const setOnlyMaterials = value => {
     window.dispatchEvent(new Event(ATLAS_SAVE_VIEW))
@@ -258,7 +298,8 @@ export function MapAtlas({ standalone = false }) {
   let candidates = atlasListNodes(selectedId)
   if (terrain) candidates = [...new Map([...atlasListNodes(terrain.id), ...terrain.locations.map(point => atlasNodeById[point.id])].map(node => [node.id,node])).values()]
   if (query.trim()) candidates = searchAtlasNodes(query, atlasContentNodes.filter(node => node.id !== 'world'))
-  const listed = candidates.filter(node => (!onlyMaterials && year === 'all') || hasAtlasMaterials(node.id, year) || showPlannedSummit(node.id, year) || node.id === selectedId)
+  if (filteredOverview && !query.trim()) candidates = matchingIds.map(id => atlasNodeById[id])
+  const listed = candidates.filter(node => filter ? !isAtlasArea(node) && filter.includes(node.id) : (!onlyMaterials && year === 'all') || hasAtlasMaterials(node.id, year) || showPlannedSummit(node.id, year) || node.id === selectedId)
   const typeLabel = (count, one, few, many) => `${count} ${count === 1 ? one : count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 12 || count % 100 > 14) ? few : many}`
   const filmLabel = count => typeLabel(count, 'film', 'filmy', 'filmów')
   const summary = selected.status === 'planned' ? 'W planach' : atlasMaterialLabel(materials)
@@ -295,6 +336,7 @@ export function MapAtlas({ standalone = false }) {
       </div>
       {!standalone && <a className="cz-atlas-expand" href={atlasViewHref(window.location.search)}>Otwórz mapę ↗</a>}
     </div>
+    <AtlasLayers active={layers} onChange={changeLayers} matched={matchingIds.length} trackCount={rows.length} />
     <nav className="cz-atlas-section-nav" ref={sectionNavRef} aria-label="Mapa i materiały wybranego miejsca">
       <div className="cz-atlas-section-context"><strong>{selected.name}</strong><small>{year === 'all' ? 'Wszystkie lata' : year === 'undated' ? 'Rok nieustalony' : year}</small></div>
       <div className="cz-atlas-section-actions">
@@ -306,36 +348,38 @@ export function MapAtlas({ standalone = false }) {
       <div className="atlasMapWrap" ref={mapRef} id={`${sectionId}-map`} tabIndex={-1} role="region" aria-label={`Mapa: ${selected.name}`}>
         <div className="cz-atlas-mapbar">
           <nav className="cz-atlas-breadcrumb" aria-label="Położenie na mapie">{ancestry.map((node, index) => <React.Fragment key={node.id}>{index > 0 && <span aria-hidden="true">/</span>}<button type="button" aria-current={node.id === selectedId ? 'location' : undefined} onClick={() => select(node.id)}>{node.name}</button></React.Fragment>)}</nav>
-          {(isTerrain || view === 'tatry') && years.some(value => value !== 'undated') && <label className="cz-atlas-year">Rok wyprawy<select aria-label="Rok wyprawy na mapie" value={year} onChange={event => select(hasAtlasMaterials(selectedId,event.target.value) ? selectedId : yearScope,event.target.value)}><option value="all">Wszystkie lata</option>{years.map(value => <option key={value} value={value}>{value === 'undated' ? 'Bez ustalonego roku' : value}</option>)}</select></label>}
+          {(isTerrain || view === 'tatry') && years.some(value => value !== 'undated') && <label className="cz-atlas-year">Rok wyprawy<select aria-label="Rok wyprawy na mapie" value={year} onChange={event => changeYear(event.target.value)}><option value="all">Wszystkie lata</option>{years.map(value => <option key={value} value={value}>{value === 'undated' ? 'Bez ustalonego roku' : value}</option>)}</select></label>}
           {view !== 'tatry' && !isTerrain && <div className="cz-atlas-zoom" role="group" aria-label="Skala mapy"><button type="button" aria-label="Pomniejsz mapę" disabled={zoom === 1} onClick={() => changeZoom(zoom - .5)}>−</button><button type="button" aria-label="Przywróć skalę mapy" onClick={() => changeZoom(1)}>{Math.round(zoom * 100)}%</button><button type="button" aria-label="Powiększ mapę" disabled={zoom === 2.5} onClick={() => changeZoom(zoom + .5)}>+</button></div>}
         </div>
+        {emptyArea && <AtlasLayerEmpty romania={romaniaView} active={layers} year={year} onClear={() => changeLayers([])}
+          onJump={id => select(id, 'all')} onCycle={() => changeLayers(['rowery'])} onAllYears={() => select(scope, 'all')} />}
         {view !== 'tatry' && !isTerrain && <>
         <div className="cz-atlas-canvas-wrap">
-        {view === 'europe' && <nav className="cz-atlas-regions" aria-label="Regiony górskie">
+        {view === 'europe' && (!filter || filter.includes('tatry') || filter.includes('alpy')) && <nav className="cz-atlas-regions" aria-label="Regiony górskie">
           <span>Regiony</span>
-          {['tatry', 'alpy'].map(id => <button type="button" key={id} aria-label={`Otwórz region: ${atlasNodeById[id].name}`} aria-pressed={selectedId === id} onClick={() => select(id)}><Mountain size={17} aria-hidden="true" /><span>{atlasNodeById[id].name}</span><span aria-hidden="true">↗</span></button>)}
+          {['tatry', 'alpy'].filter(id => !filter || filter.includes(id)).map(id => <button type="button" key={id} aria-label={`Otwórz region: ${atlasNodeById[id].name}`} aria-pressed={selectedId === id} onClick={() => select(id)}><Mountain size={17} aria-hidden="true" /><span>{atlasNodeById[id].name}</span><span aria-hidden="true">↗</span></button>)}
         </nav>}
         <div className={`cz-atlas-scroll ${zoom > 1 ? 'is-zoomed' : ''}`} ref={scrollRef}>
           <div className={`atlasStage cinematicStage ${view === 'europe' ? 'isEuropeView' : view === 'africa' ? 'isAfricaView' : view === 'morocco' ? 'isMoroccoView' : view === 'switzerland' ? 'isSwitzerlandView' : ''}`} style={{ '--atlas-zoom': zoom }}>
             {view === 'world' && <svg viewBox="0 0 560 360" className="atlasSvg atlasWorldSvg" role="group" aria-label="Mapa świata — wybierz kontynent">
               <image href={worldAtlasBaseAsset} x="10" y="10" width="540" height="340" preserveAspectRatio="xMidYMid slice" />
               <svg x="10" y="10" width="540" height="340" viewBox={worldOverlay?.viewBox || '0 0 560 360'} preserveAspectRatio="xMidYMid slice" className="worldContinentsOverlaySvg">
-                {worldOverlays.map(shape => <g key={shape.id} role="button" tabIndex={0} aria-label={`Wybierz: ${atlasNodeById[shape.id]?.name}`} aria-pressed={selectedContinent === shape.id} onClick={() => select(shape.id)} onKeyDown={event => activateKey(event, shape.id)} onMouseEnter={() => setHoveredId(shape.id)} onMouseLeave={() => setHoveredId(null)} onFocus={() => setHoveredId(shape.id)} onBlur={() => setHoveredId(null)} className={`cz-atlas-world-target ${selectedContinent === shape.id ? 'is-selected' : ''} ${hoveredId === shape.id ? 'is-hovered' : ''} ${hasAtlasMaterials(shape.id) ? 'has-materials' : ''}`}>
+                {worldOverlays.map(shape => <g key={shape.id} role="button" tabIndex={0} aria-label={`Wybierz: ${atlasNodeById[shape.id]?.name}`} aria-pressed={selectedContinent === shape.id} onClick={() => select(shape.id)} onKeyDown={event => activateKey(event, shape.id)} onMouseEnter={() => setHoveredId(shape.id)} onMouseLeave={() => setHoveredId(null)} onFocus={() => setHoveredId(shape.id)} onBlur={() => setHoveredId(null)} className={`cz-atlas-world-target ${selectedContinent === shape.id ? 'is-selected' : ''} ${hoveredId === shape.id ? 'is-hovered' : ''} ${matched(shape.id) ? 'has-materials' : ''}`}>
                   {shape.paths.map((d, i) => <path key={i} d={d} className="atlasOutline continentOverlay" />)}
                 </g>)}
               </svg>
-              {continentMeta.map(continent => <g key={continent.shapeId} className="cz-atlas-continent-label" aria-hidden="true"><circle cx={continent.position.x - 8} cy={continent.position.y - 4} r={hasAtlasMaterials(continent.shapeId) ? 3 : 2} /><text x={continent.position.x} y={continent.position.y}>{continent.label}</text></g>)}
+              {continentMeta.map(continent => <g key={continent.shapeId} className={filter && !filter.includes(continent.shapeId) ? "cz-atlas-continent-label is-muted" : "cz-atlas-continent-label"} aria-hidden="true"><circle cx={continent.position.x - 8} cy={continent.position.y - 4} r={matched(continent.shapeId) ? 3 : 2} /><text x={continent.position.x} y={continent.position.y}>{continent.label}</text></g>)}
             </svg>}
-            {view === 'africa' && <AfricaMap selectedCountry={selectedCountry} onSelect={select} summary={filmLabel(getAtlasMaterials('morocco').films.length)} />}
+            {view === 'africa' && <AfricaMap available={!filter || filter.includes('morocco')} selectedCountry={selectedCountry} onSelect={select} summary={filter ? 'Pokaż miejsca' : filmLabel(getAtlasMaterials('morocco').films.length)} />}
             {view === 'europe' && <svg viewBox="0 0 560 360" className="atlasSvg atlasWorldSvg isEuropeView" role="group" aria-label="Mapa Europy — wybierz kraj">
               <image href={europeAtlasDarkAsset} x="22" y="20" width="516" height="318" preserveAspectRatio="xMidYMid slice" />
               {europeOverlay && <svg x="22" y="20" width="516" height="318" viewBox={europeOverlay.viewBox} preserveAspectRatio="xMidYMid slice" className="europeCountryOverlaySvg">
                 {europeOverlay.countryOverlayShapes.filter(shape => europeMapLabels[shape.id]).map(shape => <g key={shape.id} data-country={shape.id} role="button" tabIndex={0} aria-label={`Wybierz: ${atlasNodeById[shape.id].name}`} onClick={() => select(shape.id)} onKeyDown={event => activateKey(event, shape.id)} onMouseEnter={() => setHoveredId(shape.id)} onMouseLeave={event => { if (event.relatedTarget?.closest?.(`[data-country-label="${shape.id}"]`)) return; setHoveredId(null) }} onFocus={() => setHoveredId(shape.id)} onBlur={() => setHoveredId(null)} className={`europeCountryOverlayGroup ${selectedCountry === shape.id ? 'isSelected' : ''} ${hoveredId === shape.id ? 'isHovered' : ''}`}>
-                  {shape.paths.map((d, i) => <path key={i} d={d} className={`europeCountryOverlayPath ${hasAtlasMaterials(shape.id) ? 'has-materials' : ''}`} />)}
+                  {shape.paths.map((d, i) => <path key={i} d={d} className={`europeCountryOverlayPath ${matched(shape.id) ? 'has-materials' : ''}`} />)}
                   <title>{atlasNodeById[shape.id].name}</title>
                 </g>)}
                 {Object.entries(europeMapLabels).map(([id, marker]) => {
-                  const available = hasAtlasMaterials(id)
+                  const available = matched(id)
                   const hovered = hoveredId === id
                   const [x, y] = marker.point
                   const [lx, ly] = marker.label
@@ -355,22 +399,23 @@ export function MapAtlas({ standalone = false }) {
           </div>
         </div>
         </div>
-        <div className="cz-atlas-legend"><span><i /> {['morocco','switzerland'].includes(view) ? 'Miejsca z filmów' : 'Dostępne materiały'}</span>{!['morocco','switzerland'].includes(view) && <span><i className="is-empty" /> Pozostałe miejsca</span>}{['africa','morocco','switzerland'].includes(view) && <a className="cz-atlas-map-source" href="https://www.naturalearthdata.com/" target="_blank" rel="noreferrer">Natural Earth ↗</a>}{view === 'morocco' && <a className="cz-atlas-map-source" href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames ↗</a>}{view === 'switzerland' && <a className="cz-atlas-map-source" href="https://www.swisstopo.admin.ch/en/landscape-model-swissnames3d" target="_blank" rel="noreferrer">swisstopo ↗</a>}<span className="cz-atlas-map-note">{zoom > 1 ? 'Przewijaj powiększoną mapę' : 'Mapa poglądowa'}</span></div>
+        <div className="cz-atlas-legend"><span><i /> {filter ? 'Wybrane warstwy' : ['morocco','switzerland'].includes(view) ? 'Miejsca z filmów' : 'Dostępne materiały'}</span>{!['morocco','switzerland'].includes(view) && <span><i className="is-empty" /> Pozostałe miejsca</span>}{['africa','morocco','switzerland'].includes(view) && <a className="cz-atlas-map-source" href="https://www.naturalearthdata.com/" target="_blank" rel="noreferrer">Natural Earth ↗</a>}{view === 'morocco' && <a className="cz-atlas-map-source" href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames ↗</a>}{view === 'switzerland' && <a className="cz-atlas-map-source" href="https://www.swisstopo.admin.ch/en/landscape-model-swissnames3d" target="_blank" rel="noreferrer">swisstopo ↗</a>}<span className="cz-atlas-map-note">{zoom > 1 ? 'Przewijaj powiększoną mapę' : 'Mapa poglądowa'}</span></div>
         </>}
-        {view === 'tatry' && <TatryExplorer key={`tatry/${historyRevision}`} selectedId={selectedId} onSelect={select} onlyMaterials={onlyMaterials} setOnlyMaterials={setOnlyMaterials} onShowMaterials={showPanel} year={year} />}
+        {view === 'tatry' && <TatryExplorer filter={filter} renderOverlay={tracks.renderOverlay} key={`tatry/${historyRevision}`} selectedId={selectedId} onSelect={select} onlyMaterials={onlyMaterials} setOnlyMaterials={setOnlyMaterials} onShowMaterials={showPanel} year={year} />}
         {isTerrain && <section className="cz-atlas-terrain" aria-label={`Mapa obszaru: ${terrain.name}`}>
           {atlasNodeById[terrain.id].related?.length > 0 && <nav className="cz-atlas-area-links" aria-label="Powiązane obszary"><span>Obszary</span>{atlasNodeById[terrain.id].related.map(id => <button type="button" key={id} onClick={() => select(id)}>{atlasNodeById[id].name} ↗</button>)}</nav>}
           {terrain.id === 'morocco-atlas' && <button type="button" className="cz-atlas-area-return" onClick={() => select('morocco')}>← Całe Maroko</button>}
-          <TatryTerrainMap key={`${terrain.id}/${historyRevision}`} countryId={terrain.countryId} focusRequest={focusRequest} points={terrainPoints} locations={terrain.locations} locationById={terrain.locationById} overviewPoints={terrain.overview} focusZoom={terrain.focusZoom} selectedId={selectedId} onSelect={select} regionId={terrain.id} resetLabel={terrain.resetLabel} surfaceLabel={`Mapa terenu: ${terrain.name}. Przesuwaj palcem lub strzałkami. Plus i minus przybliżają, Home pokazuje cały obszar.`} initialTone="dark" />
-          <div className="cz-atlas-terrain-hint"><span>Przeciągnij mapę · przybliż + / −</span><span>{terrain.locations.some(point => showPlannedSummit(point.id, year)) ? '☆ Cel w planach' : 'Miejsca z materiałami'}</span></div>
-          {!terrainPoints.length && (materials.films.length > 0 || materials.galleries.length > 0) && <p className="cz-atlas-map-pending">Materiały znajdziesz w panelu wypraw. Miejsca tej podróży nie są jeszcze oznaczone na mapie.</p>}
+          <TatryTerrainMap renderOverlay={tracks.renderOverlay} key={`${terrain.id}/${historyRevision}`} countryId={terrain.countryId} focusRequest={focusRequest} points={terrainPoints} locations={terrain.locations} locationById={terrain.locationById} overviewPoints={romaniaView ? terrain.locations : terrain.overview} focusZoom={terrain.focusZoom} selectedId={selectedId} onSelect={select} regionId={terrain.id} resetLabel={romaniaView ? 'Cała wyprawa' : terrain.resetLabel} surfaceLabel={`Mapa terenu: ${terrain.name}. Przesuwaj palcem lub strzałkami. Plus i minus przybliżają, Home pokazuje cały obszar.`} initialTone="dark" />
+          <div className="cz-atlas-terrain-hint"><span>Przeciągnij mapę · przybliż + / −</span><span>{romaniaView ? 'Miejsca z wyprawy' : terrainPoints.some(point => showPlannedSummit(point.id, year)) ? '☆ Cel w planach' : 'Miejsca z materiałami'}</span></div>
+          {!filter && !terrainPoints.length && (materials.films.length > 0 || materials.galleries.length > 0) && <p className="cz-atlas-map-pending">Materiały znajdziesz w panelu wypraw. Miejsca tej podróży nie są jeszcze oznaczone na mapie.</p>}
         </section>}
+        {(tracks.failed || tracks.loading) && <p className="cz-track-note" role="status">{tracks.failed ? 'Nie udało się wczytać wszystkich śladów. Wyłącz i włącz ponownie warstwę tras.' : 'Wczytywanie śladów GPX…'}</p>}
         {view !== 'tatry' && <>
-        <AtlasPlaces nodes={listed} selectedId={selectedId} year={year} label="Miejsca na mapie"
+        <AtlasPlaces filtered={!!filter} nodes={listed} selectedId={selectedId} year={year} label="Miejsca na mapie"
           onlyMaterials={onlyMaterials} setOnlyMaterials={setOnlyMaterials} onSelect={chooseListedPlace}>
           <input ref={searchInputRef} type="search" aria-label="Szukaj miejsca na mapie" placeholder="Szukaj miejsca…" value={query} onChange={event => setQuery(event.target.value)} />
         </AtlasPlaces>
-        {!listed.length && <AtlasEmptyResults query={query} year={year} onlyMaterials={onlyMaterials}
+        {!listed.length && (!emptyArea || query.trim()) && <AtlasEmptyResults query={query} year={year} onlyMaterials={onlyMaterials && !filter}
             onClearQuery={() => { setQuery(''); searchInputRef.current?.focus({ preventScroll: true }) }}
             onAllYears={() => { select(selectedId, 'all'); searchInputRef.current?.focus({ preventScroll: true }) }}
             onAllPlaces={() => { setOnlyMaterials(false); searchInputRef.current?.focus({ preventScroll: true }) }} />}
@@ -382,14 +427,21 @@ export function MapAtlas({ standalone = false }) {
         <header className="cz-atlas-place-header">
           <p className="cz-atlas-kicker">{selected.status === 'planned' ? <><Star size={15} aria-hidden="true" />W planach</> : selected.kind}
             {selected.altitude && <strong>{selected.altitude}</strong>}
+            {stop && !emptyArea && <strong>Etap {stop.number} · {stop.day} lipca 2024</strong>}
           </p>
           <h3>{selected.name}</h3>
-          {selected.description && !visit && <p className="cz-atlas-description">{selected.description}</p>}
+          {!filteredOverview && !emptyArea && selected.description && !visit && <p className="cz-atlas-description">{selected.description}</p>}
           <div className="cz-atlas-place-actions">
-            {summitHref && <a className="cz-atlas-summit-page" href={summitHref}>Strona szczytu <ArrowUpRight size={16} aria-hidden="true" /></a>}
-            <TerrainButton summitId={selectedId} year={year} />
+            {romaniaView && !emptyArea && <a className="cz-cycle-link" href={tripHref}><Bike size={18} aria-hidden="true"/>{stop ? 'Zobacz ten etap' : 'Miejsca i zdjęcia'} <ArrowUpRight size={15} aria-hidden="true"/></a>}
+            {!emptyArea && summitHref && <a className="cz-atlas-summit-page" href={summitHref}>Strona szczytu <ArrowUpRight size={16} aria-hidden="true" /></a>}
+            {!emptyArea && <TerrainButton summitId={selectedId} year={year} />}
           </div>
         </header>
+        {filteredOverview && <AtlasLayerRegions filter={filter} scope={scope} onSelect={chooseListedPlace} />}
+        {emptyArea && <p className="cz-atlas-description">W tym widoku nie ma miejsc z wybranych warstw.</p>}
+        {layerArea && !emptyArea && <AtlasLayerResults key={[scope,year,...layers].join('/')} nodes={matchingIds.map(id => atlasNodeById[id])}
+          rows={rows} onSelect={chooseListedPlace} year={year} />}
+        {!filteredOverview && !emptyArea && !layerArea && <>
         {visit && <section className="cz-atlas-visit" aria-label="Dane wejścia">
           <p>Across the Alps · {visit.number}/05</p>
           <h4>Sierpień {visit.year}</h4>
@@ -410,7 +462,7 @@ export function MapAtlas({ standalone = false }) {
           </div>}
         {related.length > 0 && <div className="cz-atlas-related">{related.map(id => <button type="button" key={id} onClick={() => select(id)}>{atlasNodeById[id].name} →</button>)}</div>}
         {materials.galleries.length > 0 && <section className="cz-atlas-trips" aria-label="Wyprawy"><h4><Images size={17} aria-hidden="true" />Wyprawy</h4>{materials.galleries.slice(0, showAllTrips ? undefined : 3).map(gallery => <article key={gallery.id}>
-          <a href={`/wyprawy/${gallery.id}`} tabIndex={-1} aria-hidden="true"><img src={gallery.coverImage} alt="" width={gallery.coverWidth} height={gallery.coverHeight} loading="lazy" /></a>
+          <a href={stop ? tripHref : `/wyprawy/${gallery.id}`} tabIndex={-1} aria-hidden="true"><img src={stageCover?.src || gallery.coverImage} alt="" width={stageCover?.width || gallery.coverWidth} height={stageCover?.height || gallery.coverHeight} loading="lazy" /></a>
           <div><a className="cz-atlas-trip-title" href={`/wyprawy/${gallery.id}`}>{gallery.title} <span>{gallery.year}</span> ↗</a><a className="cz-atlas-gallery-link" href={galleryHref(gallery)}>{selected.visit?.expeditionId === gallery.id ? 'Galeria całej wyprawy' : galleryLinkLabel(gallery)} · {galleryItemCount(gallery)} ↗</a><button type="button" className="cz-atlas-preview-open" data-trip-preview={gallery.id} aria-label={`Podejrzyj wyprawę: ${gallery.title}`} onClick={() => { setPreviewTripId(gallery.id); showPanel() }}>Podejrzyj wyprawę</button></div>
         </article>)}{materials.galleries.length > 3 && <button type="button" className="cz-atlas-library" aria-expanded={showAllTrips} onClick={() => setShowAllTrips(value => !value)}>{showAllTrips ? 'Zwiń wyprawy' : `Pokaż wszystkie wyprawy (${materials.galleries.length})`}</button>}</section>}
         {materials.routes.length > 0 && (routeRegion || selected.routeIds?.length || selected.kind === 'Szczyt' || (!materials.galleries.length && !materials.films.length)) && <section className="cz-atlas-routes" aria-label={`Trasy GPX: ${selected.name}`}><h4><Route size={17} aria-hidden="true" />{routeRegion ? 'Wybrane trasy GPX' : <>Trasy GPX <span>{materials.routes.length}</span></>}</h4>
@@ -422,8 +474,9 @@ export function MapAtlas({ standalone = false }) {
         {materials.films.length > 0 && <section className="cz-atlas-films" aria-label="Filmy z tego miejsca"><h4><Film size={17} aria-hidden="true" />{selected.chapter ? 'Ten moment w filmie' : 'Filmy'} <span>{materials.films.length}</span></h4>{materials.films.slice(0, showAllFilms ? undefined : 3).map(film => <FilmLink key={film.id} href={atlasFilmHref(selected, film)} target="_blank" rel="noreferrer"><Play size={15} aria-hidden="true" /><span>{film.title}<small>{selected.chapter?.videoId === film.youtubeId ? `Oglądaj od ${selected.chapter.time}` : `${film.format} · ${film.duration}`}</small></span><ArrowUpRight size={15} aria-hidden="true" /></FilmLink>)}{materials.films.length > 3 && <button type="button" className="cz-atlas-library" aria-expanded={showAllFilms} onClick={() => setShowAllFilms(value => !value)}>{showAllFilms ? 'Zwiń filmy' : `Pokaż wszystkie filmy (${materials.films.length})`}</button>}</section>}
         {selected.status !== 'planned' && !materials.films.length && !materials.galleries.length && !materials.routes.length && <div className="cz-atlas-no-content"><p>{year === 'all' ? 'Nie ma jeszcze opublikowanych materiałów z tego miejsca.' : 'Brak materiałów z wybranego roku.'}</p><button type="button" onClick={() => select(selected.parent || 'world')}>← {atlasNodeById[selected.parent || 'world'].name}</button></div>}
         </>}
+        </>}
       </aside>
     </div>
-    <span className="cz-atlas-announcement" role="status" aria-live="polite" aria-atomic="true">{selected.name}: {summary}</span>
+    <span className="cz-atlas-announcement" role="status" aria-live="polite" aria-atomic="true">{selected.name}: {area && filter ? 'Liczba miejsc: ' + matchingIds.length : summary}</span>
   </div>
 }

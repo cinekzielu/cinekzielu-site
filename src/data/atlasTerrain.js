@@ -8,10 +8,12 @@ import { tatryLocations } from './tatryAtlas.js'
 import { countryPlaceIds } from './placeGeography.js'
 import { sicilyPlaces, hungaryPlaces } from './summer2026Places.js'
 import { alpsCountryIds, alpsPlaces } from './alpsPlaces.js'
+import { romaniaPlaces } from './romaniaPlaces.js'
 
 const swiss = [...switzerlandPlaces.map(place => ({...place,lng:place.lon})), ...supplementalSummitPlaces.filter(p => p.parent === 'switzerland')]
 const morocco = moroccoPlaces.map(place => ({...place,lng:place.lon}))
 const countries = {
+  romania:romaniaPlaces.map(place => ({...place,lng:place.lon})),
   italy:sicilyPlaces.map(place => ({...place,lng:place.lon})),
   hungary:hungaryPlaces.map(place => ({...place,lng:place.lon})),
   ...Object.fromEntries(alpsCountryIds.map(id => [id, alpsPlaces.filter(place => place.parent === id)])),
@@ -46,7 +48,7 @@ export function atlasTerrainProfile(id) {
     locationById:Object.fromEntries(locations.map(point => [point.id,point])),
     overview:bounds ? corners(bounds) : locations,
     resetLabel:node.kind === 'Kraj' ? 'Cały kraj' : 'Cały obszar',
-    focusZoom:scope === 'morocco' ? 11 : id === 'etna' ? 11 : 13.5,
+    focusZoom:scope === 'morocco' || ['etna','transalpina','transfagarasan'].includes(id) ? 11 : 13.5,
   }
 }
 

@@ -3,16 +3,17 @@ export const atlasHelpViews = [
   { label: 'Tatry · 2025', href: '/mapa?atlas=tatry&rok=2025' },
   { label: 'Alpy · 2026', href: '/mapa?atlas=alpy&rok=2026' },
   { label: 'Gerlach · 2025', href: '/mapa?atlas=gerlach&rok=2025' },
+  { label: 'Rumunia · rower', href: '/mapa?atlas=romania&rok=2024&warstwy=rowery' },
 ]
 
 export const atlasHelpTopics = [
   {
     title: 'Wybierz miejsce i rok',
-    text: 'Zacznij od kraju lub pasma, potem wybierz miejsce na mapie albo wyszukaj je po nazwie. Możesz połączyć region z nazwą, np. „Alpy Triglav”. Pole „Rok wyprawy” zawęża materiały. „Wszystkie lata” przywraca pełny wybór.',
+    text: 'Wybierz kraj lub pasmo. Możesz też wpisać np. „Alpy Triglav” i wybrać rok wyprawy. W menu „Warstwy” połącz kilka kategorii miejsc. „Wyczyść” wyłącza warstwy, a „Wszystkie lata” usuwa filtr roku.',
   },
   {
     title: 'Otwórz materiały lub trasę',
-    text: 'Panel wybranego miejsca prowadzi do wypraw, fotografii, filmów i dostępnych zapisów GPX. W katalogu tras możesz wybrać przejście i obejrzeć jego profil wysokości.',
+    text: 'Wybierz punkt, żeby zobaczyć wyprawy, zdjęcia i filmy. Na mapie terenu włącz „Trasy GPX”, żeby zobaczyć przebieg przejść. Z listy tras otworzysz profil wysokości.',
     link: { label: 'Przejdź do katalogu tras', href: '/trasy' },
   },
   {

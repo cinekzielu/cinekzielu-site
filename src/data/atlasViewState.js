@@ -1,4 +1,5 @@
 import { mercator, unproject, MIN_TERRAIN_ZOOM, MAX_TERRAIN_ZOOM } from './terrainMap.js'
+import { readAtlasLayers, setAtlasLayers } from './atlasLayerState.js'
 
 export const ATLAS_SAVE_VIEW = 'cz-atlas-save-view'
 export const ATLAS_VIEW_SAVED = 'cz-atlas-view-saved'
@@ -29,6 +30,7 @@ export function setTerrainView(params, view, tone) {
 export function atlasViewHref(search, snapshot = null) {
   const source = new URLSearchParams(search), params = new URLSearchParams()
   for (const key of ['atlas','rok','obszar','miejsca']) if (source.has(key)) params.set(key,source.get(key))
+  setAtlasLayers(params, readAtlasLayers(search))
   const saved = snapshot || readTerrainView(search)
   if (saved) setTerrainView(params,saved.view,saved.tone)
   return `/mapa${params.size ? `?${params}` : ''}`

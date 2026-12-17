@@ -3,6 +3,7 @@ import { photographyCollections } from './portfolioData.js'
 import { photoViewId } from './photoView.js'
 import { atlasNodeById, getAtlasMaterials } from './atlasContent.js'
 import { shareImages } from './shareImages.js'
+import { readAtlasLayers, setAtlasLayers } from './atlasLayerState.js'
 
 // Explicit share destinations; includes the reviewed summit atlas additions.
 // Adding new places to this list is a separate editorial/publication decision.
@@ -12,6 +13,8 @@ export const sharedAtlasIds = [
   'matterhorn', 'world', 'europe', 'africa', 'north-america', 'south-america', 'asia', 'oceania',
   'poland', 'slovakia', 'switzerland', 'austria', 'germany', 'slovenia', 'italy',
   'hungary', 'france', 'norway', 'spain', 'romania', 'greece', 'liechtenstein',
+  'cluj-napoca', 'rimetea', 'alba-iulia', 'transalpina', 'pestera-polovragi',
+  'curtea-de-arges', 'vidraru', 'transfagarasan', 'sibiu',
   'sicily', 'catania', 'taormina', 'etna', 'hungaroring', 'tatry', 'alpy', 'jura',
   'gorce', 'turbacz', 'morocco', 'lomnica', 'koscielec', 'gerlach', 'durny-szczyt',
   'krywan', 'swinica', 'lodowy-szczyt', 'baranie-rogi', 'kiezmarski-szczyt',
@@ -106,6 +109,7 @@ export function resolvePageView(pathname, search = '') {
   // the place/image/collection; unrelated query values cannot change its meaning.
   if (page.kind === 'atlas') {
     const incoming = new URLSearchParams(search)
+    setAtlasLayers(params, readAtlasLayers(search))
     for (const key of ['rok', 'obszar', 'podklad', 'kadr', 'miejsca']) {
       const value = incoming.get(key)
       if (value && value.length <= 160) params.set(key, value)
