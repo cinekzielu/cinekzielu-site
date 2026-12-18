@@ -13,7 +13,7 @@ export const atlasHelpTopics = [
   },
   {
     title: 'Otwórz materiały lub trasę',
-    text: 'Wybierz punkt, żeby zobaczyć wyprawy, zdjęcia i filmy. Na mapie terenu włącz „Trasy GPX”, żeby zobaczyć przebieg przejść. Z listy tras otworzysz profil wysokości.',
+    text: 'Na mapie terenu włącz „Zdjęcia”. Wybierz miniaturę, żeby obejrzeć zdjęcia z etapu lub całej wyprawy. Liczba oznacza kilka miejsc obok siebie. Kliknij ją, żeby przybliżyć mapę. Możesz też włączyć „Trasy GPX” i z listy tras otworzyć profil wysokości.',
     link: { label: 'Przejdź do katalogu tras', href: '/trasy' },
   },
   {

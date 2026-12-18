@@ -3,6 +3,7 @@ import { useAtlasTracks } from './AtlasTracks'
 import { readAtlasLayers, setAtlasLayers } from '../data/atlasLayerState'
 import { filterAtlasLayers, isAtlasArea, layerTracks } from '../data/atlasLayers'
 import { packing, romaniaStory } from '../data/romaniaStory'
+import { atlasPhotoPlaces } from '../data/atlasPhotos'
 import { TerrainButton } from './SummitTerrain'
 import { showPlannedSummit } from '../data/plannedSummits'
 import '../plannedSummits.css'
@@ -185,6 +186,8 @@ export function MapAtlas({ standalone = false }) {
   const matchingIds = filter?.inArea(scope) || []
   const overview = !terrain && view !== 'tatry'
   const matched = id => filter ? filter.includes(id) : hasAtlasMaterials(id)
+  const hasPhotos = layers.includes('zdjecia') && !overview
+  const photoPlaces = useMemo(() => hasPhotos ? atlasPhotoPlaces(scope, year) : null, [hasPhotos, scope, year])
   const hasTracks = layers.includes('trasy') && !overview
   const rows = useMemo(() => hasTracks ? layerTracks(scope, year) : [], [hasTracks, scope, year])
   const tracks = useAtlasTracks(rows, hasTracks, area ? [] : materials.routes)
@@ -401,12 +404,12 @@ export function MapAtlas({ standalone = false }) {
         </div>
         <div className="cz-atlas-legend"><span><i /> {filter ? 'Wybrane warstwy' : ['morocco','switzerland'].includes(view) ? 'Miejsca z filmów' : 'Dostępne materiały'}</span>{!['morocco','switzerland'].includes(view) && <span><i className="is-empty" /> Pozostałe miejsca</span>}{['africa','morocco','switzerland'].includes(view) && <a className="cz-atlas-map-source" href="https://www.naturalearthdata.com/" target="_blank" rel="noreferrer">Natural Earth ↗</a>}{view === 'morocco' && <a className="cz-atlas-map-source" href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames ↗</a>}{view === 'switzerland' && <a className="cz-atlas-map-source" href="https://www.swisstopo.admin.ch/en/landscape-model-swissnames3d" target="_blank" rel="noreferrer">swisstopo ↗</a>}<span className="cz-atlas-map-note">{zoom > 1 ? 'Przewijaj powiększoną mapę' : 'Mapa poglądowa'}</span></div>
         </>}
-        {view === 'tatry' && <TatryExplorer filter={filter} renderOverlay={tracks.renderOverlay} key={`tatry/${historyRevision}`} selectedId={selectedId} onSelect={select} onlyMaterials={onlyMaterials} setOnlyMaterials={setOnlyMaterials} onShowMaterials={showPanel} year={year} />}
+        {view === 'tatry' && <TatryExplorer filter={filter} photoPlaces={photoPlaces} renderOverlay={tracks.renderOverlay} key={`tatry/${historyRevision}`} selectedId={selectedId} onSelect={select} onlyMaterials={onlyMaterials} setOnlyMaterials={setOnlyMaterials} onShowMaterials={showPanel} year={year} />}
         {isTerrain && <section className="cz-atlas-terrain" aria-label={`Mapa obszaru: ${terrain.name}`}>
           {atlasNodeById[terrain.id].related?.length > 0 && <nav className="cz-atlas-area-links" aria-label="Powiązane obszary"><span>Obszary</span>{atlasNodeById[terrain.id].related.map(id => <button type="button" key={id} onClick={() => select(id)}>{atlasNodeById[id].name} ↗</button>)}</nav>}
           {terrain.id === 'morocco-atlas' && <button type="button" className="cz-atlas-area-return" onClick={() => select('morocco')}>← Całe Maroko</button>}
-          <TatryTerrainMap renderOverlay={tracks.renderOverlay} key={`${terrain.id}/${historyRevision}`} countryId={terrain.countryId} focusRequest={focusRequest} points={terrainPoints} locations={terrain.locations} locationById={terrain.locationById} overviewPoints={romaniaView ? terrain.locations : terrain.overview} focusZoom={terrain.focusZoom} selectedId={selectedId} onSelect={select} regionId={terrain.id} resetLabel={romaniaView ? 'Cała wyprawa' : terrain.resetLabel} surfaceLabel={`Mapa terenu: ${terrain.name}. Przesuwaj palcem lub strzałkami. Plus i minus przybliżają, Home pokazuje cały obszar.`} initialTone="dark" />
-          <div className="cz-atlas-terrain-hint"><span>Przeciągnij mapę · przybliż + / −</span><span>{romaniaView ? 'Miejsca z wyprawy' : terrainPoints.some(point => showPlannedSummit(point.id, year)) ? '☆ Cel w planach' : 'Miejsca z materiałami'}</span></div>
+          <TatryTerrainMap photoPlaces={photoPlaces} renderOverlay={tracks.renderOverlay} key={`${terrain.id}/${historyRevision}`} countryId={terrain.countryId} focusRequest={focusRequest} points={terrainPoints} locations={terrain.locations} locationById={terrain.locationById} overviewPoints={romaniaView ? terrain.locations : terrain.overview} focusZoom={terrain.focusZoom} selectedId={selectedId} onSelect={select} regionId={terrain.id} resetLabel={romaniaView ? 'Cała wyprawa' : terrain.resetLabel} surfaceLabel={`Mapa terenu: ${terrain.name}. Przesuwaj palcem lub strzałkami. Plus i minus przybliżają, Home pokazuje cały obszar.`} initialTone="dark" />
+          <div className="cz-atlas-terrain-hint"><span>{photoPlaces?.size ? 'Wybierz miniaturę, żeby otworzyć zdjęcia.' : 'Przeciągnij mapę · przybliż + / −'}</span><span>{romaniaView ? 'Miejsca z wyprawy' : terrainPoints.some(point => showPlannedSummit(point.id, year)) ? '☆ Cel w planach' : 'Miejsca z materiałami'}</span></div>
           {!filter && !terrainPoints.length && (materials.films.length > 0 || materials.galleries.length > 0) && <p className="cz-atlas-map-pending">Materiały znajdziesz w panelu wypraw. Miejsca tej podróży nie są jeszcze oznaczone na mapie.</p>}
         </section>}
         {(tracks.failed || tracks.loading) && <p className="cz-track-note" role="status">{tracks.failed ? 'Nie udało się wczytać wszystkich śladów. Wyłącz i włącz ponownie warstwę tras.' : 'Wczytywanie śladów GPX…'}</p>}

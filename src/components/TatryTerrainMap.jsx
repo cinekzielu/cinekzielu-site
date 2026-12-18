@@ -6,6 +6,9 @@ import { tatryLocations, tatryLocationById } from '../data/tatryAtlas'
 import { mercator, unproject, worldSize, fitTerrain, terrainMarkers, atlasTerrainLabels, visibleTerrainTiles, reprojectTerrainTile, gestureTerrain, zoomTerrainAt, clampTerrainZoom, MIN_TERRAIN_ZOOM, MAX_TERRAIN_ZOOM } from '../data/terrainMap'
 import '../tatryTerrain.css'
 import { CountryOutline } from './CountryOutline'
+import { PhotoViewer } from './PhotoViewer'
+import { ResponsivePhoto } from './ResponsivePhoto'
+import { photoCount } from '../data/galleryNavigation'
 import { readTerrainView, readTerrainTone, setTerrainView, atlasViewHref, ATLAS_SAVE_VIEW, ATLAS_VIEW_SAVED } from '../data/atlasViewState'
 import { atlasShareHref } from '../data/sharePages'
 
@@ -13,7 +16,7 @@ const centerOf = entries => ({ x: entries.reduce((sum, point) => sum + point.x, 
 const pointDistance = entries => entries.length < 2 ? 0 : Math.hypot(entries[0].x - entries[1].x, entries[0].y - entries[1].y)
 const markerIcons = { planned:Star, mountain:Mountain, village:House, hut:Tent, city:MapPin, route:Route, lakes:Waves, glacier:Snowflake, forest:Trees, castle:Castle, film:Camera, waterfall:Waves, race:Flag }
 
-export function TatryTerrainMap({ points, selectedId, onSelect, focusRequest = 0, locations = tatryLocations, locationById = tatryLocationById, regionId = 'tatry', resetLabel = 'Całe Tatry', surfaceLabel = 'Mapa terenu Tatr. Przesuwaj palcem lub strzałkami. Plus i minus przybliżają, Home pokazuje całe Tatry.', initialTone = 'natural', overviewPoints = null, focusZoom = 14, countryId = null, embedded = false, renderOverlay = null, trackFocus = null, initialViewport = null, onViewportChange = null }) {
+export function TatryTerrainMap({ points, photoPlaces = null, selectedId, onSelect, focusRequest = 0, locations = tatryLocations, locationById = tatryLocationById, regionId = 'tatry', resetLabel = 'Całe Tatry', surfaceLabel = 'Mapa terenu Tatr. Przesuwaj palcem lub strzałkami. Plus i minus przybliżają, Home pokazuje całe Tatry.', initialTone = 'natural', overviewPoints = null, focusZoom = 14, countryId = null, embedded = false, renderOverlay = null, trackFocus = null, initialViewport = null, onViewportChange = null }) {
   // Leave room for the atlas controls above and below the map. Route overlays fit the full track.
   const paddingY = embedded ? 0 : 106
   const initialView = (id, pins, viewport) => locationById[id] ? { ...mercator(locationById[id]), zoom: focusZoom } : fitTerrain(overviewPoints || (pins.length ? pins : locations), viewport, 14, paddingY)
@@ -40,6 +43,8 @@ export function TatryTerrainMap({ points, selectedId, onSelect, focusRequest = 0
   const [expanded, setExpanded] = useState(false)
   const [fullscreenError, setFullscreenError] = useState(false)
   const [nearbyChoices, setNearbyChoices] = useState(null)
+  const [photoView, setPhotoView] = useState(null)
+  const photoTrigger = useRef(null)
   const surface = useRef(null), frame = useRef(null)
   const viewRef = useRef(view), sizeRef = useRef(size), toneRef = useRef(tone)
   const gesture = useRef(null), pointers = useRef(new Map()), interacted = useRef(Boolean(bookmark || initialViewport))
@@ -206,9 +211,19 @@ export function TatryTerrainMap({ points, selectedId, onSelect, focusRequest = 0
     startGesture()
     saveView()
   }
-  const pick = group => {
+  const pickPlace = (point, trigger) => {
+    selectionFromMap.current = point.id === selectedId ? null : point.id
+    onSelect(point.id)
+    setNearbyChoices(null)
+    const gallery = photoPlaces?.get(point.id)
+    if (gallery) {
+      photoTrigger.current = trigger
+      setPhotoView({ gallery, current: gallery.start })
+    }
+  }
+  const pick = (group, trigger) => {
     interacted.current = true
-    if (group.points.length === 1) { selectionFromMap.current = group.points[0].id === selectedId ? null : group.points[0].id; onSelect(group.points[0].id); return }
+    if (group.points.length === 1) return pickPlace(group.points[0], trigger)
     if (viewRef.current.zoom >= MAX_TERRAIN_ZOOM - .1) { setNearbyChoices(group.points); return }
     const fitted = fitTerrain(group.points, sizeRef.current, MAX_TERRAIN_ZOOM, paddingY)
     interacted.current = true; setHovered(null)
@@ -259,16 +274,24 @@ export function TatryTerrainMap({ points, selectedId, onSelect, focusRequest = 0
       {renderOverlay?.(view, size)}
       {groups.map(group => {
         const point = group.points[0]
+        const stack = group.points.length > 1
+        const gallery = photoPlaces?.get(point.id)
+        const thumbnail = gallery && (!stack || group.points.every(member => photoPlaces.has(member.id))) && gallery.photos[gallery.start]
+        const opensPhotos = !!thumbnail && !stack
         const place = !embedded && atlasNodeById[point.id]
         const planned = group.points.length === 1 && point.status === 'planned'
         const Icon = (place && atlasPlaceIcon(place)) || markerIcons[point.icon] || (embedded ? Mountain : MapPin)
-        return <button type="button" key={group.id} style={{ left: group.x, top: group.y }} className={`cz-terrain-marker ${group.points.length > 1 ? 'is-stack' : ''} ${planned ? 'is-planned' : ''} ${activeGroup === group ? 'is-active' : ''}`}
+        return <button type="button" key={group.id} style={{ left: group.x, top: group.y }} className={`cz-terrain-marker ${stack ? 'is-stack' : ''} ${planned ? 'is-planned' : ''} ${activeGroup === group ? 'is-active' : ''} ${thumbnail ? 'has-photo' : ''}`}
           aria-description={group.points.length === 1 ? place?.kind : undefined}
           tabIndex={group.x >= 22 && group.x <= size.width - 22 && group.y >= 22 && group.y <= size.height - 22 ? 0 : -1}
-          aria-label={group.points.length === 1 ? `Wybierz: ${nameOf(point.id)}${planned ? ' — w planach' : ''}` : `Przybliż ${regionId === 'tatry' ? 'szczyty' : 'miejsca'}: ${group.points.map(member => nameOf(member.id)).join(', ')}`}
-          aria-pressed={group.points.length === 1 ? point.id === selectedId : undefined}
-          onClick={() => pick(group)} onPointerEnter={() => !dragging && setHovered(group.id)} onPointerLeave={() => setHovered(null)} onFocus={() => setHovered(group.id)} onBlur={() => setHovered(null)}>
-          <span>{group.points.length > 1 ? group.points.length : <Icon size={embedded ? 13 : 16} aria-hidden="true" />}</span>
+          aria-label={opensPhotos ? `Otwórz zdjęcia: ${gallery.title} · ${photoCount(gallery.photos.length)}` : !stack ? `Wybierz: ${nameOf(point.id)}${planned ? ' — w planach' : ''}` : `Przybliż ${regionId === 'tatry' ? 'szczyty' : 'miejsca'}: ${group.points.map(member => nameOf(member.id)).join(', ')}`}
+          aria-haspopup={opensPhotos ? 'dialog' : undefined}
+          aria-pressed={!stack && !opensPhotos ? point.id === selectedId : undefined}
+          onClick={event => pick(group, event.currentTarget)} onPointerEnter={() => !dragging && setHovered(group.id)} onPointerLeave={() => setHovered(null)} onFocus={() => setHovered(group.id)} onBlur={() => setHovered(null)}>
+          <span aria-hidden="true">
+            {thumbnail && <ResponsivePhoto photo={thumbnail} sizes="40px" alt="" draggable={false} loading="lazy" />}
+            {stack ? group.points.length : opensPhotos ? <Camera size={11} /> : <Icon size={embedded ? 13 : 16} aria-hidden="true" />}
+          </span>
         </button>
       })}
       {labels.map(item => <div key={item.id} aria-hidden="true"
@@ -278,8 +301,13 @@ export function TatryTerrainMap({ points, selectedId, onSelect, focusRequest = 0
         {item.note && <small className={item.planned ? 'is-planned' : undefined}>{item.note}</small>}
       </div>)}
       {label && <div className="cz-terrain-label" style={{ width: labelWidth, left: Math.max(8, Math.min(size.width - labelWidth - 8, labelGroup.x - labelWidth / 2)), top: Math.max(64, labelGroup.y - 56) }}>{label}{labelGroup.points.length === 1 && labelGroup.points[0].status === 'planned' && <small className="is-planned">☆ W planach</small>}{labelGroup.points.length > 1 && <small>Kliknij, aby przybliżyć</small>}</div>}
-      {nearbyChoices && <div className="cz-terrain-nearby"><button className="cz-terrain-close" aria-label="Zamknij wybór miejsca" onClick={() => setNearbyChoices(null)}><X size={15} /></button>{nearbyChoices.map(point => <button type="button" key={point.id} onClick={() => { selectionFromMap.current = point.id; onSelect(point.id); setNearbyChoices(null) }}>{nameOf(point.id)} →</button>)}</div>}
+      {nearbyChoices && <div className="cz-terrain-nearby"><button className="cz-terrain-close" aria-label="Zamknij wybór miejsca" onClick={() => setNearbyChoices(null)}><X size={15} /></button>{nearbyChoices.map(point => <button type="button" key={point.id} onClick={() => pickPlace(point, surface.current)}>{nameOf(point.id)}{photoPlaces?.has(point.id) ? ' · Zdjęcia' : ' →'}</button>)}</div>}
     </div>
+    {photoView && <div className="cz-terrain-photo-dialog" data-single={photoView.gallery.photos.length === 1}>
+      <PhotoViewer gallery={photoView.gallery} current={photoView.current} trigger={photoTrigger}
+        onStep={delta => setPhotoView(({ gallery, current }) => ({ gallery, current: (current + delta + gallery.photos.length) % gallery.photos.length }))}
+        onClose={() => setPhotoView(null)} />
+    </div>}
     <div className="cz-terrain-top">
       <button type="button" className="cz-terrain-reset" onClick={reset}><Mountain size={15} aria-hidden="true" />{resetLabel}</button>
       <div className="cz-terrain-tone" role="group" aria-label="Kolor mapy"><button type="button" aria-pressed={tone === 'dark'} onClick={() => changeTone('dark')}>Ciemna</button><button type="button" aria-pressed={tone === 'natural'} onClick={() => changeTone('natural')}>Naturalna</button></div>
