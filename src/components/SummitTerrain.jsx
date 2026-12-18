@@ -4,7 +4,7 @@ import { Box, X } from 'lucide-react'
 import { terrainForSummit, terrainForRoute } from '../data/summitTerrains'
 import './SummitTerrain.css'
 
-function TerrainDialog({ src, onClose }) {
+export function TerrainDialog({ src, onClose }) {
   const box = useRef(null)
   const frame = useRef(null)
   useEffect(() => {
@@ -32,22 +32,22 @@ function TerrainDialog({ src, onClose }) {
   </dialog>, document.body)
 }
 
-function OpenTerrain({ terrain, card }) {
+function OpenTerrain({ terrain, card, label = 'Zobacz w 3D' }) {
   const [active, setActive] = useState(false)
   return <>
     <button className={card ? 'cz-terrain__open' : 'cz-terrain-link'} type="button"
       aria-haspopup="dialog" onClick={() => setActive(true)}>
       <Box size={18} strokeWidth={1.6} aria-hidden="true" />
-      Zobacz w 3D
+      {label}
     </button>
     {active && <TerrainDialog src={terrain.viewer} onClose={() => setActive(false)} />}
   </>
 }
 
-export function TerrainButton({ summitId, year, routeId, day }) {
+export function TerrainButton({ summitId, year, routeId, day, label }) {
   const terrain = routeId ? terrainForRoute(routeId, day) : terrainForSummit(summitId, year)
   if (!terrain) return null
-  const control = <OpenTerrain key={terrain.viewer} terrain={terrain} />
+  const control = <OpenTerrain key={terrain.viewer} terrain={terrain} label={label} />
   if (!routeId) return control
   return <div className="cz-terrain-route">{control}<small>{terrain.caption}</small></div>
 }

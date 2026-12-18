@@ -42,15 +42,17 @@ export function countryPeakHref(peak, year) {
 // outlines, a country's bounding box or a route passing through it.
 export function visitedCountries() {
   const countries = Object.entries(countryPlaceIds).map(([id, places]) => {
-    const trips = new Set(getAtlasMaterials(id).galleries.filter(g => g.status === 'published').map(g => g.id))
+    const { galleries, notes } = getAtlasMaterials(id)
+    const trips = new Set(galleries.filter(g => g.status === 'published').map(g => g.id))
     return {
-      id, name: atlasNodeById[id].name,
+      id, name: atlasNodeById[id].name, notes,
       trips: expeditionPages.filter(trip => trips.has(trip.id)).map(trip => countryTrip(id, trip.gallery)),
       peaks: summits.filter(peak => places.includes(peak.id) && peak.ascents.length).sort((a, b) => b.altitude - a.altitude),
     }
-  }).filter(country => country.trips.length || country.peaks.length).sort((a, b) => a.name.localeCompare(b.name, 'pl'))
+  }).filter(country => country.trips.length || country.peaks.length || country.notes.length).sort((a, b) => a.name.localeCompare(b.name, 'pl'))
   const years = [...new Set(countries.flatMap(country => [
     ...country.trips.map(trip => trip.year),
+    ...country.notes.map(place => place.note.year),
     ...country.peaks.flatMap(peak => peak.ascents.map(ascent => ascent.year || 'undated')),
   ]))].sort((a, b) => a === 'undated' ? 1 : b === 'undated' ? -1 : Number(b) - Number(a))
   return { countries, years }
@@ -62,8 +64,9 @@ export function countryView(index, search) {
   const countries = year === 'all' ? index.countries : index.countries.map(country => ({
     ...country,
     trips: country.trips.filter(trip => trip.year === year),
+    notes: country.notes.filter(place => place.note.year === year),
     peaks: country.peaks.filter(peak => peak.ascents.some(a => (a.year || 'undated') === year)),
-  })).filter(country => country.trips.length || country.peaks.length)
+  })).filter(country => country.trips.length || country.peaks.length || country.notes.length)
   const selected = countries.find(country => country.id === params.get('kraj'))
   const distinct = key => new Set(countries.flatMap(country => country[key].map(item => item.id))).size
   return { countries, year, selected, tripCount: distinct('trips'), peakCount: distinct('peaks') }

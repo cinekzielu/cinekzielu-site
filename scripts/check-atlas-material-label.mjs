@@ -13,7 +13,7 @@ let cases = 0
 for (const node of atlasContentNodes) for (const year of ['all', ...atlasYears(node.id)]) {
   const data = getAtlasMaterials(node.id, year)
   const label = atlasMaterialLabel(data)
-  const empty = data.galleries.length + data.films.length + data.routes.length === 0
+  const empty = data.galleries.length + data.films.length + data.routes.length + data.notes.length === 0
   assert.equal(label === 'Brak materiałów', empty, `${node.id}/${year}`)
   if (data.routes.length) assert(label.includes(`${data.routes.length} GPX`))
   cases++

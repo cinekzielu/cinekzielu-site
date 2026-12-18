@@ -2,14 +2,31 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { fittedPhotoSize, photoViewUrl } from '../data/photoView'
 import { photoInquiry } from '../data/photoInquiry'
 import { photoSharePath } from '../data/sharePages'
-import { Camera, Images, MapPinned, Maximize, Minimize } from 'lucide-react'
+import { Camera, Images, MapPinned, Maximize, Minimize, Monitor, Smartphone, SplitSquareHorizontal } from 'lucide-react'
 import { CameraSettings } from './CameraSettings'
+import { TerrainButton } from './SummitTerrain'
 import { photoSettings } from '../data/photoSettings'
 import { PhotoThumbnails, usePhotoFullscreen } from './PhotoControls'
 import { photoContext } from '../data/photoContext'
 import '../photoViewer.css'
 import { SaveButton } from './SavedItems'
 import { savedPhotoKey } from '../data/savedItems'
+
+function PhotoOptions({ terrain, wallpaper, comparison }) {
+  if (!terrain && !wallpaper && !comparison) return null
+  const phone = wallpaper?.device === 'telefon'
+  const Device = phone ? Smartphone : Monitor
+  const label = phone ? 'Tapeta na telefon' : 'Tapeta na komputer'
+  return <nav className="cz-photo-options" aria-label="Więcej o zdjęciu">
+    {comparison && <a href={comparison} aria-label="Przed i po obróbce" title="Przed i po obróbce">
+      <SplitSquareHorizontal size={17} aria-hidden="true" />Przed i po
+    </a>}
+    {wallpaper && <a href={wallpaper.href} aria-label={label} title={label}>
+      <Device size={17} aria-hidden="true" /><span>Tapeta<span className="cz-photo-device-name"> na {phone ? 'telefon' : 'komputer'}</span></span>
+    </a>}
+    {terrain && <TerrainButton {...terrain} />}
+  </nav>
+}
 
 export function PhotoViewer({ gallery, current, onStep, onClose, shareable, trigger }) {
   const photo = gallery.photos[current]
@@ -72,7 +89,8 @@ export function PhotoViewer({ gallery, current, onStep, onClose, shareable, trig
     } catch { /* Manual field remains available when clipboard access is unavailable. */ }
   }
   const keyDown = event => {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest('input')) return
+    // The terrain dialog is a portal. Its events must not step or close the photo.
+    if (!event.currentTarget.contains(event.target) || event.altKey || event.ctrlKey || event.metaKey || event.target.closest('input')) return
     if (event.key.toLowerCase() === 'f') { event.preventDefault(); if (!event.repeat) toggleFullscreen() }
     if (['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
       event.preventDefault()
@@ -83,7 +101,25 @@ export function PhotoViewer({ gallery, current, onStep, onClose, shareable, trig
     if (event.key === '-') { event.preventDefault(); setZoom(value => Math.max(1, value - 1)) }
     if (event.key === '0') { event.preventDefault(); setZoom(1) }
   }
-  return <dialog ref={dialog} className="cz-lightbox cz-photo-viewer" data-immersive={fullscreen} aria-label={`${gallery.title} — podgląd ${frames ? 'kadru' : 'fotografii'}`} onCancel={event => { event.preventDefault(); fullscreen ? toggleFullscreen() : onClose() }} onClose={onClose} onKeyDown={keyDown}>
+  const followSection = event => {
+    // A link to a section on this same page would leave the modal on top.
+    const link = event.target.closest('a[href]')
+    if (!link?.hash || event.defaultPrevented || event.button !== 0 || link.target ||
+        event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+    const { origin, pathname, search } = window.location
+    if (link.origin !== origin || link.pathname !== pathname || link.search !== search) return
+    const section = document.getElementById(link.hash.slice(1))
+    if (!section) return
+    onClose()
+    requestAnimationFrame(() => section.scrollIntoView({ behavior: 'instant' }))
+  }
+  return <dialog ref={dialog} className="cz-lightbox cz-photo-viewer" data-immersive={fullscreen} aria-label={`${gallery.title} — podgląd ${frames ? 'kadru' : 'fotografii'}`}
+    onCancel={event => {
+      if (event.target !== event.currentTarget) return
+      event.preventDefault()
+      fullscreen ? toggleFullscreen() : onClose()
+    }}
+    onClose={event => { if (event.target === event.currentTarget) onClose() }} onKeyDown={keyDown} onClick={followSection}>
     <div className="cz-lightbox-top">
       <span aria-live="polite">{String(current + 1).padStart(2, '0')} / {gallery.photos.length}</span>
       <div>
@@ -135,10 +171,13 @@ export function PhotoViewer({ gallery, current, onStep, onClose, shareable, trig
     <div className="cz-lightbox-bottom"><button type="button" onClick={() => step(-1)} aria-label={frames ? 'Poprzedni kadr' : 'Poprzednie zdjęcie'}>←</button><div className="cz-photo-viewer-info">
       {source ? <div className="cz-photo-origin">
         <a href={source.trip} title="O wyprawie">{source.label} ↗</a>
-        <a href={source.map} aria-label="Na mapie" title="Na mapie"><MapPinned size={17} aria-hidden="true" /><span>Na mapie</span></a>
+        <a href={source.map} aria-label="Na mapie" title={source.label + ' na mapie'}><MapPinned size={17} aria-hidden="true" /><span>Na mapie</span></a>
       </div> : <span className="cz-lightbox-hint">{zoom > 1 ? 'Przeciągnij zdjęcie lub użyj strzałek' : 'Przesuń, użyj strzałek lub powiększ +'}</span>}
-      {photo.sourceHref && <a className="cz-lightbox-source" href={photo.sourceHref}>{photo.sourceLabel} ↗</a>}
-    </div><button type="button" onClick={() => step(1)} aria-label={frames ? 'Następny kadr' : 'Następne zdjęcie'}>→</button></div>
+      {photo.sourceHref && photo.sourceHref !== source?.trip && <a className="cz-lightbox-source" href={photo.sourceHref}>{photo.sourceLabel} ↗</a>}
+    </div><button type="button" onClick={() => step(1)} aria-label={frames ? 'Następny kadr' : 'Następne zdjęcie'}>→</button>
+      {source && <PhotoOptions terrain={source.terrain} wallpaper={source.wallpaper}
+        comparison={!showSettings && settings?.comparison} />}
+    </div>
     {showSettings && <CameraSettings settings={settings} withLink />}
     {showStrip && <nav aria-label="Miniatury fotografii" className="cz-viewer-strip">
       <PhotoThumbnails photos={gallery.photos} current={current} onPick={index => step(index - current)} />

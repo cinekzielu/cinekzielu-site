@@ -11,7 +11,7 @@ export const sharedAtlasIds = [
   'malolaczniak', 'ciemniak', 'kopa-kondracka',
   'starolesny-szczyt', 'baraniec', 'grzes', 'rakon', 'maly-lodowy-szczyt', 'kasprowy-wierch', 'klingenstock',
   'matterhorn', 'world', 'europe', 'africa', 'north-america', 'south-america', 'asia', 'oceania',
-  'poland', 'slovakia', 'switzerland', 'austria', 'germany', 'slovenia', 'italy',
+  'poland', 'slovakia', 'switzerland', 'austria', 'germany', 'monachium', 'slovenia', 'italy',
   'hungary', 'france', 'norway', 'spain', 'romania', 'greece', 'liechtenstein',
   'cluj-napoca', 'rimetea', 'alba-iulia', 'transalpina', 'pestera-polovragi',
   'curtea-de-arges', 'vidraru', 'transfagarasan', 'sibiu',

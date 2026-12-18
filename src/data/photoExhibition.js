@@ -1,11 +1,13 @@
 import { WALL_WIDTH, WALL_HEIGHT, frameDimensions, wallPhotoById, WALL_COLORS, FRAME_COLORS } from './photoWall.js'
 
 // Percentages in the plane of a wall. Fit the full published picture inside each mount.
+export function mountedPhoto(photo, x, width, y = 50) {
+  return { photo, x, y, width, height: (width - 2.8) * photo.height / photo.width + 2.8, mat: 1.1 }
+}
+
 function series(title, color, dark, pictures) {
-  return { title, color, dark, frame: '#211f1d', pictures: pictures.map(([id, x, width]) => {
-    const photo = wallPhotoById.get(id)
-    return { photo, x, y: 50, width, height: (width - 2.8) * photo.height / photo.width + 2.8, mat: 1.1 }
-  }) }
+  return { title, color, dark, frame: '#211f1d',
+    pictures: pictures.map(([id, x, width]) => mountedPhoto(wallPhotoById.get(id), x, width)) }
 }
 
 export const exhibition = [

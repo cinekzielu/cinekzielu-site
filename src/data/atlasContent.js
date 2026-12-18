@@ -12,7 +12,7 @@ import { filmCatalog, normalizeFilmSearch } from './filmCatalog.js'
 import { moroccoPlaces, moroccoAtlas, moroccoMapPlaces } from './moroccoPlaces.js'
 import { switzerlandPlaces } from './switzerlandPlaces.js'
 import { galleryAtlasIds, filmMatchesRegion } from './tripGeography.js'
-import { countryPlaceIds } from './placeGeography.js'
+import { countryPlaceIds, notedPlaces } from './placeGeography.js'
 import { sicilyPlaces, hungaryPlaces } from './summer2026Places.js'
 import { alpsCountryIds, alpsPlaces } from './alpsPlaces.js'
 import { romaniaPlaces } from './romaniaPlaces.js'
@@ -34,6 +34,7 @@ const countries = europeAtlasNodes.filter(node => ['country', 'microstate'].incl
   ...(node.id === 'italy' ? { related:['sicily'], description:'Zdjęcia z Katanii, Taorminy i zboczy Etny.' } : {}),
   ...(node.id === 'hungary' ? { regions:['wegry'], description:'Hungaroring — fotografie i film z weekendu Formuły 1.' } : {}),
   ...(node.id === 'austria' ? { regions: ['austria'] } : {}),
+  ...(node.id === 'germany' ? { description: node.shortDescription, overviewOnly: true } : {}),
   ...(node.id === 'switzerland' ? { regions: ['szwajcaria'], related:['alpy'], description:'Moje wyjazdy do Szwajcarii. Możesz wybrać rok albo zobaczyć wszystkie.' } : {}),
   ...(node.id === 'poland' ? { regions: ['jura'], filmIds: ['rs4zN-7f60Q', 'QRSSYlhRGMM', 'BJC4tc71d50'], related: ['tatry', 'gorce', 'jura'] } : {}),
   ...(node.id === 'slovakia' ? { related: ['tatry'], filmIds: Object.entries(summitFilms).filter(([id]) => !['koscielec', 'swinica', 'mieguszowiecki-szczyt-wielki'].includes(id)).flatMap(([, films]) => films) } : {}),
@@ -48,6 +49,7 @@ export const atlasContentNodes = [
   { id:'sicily', name:'Sycylia', kind:'Region', parent:'italy', view:'terrain', description:'Katania, Taormina i zbocza Etny. Fotografie z podróży w czerwcu 2026.' },
   ...sicilyPlaces,
   ...hungaryPlaces,
+  ...notedPlaces,
   ...romaniaPlaces,
   { id: 'tatry', name: 'Tatry', kind: 'Region', parent: 'europe', view: 'tatry', regions: ['tatry'], description: 'Zimowe wejścia, granie i filmy ze szczytów.' },
   { id: 'alpy', name: 'Alpy', kind: 'Region', parent: 'europe', view: 'terrain', regions: ['alpy'], related:alpsCountryIds, description: 'Miejsca z moich wyjazdów w Alpy w 2025 i 2026 roku.' },
@@ -131,23 +133,25 @@ export function getAtlasMaterials(id, year = 'all') {
   const films = filmCatalog.filter(film => (node.all || node.regions?.some(region => filmMatchesRegion(film, region)) || placeFilms.has(film.youtubeId) || (aggregateTrips && tripIds.has(film.expeditionId))) && (!film.atlasNodeIds || node.all || film.atlasNodeIds.some(place => placeIds.has(place))) && (year === 'all' || filmYear(film) === year))
   const relatedIds = new Set(films.map(film => film.expeditionId).filter(Boolean))
   const galleries = galleryData.filter(gallery => (node.all || relatedIds.has(gallery.id) || tripIds.has(gallery.id)) && (year === 'all' || String(gallery.year) === year))
-  return { films, galleries, routes, photoCount: galleries.reduce((sum, gallery) => sum + gallery.photos.length, 0) }
+  const notes = notedPlaces.filter(place => (place.id === id || place.parent === id) && (year === 'all' || place.note.year === year))
+  return { films, galleries, routes, notes, photoCount: galleries.reduce((sum, gallery) => sum + gallery.photos.length, 0) }
 }
 export const atlasYears = id => {
-  const { films, galleries, routes } = getAtlasMaterials(id)
-  return [...new Set([...routes.map(row => row.sortDate.slice(0,4)), ...galleries.map(gallery => String(gallery.year)), ...films.map(film => String(galleryData.find(gallery => gallery.id === film.expeditionId)?.year || 'undated'))])].sort((a,b) => a === 'undated' ? 1 : b === 'undated' ? -1 : Number(b)-Number(a))
+  const { films, galleries, routes, notes } = getAtlasMaterials(id)
+  return [...new Set([...notes.map(place => place.note.year), ...routes.map(row => row.sortDate.slice(0,4)), ...galleries.map(gallery => String(gallery.year)), ...films.map(film => String(galleryData.find(gallery => gallery.id === film.expeditionId)?.year || 'undated'))])].sort((a,b) => a === 'undated' ? 1 : b === 'undated' ? -1 : Number(b)-Number(a))
 }
 export const readAtlasYear = (search = window.location.search) => {
   const params = new URLSearchParams(search), year = params.get('rok'), id = readAtlasSelection(search)
   if (atlasNodeById[id].status === 'planned' || id === 'world' || atlasNodeById[id].kind === 'Kontynent') return 'all'
+  if (atlasNodeById[id].note && !atlasYears(id).includes(year)) return 'all'
   // Use the same validated context as the map; unrelated areas cannot select a year.
   const context = atlasNodeById[readAtlasContext(search)]
   const scope = context && ['Kraj','Region'].includes(context.kind) ? context.id : [...atlasAncestry(id)].reverse().find(node => ['Kraj','Region'].includes(node.kind))?.id || id
   return atlasYears(scope).includes(year) ? year : 'all'
 }
 export const hasAtlasMaterials = (id, year = 'all') => {
-  const { films, galleries, routes } = getAtlasMaterials(id, year)
-  return Boolean(films.length || galleries.length || routes.length)
+  const { films, galleries, routes, notes } = getAtlasMaterials(id, year)
+  return Boolean(films.length || galleries.length || routes.length || notes.length)
 }
 // A place can belong to a cross-border map as well as its breadcrumb country.
 // Build lazily: terrain profiles refer back to the fully initialized atlas data.
@@ -161,6 +165,7 @@ function atlasSearchText() {
   })
   atlasSearchIndex = new Map(atlasContentNodes.map(node => [node.id, normalizeAtlasSearch([
     ...atlasAncestry(node.id).map(item => item.name),
+    node.aliases, node.note?.title, node.note?.date,
     ...contexts.filter(context => context.ids.has(node.id)).map(context => context.name),
   ].join(' '))]))
   return atlasSearchIndex

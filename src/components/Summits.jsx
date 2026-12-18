@@ -2,6 +2,7 @@ import { summitPageHref } from '../data/summitPages'
 import { plannedSummits } from '../data/plannedSummits'
 import { normalizeFilmSearch } from '../data/filmCatalog'
 import { PlannedSummits } from './PlannedSummits'
+import { MountainStats } from './MountainStats'
 import { SummitRoutes } from './RelatedRoutes'
 import React, { useEffect, useRef, useState } from 'react'
 import { Mountain, Snowflake, Sun, Search, X, ArrowUpRight, Play, Camera, MapPin } from 'lucide-react'
@@ -51,8 +52,9 @@ export function SummitsPage() {
   return <CollectionShell section="szczyty" className="cz-summits">
     <div className="cz-gallery-intro"><h1>Moje szczyty</h1><span className="cz-gallery-count">{summitCountLabel(summits.length)}</span></div>
     <div className="cz-summit-intro"><p>Zdjęcia, filmy i <a href="/trasy">trasy GPX ↗</a> z moich wejść.</p><a href={summitPageHref(highest.id) || `/szczyty?q=${encodeURIComponent(highest.name)}`} className="cz-summit-highest"><Mountain size={24} strokeWidth={1.2} aria-hidden="true" /><span><small>Najwyżej</small>{highest.name} <strong>{height(highest.altitude)} m</strong></span><ArrowUpRight size={16} aria-hidden="true" /></a></div>
+    <MountainStats />
     {plannedMatches.length > 0 && <PlannedSummits peaks={plannedMatches} />}
-    <div className="cz-summit-tools">
+    <div className="cz-summit-tools" id="lista-szczytow">
       <div className="cz-summit-seasons" role="group" aria-label="Rodzaj wejścia">{summitSeasons.map(season => <button key={season.id} type="button" aria-pressed={filters.season === season.id} onClick={() => update({ season: season.id })}>{season.id === 'zima' && <Snowflake size={14} aria-hidden="true" />}{season.id === 'lato' && <Sun size={14} aria-hidden="true" />}{season.label}</button>)}</div>
       <div className="cz-summit-search"><Search size={16} aria-hidden="true" /><input ref={input} type="search" value={filters.query} maxLength={100} aria-label="Szukaj szczytu" placeholder="Szukaj szczytu…" onChange={event => update({ query: event.target.value }, false)} />{filters.query && <button type="button" aria-label="Wyczyść nazwę szczytu" onClick={() => { update({ query: '' }, false); input.current?.focus() }}><X size={16} /></button>}</div>
     </div>

@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, Maximize, Minimize, ZoomIn, ZoomOut } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Maximize, Minimize, Play, ZoomIn, ZoomOut } from 'lucide-react'
 import { exhibition, nearestStep, personalWall, roomGeometry, wallIndex } from '../data/photoExhibition'
 import { ResponsivePhoto } from './ResponsivePhoto'
 import { PhotoViewer } from './PhotoViewer'
+import { FilmLink } from './SiteTools'
 import '../photoExhibition.css'
 
 const number = n => String(n).padStart(2, '0')
@@ -20,19 +21,36 @@ function ExhibitionWall({ wall, front, rotation, focus, onOpen, onTurn }) {
           onClick={front && (focus === null || focus === i) ? event => onOpen(event, i) : undefined}
           style={{ left: x + '%', top: y + '%', width: width + '%', aspectRatio: width + ' / ' + height,
             '--mount': (mat * 100 / (width - 0.66)) + '%' }}>
-          <span><ResponsivePhoto photo={photo} alt="" draggable={false} sizes="(max-width: 540px) 82vw, 760px" /></span>
+          <span><ResponsivePhoto photo={photo} alt="" draggable={false} fetchPriority={wall.stage && !front ? 'low' : 'auto'}
+            sizes={wall.stage && !(front && focus === i) ? '(max-width: 760px) 45vw, 420px' : '(max-width: 540px) 82vw, 760px'} /></span>
         </button>
       )}
     </div>
+    {wall.stage && <div className="cz-room-sign" aria-hidden="true">{wall.title} · {wall.stage.altitude} m</div>}
     <div className="cz-room-plinth" aria-hidden="true" />
   </div>
 }
 
-export function PhotoExhibition({ config, step, setStep }) {
-  const walls = config ? [...exhibition, personalWall(config)] : exhibition
+function StageLinks({ wall }) {
+  const { episode, gallery, trip } = wall.stage
+  return <nav className="cz-tour-links" aria-label={'Materiały z etapu – ' + wall.title}>
+    {episode && <FilmLink href={episode.youtubeUrl} aria-label={'Obejrzyj odcinek – ' + wall.title + ' · ' + episode.duration}>
+      <Play size={15} aria-hidden="true" /> Obejrzyj odcinek · {episode.duration}
+    </FilmLink>}
+    <a href={gallery}>Zdjęcia z etapu <ArrowUpRight size={15} aria-hidden="true" /></a>
+    <a href={trip}>Opis etapu <ArrowUpRight size={15} aria-hidden="true" /></a>
+  </nav>
+}
+
+export function PhotoExhibition({ config, step, setStep, collection = exhibition }) {
+  const [stacked, setStacked] = useState(false)
+  const walls = config ? [...collection, personalWall(config)] : stacked
+    ? collection.map(item => ({ ...item, pictures: item.pictures.map(p => p.compact || p) }))
+    : collection
   const count = walls.length
   const index = wallIndex(step, count)
   const wall = walls[index]
+  const alpine = Boolean(wall.stage)
   const { angle, radius, height } = roomGeometry(count)
   const [focus, setFocus] = useState(null)
   const target = wall.pictures[focus]
@@ -44,6 +62,16 @@ export function PhotoExhibition({ config, step, setStep }) {
   const trigger = useRef(null), dialog = useRef(null), drag = useRef(null), suppress = useRef(false)
   const viewport = useRef(null), enlarge = useRef(null)
   const restoreFocus = useRef(false)
+  // Keep the 3D camera centered on the same print when the room changes
+  // shape (phone rotation or expanded view). The wall geometry stays intact.
+  useEffect(() => {
+    if (!alpine) return
+    const observer = new ResizeObserver(([{ contentRect }]) => {
+      setStacked(contentRect.width <= contentRect.height * 1.1)
+    })
+    observer.observe(viewport.current)
+    return () => observer.disconnect()
+  }, [large, alpine])
   const turn = next => {
     if (viewport.current?.contains(document.activeElement)) viewport.current.focus({ preventScroll: true })
     setFocus(null)
@@ -100,7 +128,7 @@ export function PhotoExhibition({ config, step, setStep }) {
     }
     if (event.key === 'Escape' && closer) { event.preventDefault(); setFocus(null) }
   }
-  const room = <div className="cz-tour" onKeyDown={keyDown}>
+  const room = <div className={'cz-tour' + (alpine ? ' is-alpine' : '')} onKeyDown={keyDown}>
     <div className={'cz-tour-room' + (closer ? ' is-close' : '')}>
       <div className="cz-room-window" ref={viewport} role="group" tabIndex={0}
         aria-label="Wystawa fotografii. Użyj strzałek w lewo i w prawo." style={{
@@ -134,18 +162,24 @@ export function PhotoExhibition({ config, step, setStep }) {
     </div>
     <div className="cz-tour-controls">
       <div className="cz-tour-caption" aria-live="polite" aria-atomic="true">
-        <span>{number(index + 1)} / {number(count)}</span><h2>{wall.title}</h2>
+        <span>{number(index + 1)} / {number(count)}</span>
+        {alpine ? <div>
+          <h2>{wall.title} <small>{wall.stage.altitude} m</small></h2>
+          <p>{wall.stage.country} · {wall.stage.date}</p>
+        </div> : <h2>{wall.title}</h2>}
       </div>
-      <div className="cz-tour-stops" role="group" aria-label="Ściany wystawy">
+      <div className="cz-tour-stops" role="group" aria-label={alpine ? 'Etapy Across the Alps' : 'Ściany wystawy'}>
         {walls.map((item, i) => <button type="button" key={item.title} aria-pressed={i === index}
-          onClick={() => turn(i)}>{item.title}</button>)}
+          aria-label={alpine ? item.title : undefined} title={alpine ? item.title : undefined}
+          onClick={() => turn(i)}>{alpine ? <><span>{number(i + 1)}</span><span>{item.title}</span></> : item.title}</button>)}
       </div>
+      {alpine && <StageLinks wall={wall} />}
     </div>
-    {view !== null && <PhotoViewer gallery={{ title: wall.title, photos }}
+    {view !== null && <PhotoViewer gallery={{ title: wall.title, photos, id: wall.stage?.galleryId }} shareable={alpine}
       current={view} onStep={d => setView(i => wallIndex(i + d, photos.length))}
       trigger={trigger} onClose={() => setView(null)} />}
   </div>
-  return <section className="cz-exhibition" aria-label="Spacer 3D">
+  return <section className="cz-exhibition" aria-label={alpine ? 'Across the Alps · spacer 3D' : 'Spacer 3D'}>
     {large ? <dialog className="cz-tour-dialog" ref={dialog} aria-label="Wystawa fotografii" onCancel={() => setLarge(false)}>{room}</dialog> : room}
     <p>{canStep && 'Przeciągnij w bok lub użyj strzałek. '}Wybierz zdjęcie, żeby je powiększyć.</p>
   </section>
