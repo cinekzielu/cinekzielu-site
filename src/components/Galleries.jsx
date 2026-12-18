@@ -11,6 +11,7 @@ import { photographyCollections, photographyCollectionHref } from '../data/portf
 import { FilmLink } from './SiteTools'
 import { ResponsivePhoto } from './ResponsivePhoto'
 import { photoGalleries as galleryData } from '../data/galleryData'
+import { PhotoSlideshowButton } from './PhotoSlideshow'
 import { GalleryOpening, RelatedGalleries } from './GalleryOpening'
 import { galleryHref, galleryItemCount, galleryCollectionCount, expeditionCount } from '../data/galleryNavigation'
 import '../galleryStyles.css'
@@ -59,7 +60,7 @@ export function GalleryPage({ slug }) {
   return <GalleryShell detail>
     {gallery.id === 'alpy-2026' ? <AlpsGalleryStages gallery={gallery} Opening={GalleryOpening} />
       : gallery.curatedPhotoIds?.length ? <GalleryPhotoSelection gallery={gallery} Opening={GalleryOpening} />
-      : <><GalleryOpening gallery={gallery} /><PhotoGrid gallery={gallery} eagerFirst={false} shareable selectable /></>}
+      : <><GalleryOpening gallery={gallery} /><PhotoSlideshowButton photos={gallery.photos} title={gallery.title} tripHref={`/wyprawy/${gallery.id}`} /><PhotoGrid gallery={gallery} eagerFirst={false} shareable selectable /></>}
     {gallery.films.length > 1 && <section id="filmy" className="cz-gallery-films" aria-labelledby="gallery-films-title"><h2 id="gallery-films-title">Filmy z wyprawy</h2><div>{gallery.films.map(film => <FilmLink key={film.id} href={film.url} target="_blank" rel="noreferrer"><span>{film.label} · {findFilm(film.id)?.duration}</span>{film.title}<span aria-hidden="true">▷</span></FilmLink>)}</div></section>}
     <RelatedGalleries gallery={gallery} />
   </GalleryShell>

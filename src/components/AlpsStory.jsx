@@ -5,6 +5,7 @@ import { PhotoGrid } from './PhotoGrid'
 import { FilmLink } from './SiteTools'
 import { DufourRoute } from './DufourRoute'
 import { TripRoute } from './TripRoute'
+import { AlpsCinema } from './AlpsCinema'
 import { alpsPhotoStory } from '../data/storyPhotoGroups'
 import { summitPageHref } from '../data/summitPages'
 import { StoryPhotoGroup } from './StoryPhotoGroup'
@@ -83,6 +84,7 @@ export function AlpsStory() {
       <div><dt>Suma podejść</dt><dd>+{number(alpsTotals.ascent)} <small>m</small></dd></div>
       <div><dt>Łączny czas ruchu</dt><dd>{alpsTotals.movingTime}</dd></div>
     </dl>
+    <AlpsCinema />
     <div className="cz-alps-map" id="alpy-mapa">
       <button className="cz-alps-map-toggle" aria-expanded={mapOpen} aria-controls="alps-map-content" onClick={() => setMapOpen(value => !value)}><span>Pięć szczytów na mapie</span><span>{mapOpen ? 'Zwiń −' : 'Rozwiń +'}</span></button>
       <div id="alps-map-content" hidden={!mapOpen}>

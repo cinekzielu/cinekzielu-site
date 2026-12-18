@@ -1,0 +1,168 @@
+.cz-atlas-view-links {
+  display:flex;
+  align-items:center;
+  gap:20px;
+}
+.cz-country-toolbar, .cz-country-layout header, .cz-country-map figcaption {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px 18px;
+}
+.cz-country-toolbar {
+  padding:6px 0;
+  border-bottom:1px solid var(--atlas-line);
+}
+.cz-countries :is(.cz-country-toolbar a, .cz-country-reset, .cz-country-map-link, .cz-country-more) {
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  min-height:44px;
+  padding:0;
+  border:none;
+  background:none;
+  font-size:14px;
+  color:#e4c28f;
+}
+.cz-country-layout {
+  display:grid;
+  grid-template-columns:minmax(0, 2.2fr) minmax(312px, 1fr);
+  gap:30px;
+  padding:24px 0;
+  line-height:1.45;
+}
+.cz-country-layout > * { min-width:0 }
+.cz-country-layout header { margin:0 0 16px; }
+.cz-country-layout :is(h2,h3,h4,p,figure) { margin:0; }
+.cz-country-layout :is(h2,h3) { font-size:clamp(23px,2.1vw,32px); line-height:1.22; }
+.cz-country-layout header p, .cz-country-summary { color:#e4c28f; font-size:14px; }
+.cz-country-map { container-type:inline-size }
+.cz-country-map > svg {
+  display:block;
+  width:100%;
+  height:auto;
+  border:1px solid var(--atlas-line);
+  border-radius:3px;
+  background:#151312;
+}
+.cz-country-target { cursor:pointer; }
+.cz-country-land {
+  fill:#dba859;
+  fill-opacity:.36;
+  stroke:#e3ba7e;
+  stroke-width:1px;
+  vector-effect:non-scaling-stroke;
+}
+.cz-country-target rect {
+  fill:#191612;
+  fill-opacity:.96;
+  stroke:#c9a36d;
+  stroke-width:.3;
+}
+.cz-country-target line { stroke:#f5ce92; stroke-width:.6; }
+.cz-country-target circle { fill:#f9d89e; stroke:#211b14; stroke-width:.6; }
+.cz-country-target text {
+  text-anchor:middle;
+  dominant-baseline:central;
+  fill:#f8e6c9;
+  font-size:5.7px;
+  font-weight:550;
+}
+.cz-country-target:is(:focus-visible, .is-hovered, [aria-pressed=true], [data-active=true]) .cz-country-land {
+  fill:#f7d294;
+  fill-opacity:.81;
+  stroke:#ffebbe;
+  stroke-width:1.8px;
+}
+.cz-country-target:is(:focus-visible, .is-hovered, [aria-pressed=true], [data-active=true]) rect {
+  fill:#efce99;
+  stroke:#fff0d6;
+}
+.cz-country-target:is(:focus-visible, .is-hovered, [aria-pressed=true], [data-active=true]) text { fill:#191511; }
+.cz-country-target[data-visited=morocco]:is(:focus-visible,.is-hovered,[aria-pressed=true]) .cz-country-land {
+  fill:#382c1e;
+  stroke:#231c14;
+  stroke-width:1px;
+}
+.cz-country-target line, .cz-country-target circle { pointer-events:none; }
+.cz-country-code { display:none; }
+@container (max-width:530px) {
+  .cz-country-code { display:inline; }
+  .cz-country-name { display:none; }
+  .cz-country-target text { font-size:8px; }
+}
+.cz-country-map figcaption { margin-top:10px; font-size:12px; color:var(--atlas-muted); }
+.cz-country-map figcaption > span:first-child::before {
+  content:'';
+  display:inline-block;
+  margin-right:7px;
+  width:10px;
+  height:10px;
+  border:1px solid var(--atlas-accent);
+  background:#735739;
+}
+.cz-country-layout .cz-country-note { color:var(--atlas-muted); font-size:13px; margin-top:12px; }
+.cz-country-panel {
+  align-self:start;
+  padding-left:24px;
+  border-left:1px solid var(--atlas-line);
+  scroll-margin-top:15px;
+  overflow-wrap:anywhere;
+}
+.cz-country-panel:focus { outline:none; }
+.cz-country-panel:focus-visible { outline:1px solid var(--atlas-accent); outline-offset:6px; }
+.cz-country-list {
+  display:grid;
+  margin-top:16px;
+  grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));
+  gap:0 18px;
+}
+.cz-country-list button, .cz-country-peak {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:9px 0;
+  border:0;
+  border-bottom:1px solid var(--atlas-line);
+  color:var(--atlas-ink);
+  background:none;
+  min-height:46px;
+  text-align:left;
+  font-size:14px;
+}
+.cz-country-peak small { white-space:nowrap; font-size:13px; color:var(--atlas-muted); }
+.cz-country-list button:is(:hover,.is-hovered), .cz-country-list svg, .cz-country-panel h4 svg { color:var(--atlas-accent); }
+.cz-country-panel button:hover { color:#fbe2b9; }
+.cz-country-panel .cz-country-reset { margin:-8px 0 7px; }
+.cz-country-summary { display:flex; flex-wrap:wrap; gap:4px 16px; margin-top:6px; }
+.cz-country-images figcaption { margin:18px 0 9px; color:var(--atlas-muted); font-size:13px; }
+.cz-country-images > :is(div,a) { display:flex; gap:6px; }
+.cz-country-images :is(a,span) { flex:1; min-width:0; }
+.cz-country-images img { display:block; width:100%; height:auto; aspect-ratio:1.12; object-fit:cover; }
+.cz-country-panel section { margin-top:18px; }
+.cz-country-panel h4 { display:flex; align-items:center; gap:9px; font-size:19px; margin-bottom:5px; }
+.cz-country-panel article { padding:8px 0; border-bottom:1px solid var(--atlas-line); }
+.cz-country-panel article a { display:block; padding:6px 0; font-size:14px; }
+.cz-country-panel article a.cz-country-gallery { color:var(--atlas-muted); font-size:13px; }
+.cz-country-panel article a.cz-country-gallery:hover { color:var(--atlas-accent); }
+@media (max-width:900px) {
+  .cz-country-layout { grid-template-columns:1fr; gap:24px; }
+  .cz-country-panel { padding:16px 0 0; border-top:1px solid var(--atlas-line); border-left:none; }
+  .cz-country-images > :is(div,a) { max-width:540px; }
+  .cz-country-panel article a { display:flex; align-items:center; min-height:44px; }
+}
+@media (max-width:720px) {
+  .cz-atlas-topline:has(.cz-atlas-view-links) { flex-wrap:wrap; gap:0; }
+  .cz-atlas-view-links { width:100%; justify-content:space-between; gap:6px; }
+  .cz-atlas-view-links .cz-atlas-expand { display:inline-flex; align-items:center; min-height:44px; }
+  .cz-country-toolbar { gap:0; }
+  .cz-country-toolbar .cz-atlas-year { margin:0; }
+  .cz-country-list { grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 10px; }
+  .cz-country-list button { gap:3px; font-size:13px; }
+}
+@media(max-width:360px) {
+  .cz-country-list button svg { display:none; }
+  .cz-country-toolbar .cz-atlas-year { flex-wrap:wrap; }
+}
