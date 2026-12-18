@@ -97,7 +97,7 @@ export function ExpeditionPage({ slug }) {
   const [allFrames, setAllFrames] = useState(false)
   useEffect(() => {
     const sectionId = window.location.hash.slice(1)
-    if (!['filmy', 'kadry', 'zdjecia', 'powiazane', 'opowiesc', 'trasa', 'dwa-sezony', 'historia-zdjecia'].includes(sectionId)) return
+    if (!['filmy', 'kadry', 'zdjecia', 'powiazane', 'opowiesc', 'alpy-seria', 'trasa', 'dwa-sezony', 'historia-zdjecia'].includes(sectionId)) return
     let frame
     const scrollToFilms = () => { frame = window.requestAnimationFrame(() => document.getElementById(sectionId)?.scrollIntoView({ behavior: 'instant', block: 'start' })) }
     scrollToFilms()

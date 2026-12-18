@@ -1,13 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { ResponsivePhoto } from './ResponsivePhoto'
 import { PhotoSelectionDock } from './PhotoSelectionDock'
-import { PhotoComparison } from './PhotoComparison'
 import { PhotoViewer } from './PhotoViewer'
 import { linkedPhotoIndex, photoViewUrl } from '../data/photoView'
 import { SaveButton } from './SavedItems'
 import { PhotoSetSelection } from './PhotoSetSelection'
 import { MAX_SET_ITEMS } from '../data/savedSets'
 import { savedPhotoKey } from '../data/savedItems'
+
+const PhotoComparison = React.lazy(() => import('./PhotoComparison').then(module => ({ default: module.PhotoComparison })))
 
 function useColumns(featured) {
   const get = () => window.matchMedia('(max-width:600px)').matches ? 1 : featured || window.matchMedia('(max-width:900px)').matches ? 2 : 3
@@ -79,7 +80,9 @@ export function PhotoGrid({ gallery, featured = false, previewLimit = null, eage
         })}
       </div>)}
     </section>
-    {comparison && <PhotoComparison photos={comparison} title={gallery.title} trigger={comparisonTrigger} onClose={()=>setComparison(null)}/>}
+    {comparison && <React.Suspense fallback={<span role="status">Otwieram porównanie…</span>}>
+      <PhotoComparison photos={comparison} title={gallery.title} trigger={comparisonTrigger} onClose={()=>setComparison(null)}/>
+    </React.Suspense>}
     {current !== null && <PhotoViewer gallery={gallery} current={current} onStep={step} onClose={close} shareable={shareable} trigger={trigger} />}
   </>
 }

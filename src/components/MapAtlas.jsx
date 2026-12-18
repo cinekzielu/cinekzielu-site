@@ -24,6 +24,8 @@ import { atlasViewHref, ATLAS_SAVE_VIEW, ATLAS_VIEW_SAVED } from '../data/atlasV
 import { routeAtlasHref } from '../data/routeAtlas'
 import { summitPageHref } from '../data/summitPages'
 import { AtlasTripPreview } from './AtlasTripPreview'
+import { AtlasCountries } from './AtlasCountries'
+import { countriesHref } from '../data/atlasCountries'
 import '../mapStyles.css'
 import '../atlasExplorer.css'
 
@@ -149,6 +151,14 @@ const continentMeta = [
 ]
 
 export function MapAtlas({ standalone = false }) {
+  const europeOverlay = useMemo(() => parseEuropeOverlayShapes(europeCountryOverlaysSvgRaw), [])
+  if (standalone && new URLSearchParams(window.location.search).get('widok') === 'kraje') {
+    return <AtlasCountries overlay={europeOverlay} background={europeAtlasDarkAsset} />
+  }
+  return <PlacesAtlas standalone={standalone} europeOverlay={europeOverlay} />
+}
+
+function PlacesAtlas({ standalone, europeOverlay }) {
   const [selectedId, setSelectedId] = useState(readAtlasSelection)
   const [layers, setLayers] = useState(() => readAtlasLayers(window.location.search))
   const [year, setYear] = useState(readAtlasYear)
@@ -217,7 +227,6 @@ export function MapAtlas({ standalone = false }) {
   const selectedCountry = ancestry.find(node => node.kind === 'Kraj')?.id
   const selectedContinent = ancestry.find(node => node.kind === 'Kontynent')?.id
   const worldOverlay = worldOverlayPaths
-  const europeOverlay = useMemo(() => parseEuropeOverlayShapes(europeCountryOverlaysSvgRaw), [])
   const worldOverlays = worldOverlay?.continents.length ? worldOverlay.continents : worldShapes.map(shape => ({ ...shape, paths: [shape.d] }))
   useEffect(() => {
     const sync = () => { setLayers(readAtlasLayers(window.location.search)); setSelectedId(readAtlasSelection()); setContextId(readAtlasContext(window.location.search)); setYear(readAtlasYear()); setOnlyMaterialsState(new URLSearchParams(window.location.search).get('miejsca') !== 'wszystkie'); setHistoryRevision(value => value + 1); setShowAllFilms(false); setHoveredId(null); setQuery('') }
@@ -337,7 +346,10 @@ export function MapAtlas({ standalone = false }) {
         <button type="button" onClick={() => select('world')} aria-pressed={selectedId === 'world'}><Globe2 size={16} aria-hidden="true" />Świat</button>
         {atlasQuickIds.map(id => <button type="button" key={id} onClick={() => select(id)} aria-pressed={quickSelection === id}>{atlasNodeById[id].name}</button>)}
       </div>
-      {!standalone && <a className="cz-atlas-expand" href={atlasViewHref(window.location.search)}>Otwórz mapę ↗</a>}
+      <div className="cz-atlas-view-links">
+        <a className="cz-atlas-expand" href={countriesHref(selectedCountry, year)} onClick={() => window.dispatchEvent(new Event(ATLAS_SAVE_VIEW))}>Odwiedzone kraje ↗</a>
+        {!standalone && <a className="cz-atlas-expand" href={atlasViewHref(window.location.search)}>Otwórz mapę ↗</a>}
+      </div>
     </div>
     <AtlasLayers active={layers} onChange={changeLayers} matched={matchingIds.length} trackCount={rows.length} />
     <nav className="cz-atlas-section-nav" ref={sectionNavRef} aria-label="Mapa i materiały wybranego miejsca">

@@ -13,6 +13,14 @@ const yearDescriptions = {
     2024: 'Z sierpniowego wejścia na Kościelec w 2024 roku mam zapis trasy.',
     2026: 'W marcu 2026 wszedłem na Kościelec przez Żleb Zaruskiego.',
   },
+  swinica: {
+    2025: 'W lipcu 2025 wszedłem na Świnicę przez Zawrat. Dzień wcześniej byłem na Kasprowym Wierchu.',
+    2026: 'W czerwcu 2026 wszedłem na Świnicę podczas przejścia Liptowskich Murów i Walentkowej Grani.',
+  },
+  'szpiglasowy-wierch': {
+    2025: 'W sierpniu 2025 wybrałem się na Szpiglasowy Wierch. Z tego dnia mam zdjęcia i zapis trasy.',
+    2026: 'W czerwcu 2026 przeszedłem ze Szpiglasowego Wierchu na Świnicę przez Liptowskie Mury i Walentkową Grań.',
+  },
 }
 const descriptions = {
   gerlach: 'Moje wejścia na Gerlach: wrzesień 2024 i zima 2025. Są tu trasy GPX oraz kadry z zimowego wyjścia.',
@@ -26,6 +34,11 @@ const descriptions = {
   krywan: 'Na Krywań wszedłem we wrześniu 2025. Z tego dnia wybrałem do galerii same krajobrazy.',
   koscielec: 'Na Kościelcu byłem w sierpniu 2024 i w marcu 2026. Zdjęcia i filmy są z zimowego wejścia przez Żleb Zaruskiego.',
   'zabi-kon': 'We wrześniu 2026 wszedłem na Żabiego Konia. Na zdjęciach widać, jak wąska jest ta grań.',
+  grauspitz: 'Po Dufourspitze ruszyliśmy do Liechtensteinu. Vorder Grauspitz był naszym czwartym szczytem podczas Across the Alps.',
+  zugspitze: 'Na Zugspitze zakończyliśmy Across the Alps. Ostatni odcinek szliśmy po skałach przy stalowych linach.',
+  konczysta: 'W lutym 2026 na Kończystej fotografowałem oszronione skały i granie wystające z chmur.',
+  swinica: 'W lipcu 2025 wszedłem na Świnicę przez Zawrat. W czerwcu 2026 wróciłem na nią od strony Walentkowej Grani.',
+  'szpiglasowy-wierch': 'Na Szpiglasowym Wierchu byłem w sierpniu 2025 i w czerwcu 2026. Za drugim razem tego samego dnia wszedłem też na Świnicę.',
 }
 const tripById = new Map(expeditionPages.map(trip => [trip.id, trip]))
 const dufour = alpsStory.find(chapter => chapter.id === 'dufourspitze')
@@ -35,7 +48,9 @@ const tripCover = (trip, id) => id === 'dufourspitze'
 
 export const summitPages = Object.entries(descriptions).map(([id, description]) => {
   const summit = summits.find(peak => peak.id === id)
-  const trip = tripById.get(summit.ascents.find(ascent => ascent.tripId).tripId)
+  // Prefer a gallery dedicated to this summit over one shared by a longer traverse.
+  const coverAscent = summit.ascents.find(ascent => ascent.tripTitle === summit.name) ?? summit.ascents.find(ascent => ascent.tripId)
+  const trip = tripById.get(coverAscent.tripId)
   const chapter = alpsStory.find(chapter => chapter.id === id)
   const photoStages = chapter ? alpsPhotoStages.filter(stage => stage.routeId === id) : []
   const stageGalleryHref = photoStage => `/galerie/${trip.gallery.id}?etap=${photoStage.id}`
@@ -49,6 +64,7 @@ export const summitPages = Object.entries(descriptions).map(([id, description]) 
   })) : []
   const stage = photoStages.length > 0 ? {
     country: chapter.country,
+    number: chapter.number,
     episode: chapter.episode,
     routeId: id,
     galleryHref: days.length ? `/szczyty/${id}#materialy` : stageGalleryHref(photoStages[0]),
@@ -60,11 +76,13 @@ export const summitPages = Object.entries(descriptions).map(([id, description]) 
       photos: days.length ? days.flatMap(day => day.photos) : photoStages.flatMap(photoStage => photoStage.photos.map(number => trip.gallery.photos[number - 1])),
     },
   } : null
+  // Use the walkers on the ridge for Grauspitz without changing gallery order.
+  const stageCover = stage?.gallery.photos[id === 'grauspitz' ? 1 : 0]
   return {
     id, path: `/szczyty/${id}`, summit,
     title: `${summit.name} — wejścia i materiały | Cinek Zielu`, description,
     stage,
-    cover: id === 'dufourspitze' ? tripCover(trip, id) : stage?.gallery.photos[0] ?? tripCover(trip, id),
+    cover: id === 'dufourspitze' ? tripCover(trip, id) : stageCover ?? tripCover(trip, id),
     coverTripId: trip.id,
     coverMediaKind: trip.gallery.mediaKind,
     coverLabel: stage || id === 'dufourspitze' ? `${summit.name} · etap Across the Alps 2026` : `${trip.title} · ${trip.year}`,
@@ -102,6 +120,11 @@ export function getSummitPageContent(id, year = 'all') {
     const trip = tripById.get(tripId)
     let scope = `Zdjęcia z całej wyprawy: ${trip.title}.`
     if (id === 'dufourspitze') scope = 'Zdjęcia etapu Dufourspitze; pełna galeria i zwiastun obejmują całą wyprawę Across the Alps.'
+    else if (page.stage) scope = `Zdjęcia z etapu ${page.summit.name} w ramach Across the Alps.`
+    else if (tripId === 'liptowskie-mury-2026') scope = 'Zdjęcia z całego przejścia od Szpiglasowego Wierchu po Świnicę.'
+    else if (tripId === 'swinica-2025') scope = 'Zdjęcia z lipcowego wyjazdu na Kasprowy Wierch i Świnicę.'
+    else if (tripId === 'szpiglasowy-wierch-2025') scope = 'Tatrzańskie stawy i panorama ze Szpiglasowego Wierchu.'
+    else if (id === 'konczysta') scope = 'Podejście po śniegu i przejście granią we mgle.'
     else if (trip.gallery.mediaKind === 'video-frames') scope = 'Kadry z nagrań wyprawy.'
     else if (id === 'baranie-rogi') scope = 'Fotografie z całej wyprawy, obejmującej także Lodowy Szczyt.'
     else if (id === 'krywan') scope = 'Skaliste granie, doliny i niskie słońce między drzewami.'
@@ -109,9 +132,9 @@ export function getSummitPageContent(id, year = 'all') {
     else if (id === 'zabi-kon') scope = 'Od porannego światła nad doliną po zdjęcie przy skrzynce na szczycie.'
     return {
       ...trip,
-      photo: tripCover(trip, id),
-      href: id === 'dufourspitze' ? '/wyprawy/alpy-2026#alpy-dufourspitze' : galleryHref(trip.gallery),
-      linkLabel: id === 'dufourspitze' ? 'Zdjęcia i opis etapu' : galleryLinkLabel(trip.gallery),
+      photo: page.stage ? page.cover : tripCover(trip, id),
+      href: id === 'dufourspitze' ? '/wyprawy/alpy-2026#alpy-dufourspitze' : page.stage?.galleryHref ?? galleryHref(trip.gallery),
+      linkLabel: id === 'dufourspitze' ? 'Zdjęcia i opis etapu' : page.stage ? 'Galeria etapu' : galleryLinkLabel(trip.gallery),
       scope,
     }
   })
@@ -120,5 +143,5 @@ export function getSummitPageContent(id, year = 'all') {
   const routes = summitRoutes(id, { year: selected })
   const years = [...new Set([...page.summit.ascents.map(ascent => ascent.year || 'unknown'), ...summitRoutes(id).map(route => route.sortDate.slice(0, 4))])].sort().reverse()
   const description = yearDescriptions[id]?.[selected] ?? page.description
-  return { ...page, description, year: selected, ascents, trips, films, routes, years }
+  return { ...page, stage: trips.length ? page.stage : null, description, year: selected, ascents, trips, films, routes, years }
 }

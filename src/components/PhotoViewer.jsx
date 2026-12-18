@@ -2,6 +2,9 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { fittedPhotoSize, photoViewUrl } from '../data/photoView'
 import { photoInquiry } from '../data/photoInquiry'
 import { photoSharePath } from '../data/sharePages'
+import { Images, MapPinned, Maximize, Minimize } from 'lucide-react'
+import { PhotoThumbnails, usePhotoFullscreen } from './PhotoControls'
+import { photoContext } from '../data/photoContext'
 import '../photoViewer.css'
 import { SaveButton } from './SavedItems'
 import { savedPhotoKey } from '../data/savedItems'
@@ -9,6 +12,10 @@ import { savedPhotoKey } from '../data/savedItems'
 export function PhotoViewer({ gallery, current, onStep, onClose, shareable, trigger }) {
   const photo = gallery.photos[current]
   const frames = gallery.mediaKind === 'video-frames'
+  const source = !frames && photoContext(photo)
+  const [fullscreen, toggleFullscreen] = usePhotoFullscreen()
+  const [thumbnails, setThumbnails] = useState(true)
+  const hasStrip = !frames && gallery.photos.length > 1
   const inquiry = frames ? null : photoInquiry(photo)
   const dialog = useRef(null), stage = useRef(null), gesture = useRef(null), linkInput = useRef(null)
   const [zoom, setZoom] = useState(1)
@@ -16,6 +23,7 @@ export function PhotoViewer({ gallery, current, onStep, onClose, shareable, trig
   const [failed, setFailed] = useState(false)
   const [share, setShare] = useState(null)
   const [copyStatus, setCopyStatus] = useState('')
+  const showStrip = hasStrip && thumbnails && !share && zoom === 1 && !fullscreen
   const shareRevision = useRef(0)
   useEffect(() => {
     if (share) { linkInput.current?.focus(); linkInput.current?.select() }
@@ -59,6 +67,7 @@ export function PhotoViewer({ gallery, current, onStep, onClose, shareable, trig
   }
   const keyDown = event => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest('input')) return
+    if (event.key.toLowerCase() === 'f') { event.preventDefault(); if (!event.repeat) toggleFullscreen() }
     if (['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
       event.preventDefault()
       if (zoom > 1) stage.current.scrollBy({ left: event.key === 'ArrowRight' ? 90 : event.key === 'ArrowLeft' ? -90 : 0, top: event.key === 'ArrowDown' ? 90 : event.key === 'ArrowUp' ? -90 : 0 })
@@ -68,8 +77,23 @@ export function PhotoViewer({ gallery, current, onStep, onClose, shareable, trig
     if (event.key === '-') { event.preventDefault(); setZoom(value => Math.max(1, value - 1)) }
     if (event.key === '0') { event.preventDefault(); setZoom(1) }
   }
-  return <dialog ref={dialog} className="cz-lightbox cz-photo-viewer" aria-label={`${gallery.title} — podgląd ${frames ? 'kadru' : 'fotografii'}`} onCancel={event => { event.preventDefault(); onClose() }} onClose={onClose} onKeyDown={keyDown}>
-    <div className="cz-lightbox-top"><span aria-live="polite">{String(current + 1).padStart(2, '0')} / {gallery.photos.length}</span><button autoFocus type="button" onClick={onClose}>Zamknij ×</button></div>
+  return <dialog ref={dialog} className="cz-lightbox cz-photo-viewer" data-immersive={fullscreen} aria-label={`${gallery.title} — podgląd ${frames ? 'kadru' : 'fotografii'}`} onCancel={event => { event.preventDefault(); fullscreen ? toggleFullscreen() : onClose() }} onClose={onClose} onKeyDown={keyDown}>
+    <div className="cz-lightbox-top">
+      <span aria-live="polite">{String(current + 1).padStart(2, '0')} / {gallery.photos.length}</span>
+      <div>
+        {hasStrip && <button type="button" aria-label="Miniatury" aria-expanded={showStrip}
+          onClick={() => { setZoom(1); setShare(null); setThumbnails(!showStrip) }}>
+          <Images size={18} aria-hidden="true" /><span>Miniatury</span>
+        </button>}
+        <button type="button" aria-label="Pełny ekran" title="Pełny ekran (F)" onClick={toggleFullscreen}>
+          <Maximize size={17} aria-hidden="true" /><span>Pełny ekran</span>
+        </button>
+        <button autoFocus type="button" onClick={onClose}>Zamknij ×</button>
+      </div>
+    </div>
+    {fullscreen && <button type="button" className="cz-photo-restore" autoFocus aria-label="Wyjdź z pełnego ekranu" onClick={toggleFullscreen}>
+      <Minimize size={18} aria-hidden="true" />
+    </button>}
     <div className="cz-photo-viewer-tools" aria-label="Narzędzia podglądu">
       <div role="group" aria-label="Powiększenie zdjęcia"><button type="button" aria-label="Pomniejsz zdjęcie" disabled={zoom === 1 || failed} onClick={() => setZoom(value => Math.max(1, value - 1))}>−</button><button type="button" aria-label="Dopasuj całe zdjęcie" onClick={() => setZoom(1)}>{zoom === 1 ? 'Dopasuj' : `${zoom}×`}</button><button type="button" aria-label="Powiększ zdjęcie" disabled={zoom === 3 || failed} onClick={() => setZoom(value => Math.min(3, value + 1))}>+</button></div>
       <div className="cz-photo-viewer-actions">
@@ -78,7 +102,7 @@ export function PhotoViewer({ gallery, current, onStep, onClose, shareable, trig
         {inquiry && <a className="cz-photo-inquiry" href={inquiry.href} title={`Otwórz wiadomość do ${inquiry.email} z linkiem do zdjęcia`}>Zapytaj o zdjęcie ↗</a>}
       </div>
     </div>
-    {share && <div className="cz-photo-share"><label>Link do zdjęcia<input ref={linkInput} readOnly value={share} onFocus={event => event.target.select()} onClick={event => event.currentTarget.select()} /></label><span role="status">{copyStatus}</span></div>}
+    {share && !fullscreen && <div className="cz-photo-share"><label>Link do zdjęcia<input ref={linkInput} readOnly value={share} onFocus={event => event.target.select()} onClick={event => event.currentTarget.select()} /></label><span role="status">{copyStatus}</span></div>}
     <div ref={stage} className={`cz-photo-viewport${zoom > 1 ? ' is-zoomed' : ''}`} onDoubleClick={() => !failed && setZoom(value => value === 1 ? 2 : 1)} onPointerDown={event => {
       if (event.target.closest('button, a') || !event.isPrimary || event.button !== 0) { gesture.current = null; return }
       gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY, left: stage.current.scrollLeft, top: stage.current.scrollTop }
@@ -98,6 +122,15 @@ export function PhotoViewer({ gallery, current, onStep, onClose, shareable, trig
         {failed ? <div className="cz-photo-error" role="status"><p>Nie udało się wczytać zdjęcia.</p><button type="button" onClick={() => setFailed(false)}>Spróbuj ponownie</button></div> : <img key={photo.full} src={photo.full} alt={photo.alt} width={photo.width} height={photo.height} style={{ width: size.width * zoom, height: size.height * zoom }} decoding="async" draggable="false" onError={() => setFailed(true)} />}
       </div>
     </div>
-    <div className="cz-lightbox-bottom"><button type="button" onClick={() => step(-1)} aria-label={frames ? 'Poprzedni kadr' : 'Poprzednie zdjęcie'}>←</button><span className="cz-photo-viewer-info"><span className="cz-lightbox-hint">{zoom > 1 ? 'Przeciągnij zdjęcie lub użyj strzałek' : 'Przesuń, użyj strzałek lub powiększ +'}</span>{photo.sourceHref && <a className="cz-lightbox-source" href={photo.sourceHref}>{photo.sourceLabel} ↗</a>}</span><button type="button" onClick={() => step(1)} aria-label={frames ? 'Następny kadr' : 'Następne zdjęcie'}>→</button></div>
+    <div className="cz-lightbox-bottom"><button type="button" onClick={() => step(-1)} aria-label={frames ? 'Poprzedni kadr' : 'Poprzednie zdjęcie'}>←</button><div className="cz-photo-viewer-info">
+      {source ? <div className="cz-photo-origin">
+        <a href={source.trip} title="O wyprawie">{source.label} ↗</a>
+        <a href={source.map} aria-label="Na mapie" title="Na mapie"><MapPinned size={17} aria-hidden="true" /><span>Na mapie</span></a>
+      </div> : <span className="cz-lightbox-hint">{zoom > 1 ? 'Przeciągnij zdjęcie lub użyj strzałek' : 'Przesuń, użyj strzałek lub powiększ +'}</span>}
+      {photo.sourceHref && <a className="cz-lightbox-source" href={photo.sourceHref}>{photo.sourceLabel} ↗</a>}
+    </div><button type="button" onClick={() => step(1)} aria-label={frames ? 'Następny kadr' : 'Następne zdjęcie'}>→</button></div>
+    {showStrip && <nav aria-label="Miniatury fotografii" className="cz-viewer-strip">
+      <PhotoThumbnails photos={gallery.photos} current={current} onPick={index => step(index - current)} />
+    </nav>}
   </dialog>
 }

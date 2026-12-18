@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { summits } from '../src/data/summits.js'
 import { summitPages, findSummitPage, summitPageHref, summitPageMapHref, summitPageListHref, readSummitPageYear, getSummitPageContent } from '../src/data/summitPages.js'
-import { summitRoutes } from '../src/data/relatedRoutes.js'
+import { summitRoutes, summitCompareLink } from '../src/data/relatedRoutes.js'
+import { galleryContext } from '../src/data/galleryOpening.js'
+import alpsPhotoStages from '../src/data/alpsPhotoStages.json' with { type: 'json' }
 import { alpsEpisodes } from '../src/data/alpsEpisodes.js'
 import { alpsStory } from '../src/data/alpsStory.js'
 import { alpsPhotoStory } from '../src/data/storyPhotoGroups.js'
@@ -10,19 +12,27 @@ import { tripRoutes } from '../src/data/tripRoutes.js'
 import { sitePages } from '../src/data/siteMetadata.js'
 import { siteSearchIndex } from '../src/data/siteSearch.js'
 
-assert.deepEqual(summitPages.map(page => page.id), ['gerlach', 'baranie-rogi', 'dufourspitze', 'lomnica', 'wysoka', 'rysy', 'triglav', 'grossglockner', 'krywan', 'koscielec', 'zabi-kon'])
+assert.deepEqual(summitPages.map(page => page.id), [
+  'gerlach', 'baranie-rogi', 'dufourspitze', 'lomnica', 'wysoka', 'rysy', 'triglav', 'grossglockner',
+  'krywan', 'koscielec', 'zabi-kon', 'grauspitz', 'zugspitze', 'konczysta', 'swinica', 'szpiglasowy-wierch',
+])
 for (const page of summitPages) {
   assert.equal(page.summit, summits.find(summit => summit.id === page.id))
   assert.equal(summitPageHref(page.id), page.path)
   assert(page.coverLabel)
   assert(existsSync(`public${page.cover.src}`), page.cover.src)
   const content = getSummitPageContent(page.id)
+  const result = siteSearchIndex.find(entry => entry.id === `place:${page.id}`)
+  assert.equal(result.href, page.path)
+  assert(result.actions.some(action => action.href === summitPageMapHref(page.id)))
+  assert.equal(sitePages.filter(item => item.path === result.href).length, 1)
   assert.deepEqual(content.routes, summitRoutes(page.id))
   assert.deepEqual(new Set(content.ascents.map(ascent => ascent.evidence)), new Set(page.summit.ascents.map(ascent => ascent.evidence)))
   for (const year of ['2024', '2025', '2026']) {
     const filtered = getSummitPageContent(page.id, year)
     assert(filtered.ascents.every(ascent => ascent.year === year))
     assert(filtered.trips.every(trip => String(trip.year) === year))
+    if (!filtered.trips.length) assert.equal(filtered.stage, null)
     assert(filtered.routes.every(route => route.sortDate.startsWith(year)))
     for (const film of filtered.films) assert(filtered.ascents.some(ascent => ascent.filmIds.includes(film.youtubeId)))
     assert.equal(new URL(summitPageMapHref(page.id, year), 'https://example.test').searchParams.get('rok'), year)
@@ -110,6 +120,7 @@ for (const [id, year, date, photoCount, filmIds] of [
   ['krywan', '2025', '21 września 2025', 8, []],
   ['koscielec', '2026', '7 marca 2026', 17, ['rs4zN-7f60Q', 'QRSSYlhRGMM']],
   ['zabi-kon', '2026', '19 września 2026', 13, ['0YhbiEncSmo']],
+  ['konczysta', '2026', '8 lutego 2026', 24, ['7x1YlCGZvtI']],
 ]) {
   const page = getSummitPageContent(id, year)
   const tripId = `${id}-${year}`
@@ -119,10 +130,32 @@ for (const [id, year, date, photoCount, filmIds] of [
   assert.equal(page.trips[0].gallery.photos.length, photoCount)
   assert.deepEqual(page.routes.map(route => route.id), [tripId])
   assert.deepEqual(page.films.map(film => film.youtubeId), filmIds)
-  const result = siteSearchIndex.find(entry => entry.id === `place:${id}`)
-  assert.equal(result.href, `/szczyty/${id}`)
-  assert(result.actions.some(action => action.href === summitPageMapHref(id)))
-  assert.deepEqual(sitePages.filter(item => item.path === result.href).map(item => item.image.src), [page.cover.full])
+  assert.equal(sitePages.find(item => item.path === page.path).image.src, page.cover.full)
+}
+assert.equal(getSummitPageContent('konczysta').ascents[0].season, 'zima')
+
+for (const [id, date, photoCount, routeId, filmIds] of [
+  ['swinica', '19–20 lipca 2025', 8, 'swinica-2025', ['BJC4tc71d50']],
+  ['szpiglasowy-wierch', '14 sierpnia 2025', 15, 'szpiglasowy-2025', []],
+]) {
+  const page = getSummitPageContent(id)
+  assert.deepEqual(page.years, ['2026', '2025'])
+  assert.equal(page.coverTripId, `${id}-2025`)
+  assert.deepEqual(page.routes.map(row => row.id), ['liptowskie-mury-2026', routeId])
+  const compare = new URL(summitCompareLink(id, ...page.routes.map(row => row.id)), 'https://example.test')
+  assert.equal(compare.searchParams.get('dzienB'), id === 'swinica' ? '2' : null)
+  for (const [year, when, tripId, count, route, films] of [
+    ['2025', date, `${id}-2025`, photoCount, routeId, filmIds],
+    ['2026', '6 czerwca 2026', 'liptowskie-mury-2026', 21, 'liptowskie-mury-2026', ['ITjvjmavnNs']],
+  ]) {
+    const filtered = getSummitPageContent(id, year)
+    assert.deepEqual(filtered.ascents.map(a => [a.date, a.tripHref]), [[when, `/wyprawy/${tripId}`]])
+    assert.deepEqual(filtered.trips.map(t => [t.href, t.gallery.photos.length]), [[`/galerie/${tripId}`, count]])
+    assert.deepEqual(filtered.routes.map(row => row.id), [route])
+    assert.deepEqual(filtered.films.map(film => film.youtubeId), films)
+    assert(!filtered.description.includes(year === '2026' ? '2025' : '2026'))
+    assert(galleryContext(filtered.trips[0].gallery).pages.some(p => p.href === summitPageHref(id, year)))
+  }
 }
 const krywan = getSummitPageContent('krywan')
 const krywanLandscapes = ['02', '03', '05', '06', '07', '08', '09', '10'].map(number =>
@@ -155,4 +188,22 @@ for (const [id, height, count, moment, photoCount] of [['triglav', 2864, 6, 1478
   assert.equal(routes[0].id, id)
   assert(tripRoutes[id].peaks.some(peak => peak.id === id && peak.altitude === height))
 }
-console.log(`Summit pages OK: ${summitPages.length} peaks, original dates, media by year, three Dufour days, stage photos, episode chapters and GPX.`)
+for (const [id, number, country, count] of [['grauspitz', '04', 'Liechtenstein', 4], ['zugspitze', '05', 'Niemcy', 2]]) {
+  const { stage, cover, ascents, trips, routes, films } = getSummitPageContent(id, '2026')
+  const photos = alpsPhotoStages.find(s => s.id === id)
+  assert.equal(stage.number, number)
+  assert.equal(stage.country, country)
+  assert.equal(stage.episode, null)
+  assert.deepEqual(films.map(film => [film.format, film.youtubeId]), [['Zwiastun', 'l3KltGrKz2U']])
+  assert.deepEqual(ascents.map(a => [a.date, a.tripHref]), [['18–28 sierpnia 2026', `/wyprawy/alpy-2026#alpy-${id}`]])
+  assert.deepEqual(routes.map(row => row.id), [id])
+  assert.equal(stage.routeId, id)
+  assert.equal(stage.galleryHref, `/galerie/alpy-2026?etap=${id}`)
+  assert.equal(trips[0].href, stage.galleryHref)
+  assert.equal(stage.gallery.photos.length, count)
+  assert.deepEqual(stage.gallery.photos, photos.photos.map(n => trips[0].gallery.photos[n - 1]))
+  assert(stage.gallery.photos.includes(cover) && cover.width > cover.height)
+  assert(stage.gallery.photos.every(photo => existsSync(`public${photo.full}`)))
+  assert.equal(galleryContext(stage.gallery, photos).pages[0].href, summitPageHref(id, '2026'))
+}
+console.log(`Summit pages OK: ${summitPages.length} peaks, five Alps stages, two Liptowskie Mury comparisons, original dates, media by year and GPX.`)
