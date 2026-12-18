@@ -6,6 +6,8 @@ import { portfolioPhotos, photographyCollections, photographyCollectionHref, hom
 import { ResponsivePhoto } from './ResponsivePhoto'
 import { photoCount } from '../data/galleryNavigation'
 import { PhotographyShareControl } from './PhotographyShareControl'
+import { GalleryHorizontalEnd, Images, MonitorSmartphone } from 'lucide-react'
+import { Wallpapers } from './Wallpapers'
 import '../authorStyles.css'
 import '../photographyStyles.css'
 
@@ -35,11 +37,14 @@ export function PhotographyPage() {
   const photos = active?.photos || portfolioPhotos
   return <CollectionShell section="fotografia" className="cz-galleries cz-photography">
     <div className="cz-gallery-intro"><h1>Fotografia</h1><span className="cz-gallery-count">{photoCount(portfolioPhotos.length)}</span></div>
-    <div className="cz-photography-lead"><p>Wybrałem tu swoje ulubione zdjęcia z gór, podróży i Hungaroringu.</p><a href="/galerie">Galerie z wypraw ↗</a></div>
-    <aside className="cz-wall-entry" aria-labelledby="photo-wall-entry-title">
-      <div><span>Studio fotografii</span><h2 id="photo-wall-entry-title">Fotografie na Twojej ścianie.</h2><p>Zobacz, jak moje zdjęcia wyglądają w ramkach. Możesz zmienić ich układ i rozmiar.</p></div>
-      <a href="/fotografia/sciana">Ułóż swoją ścianę <span aria-hidden="true">↗</span></a>
-    </aside>
+    <div className="cz-photography-lead">
+      <p>Moje ulubione zdjęcia z gór, podróży i Hungaroringu.</p>
+      <nav aria-label="Więcej fotografii">
+        <a href="/fotografia/sciana"><GalleryHorizontalEnd size={17} aria-hidden="true" />Spacer 3D</a>
+        <a href="#tapety"><MonitorSmartphone size={17} aria-hidden="true" />Tapety</a>
+        <a href="/galerie"><Images size={17} aria-hidden="true" />Galerie z wypraw</a>
+      </nav>
+    </div>
     <PhotographyCollections activeId={active?.id} />
     <section id="kolekcja" className="cz-photography-selection" aria-labelledby="photography-selection-title">
       <div className="cz-photography-selection-heading"><h2 id="photography-selection-title">{active?.title || 'Wybrane fotografie'}</h2><span role="status">{photoCount(photos.length)}</span>{active && <a href="/fotografia">Wszystkie fotografie ↗</a>}</div>
@@ -48,6 +53,7 @@ export function PhotographyPage() {
       <PhotoGrid key={active?.id || 'all'} shareable featured selectable gallery={{ title: active?.title || 'Fotografia', photos }} />
       {active && <nav className="cz-photography-source-links" aria-label="Pełne galerie kolekcji"><span>Pełne galerie</span>{[...new Map(photos.map(photo => [photo.sourceHref, photo.sourceLabel])).entries()].map(([href, label]) => <a key={href} href={href}>{label} ↗</a>)}</nav>}
     </section>
+    <Wallpapers />
     <div className="cz-author-next"><div><span>Cinek Zielu</span><h2>Za aparatem</h2></div><a href="/o-mnie">Marcin Zieliński ↗</a></div>
   </CollectionShell>
 }

@@ -1,0 +1,177 @@
+/* Keep the floor, ceiling and prints in the same rotating 3D space. */
+.cz-tour-room {
+  position:relative; isolation:isolate; overflow:clip; overflow-anchor:none; background:#3a352e;
+  height:clamp(352px, min(49vw, 100svh - 316px), 680px); min-height:min(31vw,396px);
+  container-type:size;
+}
+.cz-room-window {
+  --unit:min(1cqw,2.65cqh);
+  --scale:.72;
+  --radius:calc(var(--apothem) * var(--unit));
+  --personal-unit:min(calc(var(--unit) * .94), calc(var(--wall-height) * .0136));
+  --lens:calc(var(--radius) * var(--scale));
+  --wall-height:calc(78cqh / var(--scale));
+  position:absolute; inset:0; perspective:var(--lens); perspective-origin:50% 46%;
+  user-select:none; -webkit-user-select:none; touch-action:pan-y pinch-zoom; cursor:grab;
+}
+.cz-room-window:focus-visible { outline:2px solid var(--cz-gold); outline-offset:-3px }
+.cz-room-world {
+  position:absolute; top:46%; left:50%; transform-style:preserve-3d;
+  transform:translate3d(var(--pan,0px),var(--lift,0px),calc(var(--lens) + var(--forward,0px)))
+    rotateY(calc(var(--heading) + var(--swivel,0deg)));
+  transition:transform .68s cubic-bezier(.22,.62,.22,1);
+}
+.cz-room-window.is-dragging, .cz-room-window.is-dragging * { cursor:grabbing }
+.cz-room-window.is-dragging .cz-room-world { transition:none }
+/* Center the selected print in camera coordinates after rotating its wall.
+   Distance from the lens keeps both portrait and landscape frames inside the view. */
+.cz-tour-room.is-close .cz-room-window {
+  --fit:max(calc(var(--frame-w) / 72), calc(var(--frame-h) / 29));
+  --forward:calc(var(--radius) - var(--apothem) * var(--scale) * var(--display-unit) * var(--fit));
+  --pan:calc(var(--frame-x) * var(--display-unit));
+  --lift:calc(var(--frame-y) * var(--display-unit));
+}
+.cz-room-print[aria-hidden=true] { pointer-events:none }
+.cz-tour-counter {
+  position:absolute; bottom:14px; left:50%; transform:translateX(-50%); pointer-events:none;
+  color:#fff9ed; background:#191612ce; font-size:12px; font-variant-numeric:tabular-nums; letter-spacing:.12em;
+  padding:7px 12px; z-index:1;
+}
+.cz-room-wall, .cz-room-floor, .cz-room-ceiling {
+  position:absolute; left:0; top:0; box-sizing:border-box; backface-visibility:hidden;
+}
+.cz-room-wall {
+  width:calc(100 * var(--unit) + 1px); height:calc(var(--wall-height) + 1px);
+  transform:translate(-50%,-50%) rotateY(var(--bearing)) translateZ(calc(-1 * var(--radius)));
+  background:
+    linear-gradient(90deg, #1a110a38, transparent 6% 94%, #1a110a38),
+    radial-gradient(ellipse 20% 75% at 20% 28%, #fffbebb8, transparent),
+    radial-gradient(ellipse 21% 76% at 50% 28%, #fffce7c9, transparent),
+    radial-gradient(ellipse 20% 75% at 80% 28%, #fffbeeb8, transparent),
+    linear-gradient(180deg, #170e0766, #221b1012 23%, #3c301824 70%, #19151060),
+    var(--surface);
+  box-shadow:inset 0 0 calc(3 * var(--unit)) #20170d33;
+}
+.cz-room-wall.is-dark {
+  background:
+    linear-gradient(90deg,#09090880,transparent 11% 89%,#09090880),
+    radial-gradient(ellipse 19% 73% at 20% 33%,#fff5cf48,transparent),
+    radial-gradient(ellipse 19% 73% at 50% 33%,#fff5cf4d,transparent),
+    radial-gradient(ellipse 19% 73% at 80% 33%,#fff5cf48,transparent),
+    linear-gradient(180deg,#100f0ebb,transparent 40%,#0f0d0a60), var(--surface);
+}
+.cz-room-wall[aria-hidden=true] { cursor:pointer }
+.cz-room-wall[aria-hidden=true] button { pointer-events:none }
+.cz-room-plinth {
+  position:absolute; inset:auto 0 0; height:1.55%;
+  background:linear-gradient(#1b130c99 0 10%,#ffffff18 14%,#0001 21%,#17100855 96%,#100c09c7);
+}
+.cz-room-rail {
+  position:absolute; top:0; left:0; right:0; height:calc(.32 * var(--unit));
+  display:flex; justify-content:space-between; padding-inline:19.25%; background:#262421;
+}
+.cz-room-rail i {
+  position:relative; width:calc(1.45 * var(--unit)); height:calc(1.96 * var(--unit));
+  background:linear-gradient(90deg,#151515,#484541 30%,#272625 70%,#181716);
+  border-radius:0 0 19% 19%; box-shadow:0 2px 6px #372b201f;
+}
+.cz-room-rail i::after {
+  content:""; position:absolute; inset:78% 6% 0; border-radius:50%;
+  background:#fffbe4; box-shadow:0 1px 5px #ffefce;
+}
+.cz-room-display {
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:100%; aspect-ratio:3/2;
+}
+.cz-room-display.is-personal { width:calc(100 * var(--personal-unit)) }
+.cz-room-print {
+  position:absolute; display:block; box-sizing:border-box; padding:.33%;
+  transform:translate(-50%,-50%); background:var(--trim); color:inherit;
+  border:0; border-radius:0; cursor:zoom-in;
+  box-shadow:inset 0 1px 1px #ffffff38,0 1px 1px #000b,
+    0 calc(.32 * var(--unit)) calc(.22 * var(--unit)) #130e0938,
+    0 calc(.91 * var(--unit)) calc(1.1 * var(--unit)) #17130f54;
+}
+.cz-room-print span {
+  display:block; width:100%; height:100%; box-sizing:border-box; padding:var(--mount);
+  background:#faf8f1; box-shadow:inset 1px 1px calc(.23 * var(--unit)) #34281977;
+}
+.cz-room-print img { width:100%; height:100%; object-fit:contain; display:block; pointer-events:none }
+.cz-room-print::after {
+  content:""; position:absolute; top:calc(100% + var(--unit)); right:0; width:calc(3.1 * var(--unit)); height:calc(1.3 * var(--unit));
+  background:linear-gradient(90deg,#93918b 54%,transparent 54%) 20% 30% / 80% 10% no-repeat,
+             linear-gradient(#acaaa4,#acaaa4) 45% 60% / 75% 7% no-repeat,#faf8f1;
+  box-shadow:0 1px 2px #1a120b40;
+}
+.is-personal .cz-room-print::after { display:none }
+.cz-room-floor, .cz-room-ceiling {
+  width:calc(195 * var(--unit)); aspect-ratio:1; pointer-events:none;
+}
+.cz-room-ceiling {
+  transform:translate(-50%,-50%) translateY(calc(-.5 * var(--wall-height))) rotateX(-90deg);
+  background:radial-gradient(closest-side, #151514 35%,#49433c 85%,#312a25);
+}
+.cz-room-floor {
+  transform:translate(-50%,-50%) translateY(calc(.5 * var(--wall-height))) rotateX(90deg);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(var(--unit) * 18 - .1px), #27190c26 calc(var(--unit) * 18)),
+    repeating-linear-gradient(0deg,#6952391c 0 .11%,transparent .2% .64%,#3724131a .69% .8%),
+    repeating-linear-gradient(0deg,#50362166 0 .04%, #f0dfc336 .055%,transparent .1% 1.2%, #8e6d4450 1.21% 2.4%),
+    radial-gradient(ellipse closest-side,#3a2a1b 12%,#a28b73 42%,#c2af96 58%,#605043 85%);
+}
+.cz-tour-room::after {
+  content:""; pointer-events:none; position:absolute; inset:0;
+  background:radial-gradient(ellipse at center,transparent 50%, #1811081c 81%,#15100952);
+  box-shadow:inset 0 0 30px #18120c30;
+}
+.cz-tour-tools,.cz-tour-prev,.cz-tour-next { position:absolute; z-index:1 }
+.cz-tour-tools { right:15px; top:15px; display:flex; gap:1px }
+.cz-tour-tools button,.cz-tour-prev,.cz-tour-next {
+  display:flex; justify-content:center; align-items:center; gap:8px;
+  min-width:44px; height:44px; font-size:12px; color:#fff9ed; padding:0 12px;
+  background:#191612c9; border:none; cursor:pointer;
+}
+.cz-tour-prev,.cz-tour-next { top:50%; transform:translateY(-50%) }
+.cz-tour-prev { left:15px }
+.cz-tour-next { right:15px }
+.cz-tour-tools button:hover,.cz-tour-prev:hover,.cz-tour-next:hover { color:var(--cz-gold); background:var(--cz-page) }
+.cz-tour-controls,.cz-tour-caption,.cz-tour-stops { display:flex; flex-wrap:wrap; align-items:center; gap:12px 24px }
+.cz-tour-controls { justify-content:space-between; padding:17px 0; border-bottom:1px solid var(--cz-rule) }
+.cz-tour-caption>span { font-size:12px; letter-spacing:.12em; color:var(--cz-gold); font-variant-numeric:tabular-nums }
+.cz-tour-caption h2 { font-size:clamp(23px,2.3vw,34px); font-weight:500; line-height:1.2; margin:0 }
+.cz-tour-stops button { cursor:pointer; padding:0; min-height:44px; background:none; color:var(--cz-muted); font-size:14px; border:0; border-bottom:1px solid transparent }
+.cz-tour-stops button[aria-pressed=true] { color:var(--cz-gold); border-color:currentColor }
+.cz-tour-stops button:hover { color:var(--cz-ink) }
+.cz-exhibition>p { font-size:13px; line-height:1.6; margin:16px 0; color:var(--cz-muted) }
+.cz-tour-dialog { position:fixed; inset:0; box-sizing:border-box; padding:0; border:0; margin:0; width:100%; max-width:none; height:100dvh; max-height:none; background:var(--cz-page); color:var(--cz-ink) }
+html:has(.cz-tour-dialog[open]) { overflow:hidden }
+.cz-tour-dialog>.cz-tour { display:flex; flex-direction:column; min-height:100%; justify-content:center }
+.cz-tour-dialog .cz-tour-room { flex:1 0 auto; min-height:0; height:60dvh; max-height:142vw }
+.cz-tour-dialog .cz-tour-controls { padding:10px var(--cz-pad) max(10px,env(safe-area-inset-bottom)) }
+@container (max-aspect-ratio: 7/5) {
+  .cz-room-window { --scale:.86 }
+  .cz-tour-room.is-close .cz-room-window { --fit:max(calc(var(--frame-w) / 79), calc(var(--frame-h) / 42)) }
+}
+@container (max-aspect-ratio: 1/1) {
+  .cz-tour-room.is-close .cz-room-window { --fit:max(calc(var(--frame-w) / 81), calc(var(--frame-h) / 55)) }
+}
+@container (max-width:760px) {
+  .cz-tour-prev,.cz-tour-next { top:auto; bottom:10px; transform:none }
+  .cz-tour-prev { left:10px }
+  .cz-tour-next { right:10px }
+  .cz-tour-tools { top:10px; right:10px }
+}
+@media (min-width:761px) and (max-height:815px) {
+  .cz-wall-studio .cz-studio-heading { padding-top:34px; padding-bottom:21px }
+  .cz-wall-studio .cz-studio-heading::before { top:15px }
+  .cz-tour-controls { padding-block:9px }
+}
+@media (max-width:760px) {
+  .cz-tour-controls { gap:8px; padding:16px 0 10px }
+  .cz-tour-room { height:clamp(290px, 95vw, 435px) }
+  .cz-tour-stops { width:100%; gap:4px 16px }
+  .cz-tour-stops button { font-size:13px }
+  .cz-tour-caption { gap:16px }
+  .cz-tour-dialog .cz-tour-caption { display:none }
+}
+@media (prefers-reduced-motion: reduce) { .cz-room-world { transition:none } }

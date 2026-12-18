@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Copy, Move, Plus, Save, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Copy, GalleryHorizontalEnd, LayoutGrid, Move, Plus, Save, Trash2 } from 'lucide-react'
 import { CollectionShell } from './CollectionShell'
 import { ResponsivePhoto } from './ResponsivePhoto'
 import { photographyCollections } from '../data/portfolioData'
@@ -10,6 +10,8 @@ import {
   clampFrame, createLayout, normalizeWallConfig, serializeWallConfig,
   parseWallConfig, wallSharePath, buildWallInquiry,
 } from '../data/photoWall'
+import { PhotoExhibition } from './PhotoExhibition'
+import { exhibition, wallIndex } from '../data/photoExhibition'
 import '../photoWall.css'
 
 const defaultConfig = () => createLayout('triptych')
@@ -25,6 +27,10 @@ function ChoiceGroup({ label, choices, value, onChange }) {
 
 export function PhotoWall() {
   const [config, setConfig] = useState(defaultConfig)
+  const [editing, setEditing] = useState(false)
+  const [personal, setPersonal] = useState(false)
+  const [step, setStep] = useState(0)
+  const intro = useRef(null)
   const [selected, setSelected] = useState(0)
   const [layout, setLayout] = useState('triptych')
   const [collection, setCollection] = useState('all')
@@ -50,17 +56,20 @@ export function PhotoWall() {
       if (event && window.location.search === previousSearch) return
       previousSearch = window.location.search
       const params = new URLSearchParams(window.location.search)
+      setEditing(window.location.hash === '#kompozycja')
+      setPersonal(false); setStep(0); setMessage('')
       if (!params.has('uklad')) {
         setConfig(defaultConfig()); setSelected(0); setLayout('triptych'); setShareLink(''); setInquiryOpen(false)
         return
       }
       const shared = parseWallConfig(params.get('uklad'))
       if (shared) {
+        setPersonal(true); setStep(exhibition.length)
         setConfig(shared); setSelected(0); setLayout(''); setShareLink(''); setInquiryOpen(false)
-        setMessage('Wczytano kompozycję z linku. Możesz ją teraz zmienić.')
+        setMessage('Wczytano układ z linku.')
       } else {
         setConfig(defaultConfig()); setSelected(0); setLayout('triptych'); setShareLink(''); setInquiryOpen(false)
-        setMessage('Ten link zawiera nieprawidłowy układ. Pokazuję kompozycję początkową.')
+        setMessage('Nie udało się odczytać układu z linku.')
       }
     }
     loadLink()
@@ -69,7 +78,31 @@ export function PhotoWall() {
     return () => window.removeEventListener('popstate', loadLink)
   }, [])
 
+  const openEditor = () => {
+    if (editing) return
+    if (!personal) {
+      const wall = exhibition[wallIndex(step, exhibition.length)]
+      const preset = wall.pictures.length === 2 ? 'duet' : 'triptych'
+      const initial = createLayout(preset)
+      setConfig({ ...initial, wall: wall.dark ? 'graphite' : 'linen',
+        frames: initial.frames.map((frame, i) => {
+          const photo = wall.pictures[i].photo
+          return { ...frame, photoId: photo.id, format: photo.width < photo.height ? '40x60' : '60x40' }
+        }) })
+      setLayout(preset); setSelected(0)
+    }
+    setMessage(''); setEditing(true)
+  }
+  const openTour = (preview = personal) => {
+    if (!editing) return
+    setMessage('')
+    if (preview) { setPersonal(true); setStep(exhibition.length) }
+    setEditing(false)
+    if (window.location.hash === '#kompozycja') window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search)
+    if (intro.current.getBoundingClientRect().top < 0) intro.current.scrollIntoView({ block: 'start' })
+  }
   const change = updater => {
+    setPersonal(true)
     setConfig(current => normalizeWallConfig(typeof updater === 'function' ? updater(current) : updater) || current)
     setMessage(''); setShareLink(''); setInquiryOpen(false)
   }
@@ -128,11 +161,12 @@ export function PhotoWall() {
   }
   const save = () => {
     try {
-      window.localStorage.setItem(STORAGE_KEY, serializeWallConfig(config)); setSaved(config)
-      setMessage('Zapisano układ w tej przeglądarce. Wrócisz do niego przyciskiem „Wczytaj zapisany”.')
+      window.localStorage.setItem(STORAGE_KEY, serializeWallConfig(config)); setSaved(config); setPersonal(true)
+      setMessage('Układ zapisany w tej przeglądarce.')
     } catch { setMessage('Nie udało się zapisać układu w tej przeglądarce. Zachowaj go, kopiując link.') }
   }
   const share = async () => {
+    setPersonal(true)
     const url = window.location.origin + wallSharePath(config)
     setShareLink(url)
     try {
@@ -143,15 +177,19 @@ export function PhotoWall() {
   const inquiry = buildWallInquiry(config, origin || SITE_ORIGIN)
 
   return <CollectionShell section="fotografia" detail className="cz-galleries cz-wall-studio">
-    <header className="cz-wall-intro">
-      <div><a href="/fotografia" className="cz-wall-eyebrow">Fotografia / Studio</a>
-        <h1>Z drogi.<br /><span>Na Twoją ścianę.</span></h1></div>
-      <p>Wybierz moje fotografie i ułóż je po swojemu.<br />Sprawdź, które kadry dobrze wyglądają razem.</p>
+    <header className="cz-gallery-intro cz-studio-heading" ref={intro}>
+      <h1>Studio fotografii</h1>
+      <div className="cz-studio-mode" role="group" aria-label="Widok studia">
+        <button type="button" aria-pressed={!editing} onClick={() => openTour()}><GalleryHorizontalEnd size={17} aria-hidden="true" />Spacer 3D</button>
+        <button type="button" aria-pressed={editing} onClick={openEditor}><LayoutGrid size={17} aria-hidden="true" />Ułóż ramki</button>
+      </div>
     </header>
-    <noscript><p>Do układania ramek włącz JavaScript. <a href="/fotografia">Zobacz portfolio fotografii.</a></p></noscript>
+    <noscript><p>Do spaceru i układania ramek włącz JavaScript. <a href="/fotografia">Zobacz fotografie.</a></p></noscript>
+    {message && !editing && <p className="cz-wall-status" role="status">{message}</p>}
+    {!editing ? <PhotoExhibition config={personal ? config : null} step={step} setStep={setStep} /> : <>
     <div className="cz-wall-workspace">
       <section id="kompozycja" className="cz-wall-preview" aria-labelledby="cz-wall-preview-title">
-        <div className="cz-wall-preview-top"><h2 id="cz-wall-preview-title">Twoja kompozycja</h2><span>{config.frames.length} / 6 ramek</span></div>
+        <div className="cz-wall-preview-top"><h2 id="cz-wall-preview-title">Podgląd ściany</h2><span>{config.frames.length} / 6 ramek</span></div>
         <div ref={scene} className={`cz-wall-scene is-${config.wall}`} style={{ '--wall-color': wall.color }}
           role="group" aria-label="Podgląd ściany z fotografiami" aria-describedby="cz-wall-help">
           <div className="cz-wall-light" aria-hidden="true" />
@@ -170,10 +208,8 @@ export function PhotoWall() {
               <span className="cz-wall-art-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
             </button>
           })}
-          <div className="cz-wall-room" aria-hidden="true"><div className="cz-wall-console"><i /><i /><i /></div><div className="cz-wall-vase" /><div className="cz-wall-books" /></div>
-          <span className="cz-wall-signature" aria-hidden="true">CINEK ZIELU / FOTOGRAFIA</span>
         </div>
-        <div className="cz-wall-preview-bottom"><p id="cz-wall-help"><Move size={14} aria-hidden="true" />Wybierz ramkę i przesuń ją. Klawiatura: strzałki.</p><span>Ściana poglądowa 300 × 200 cm</span></div>
+        <div className="cz-wall-preview-bottom"><p id="cz-wall-help"><Move size={14} aria-hidden="true" />Przeciągnij ramkę lub przesuń ją strzałkami.</p><span>300 × 200 cm</span></div>
         <div className="cz-wall-layouts" role="group" aria-label="Gotowe układy">
           {LAYOUTS.map(item => <button type="button" key={item.id} onClick={() => selectLayout(item.id)} aria-pressed={layout === item.id}>
             <span className={`cz-wall-layout-icon is-${item.id}`} aria-hidden="true">{Array.from({ length: item.count }, (_, i) => <i key={i} />)}</span>
@@ -182,7 +218,7 @@ export function PhotoWall() {
         </div>
       </section>
       <aside className="cz-wall-controls" aria-label="Ustawienia kompozycji">
-        <div className="cz-wall-control-heading"><span>01 — Oprawa</span><h2>Małe detale.<br /> Inny charakter.</h2></div>
+        <div className="cz-wall-control-heading"><h2>Ściana i ramki</h2></div>
         <ChoiceGroup label="Kolor ściany" choices={WALL_COLORS} value={config.wall} onChange={id => change(current => ({ ...current, wall: id }))} />
         <ChoiceGroup label="Kolor ram" choices={FRAME_COLORS} value={config.frame} onChange={id => change(current => ({ ...current, frame: id }))} />
         <label className="cz-wall-checkbox"><input type="checkbox" checked={config.mat} onChange={event => change(current => ({ ...current, mat: event.target.checked }))} />Białe passe-partout</label>
@@ -198,11 +234,11 @@ export function PhotoWall() {
           </div></div>
           <div className="cz-wall-frame-actions"><button type="button" onClick={addFrame} disabled={config.frames.length >= 6}><Plus size={15} aria-hidden="true" />Dodaj ramkę</button><button type="button" onClick={() => removeFrame()} disabled={config.frames.length <= 1}><Trash2 size={15} aria-hidden="true" />Usuń</button></div>
         </div>
-        <p className="cz-wall-note">Pełny kadr, bez przycinania. Format dotyczy fotografii; rama i passe-partout powiększają jej obrys.</p>
+        <p className="cz-wall-note">Wymiary dotyczą samego zdjęcia. Rama i passe-partout zajmują dodatkowe miejsce.</p>
       </aside>
     </div>
     <section className="cz-wall-library" aria-labelledby="cz-wall-library-title">
-      <div className="cz-wall-library-heading"><div><span className="cz-wall-eyebrow">02 — Fotografie</span><h2 id="cz-wall-library-title">Wybierz kadr do ramki {String(selected + 1).padStart(2, '0')}.</h2></div><a className="cz-wall-back-to-preview" href="#kompozycja">Zobacz kompozycję ↑</a><span>{photos.length} fotografii</span></div>
+      <div className="cz-wall-library-heading"><div><h2 id="cz-wall-library-title">Zdjęcie do ramki {String(selected + 1).padStart(2, '0')}</h2></div><a className="cz-wall-back-to-preview" href="#kompozycja">Wróć do ramek ↑</a><span>{photos.length} fotografii</span></div>
       <div className="cz-wall-filters" role="group" aria-label="Kolekcja fotografii">
         {[{ id: 'all', title: 'Wszystkie' }, ...photographyCollections].map(item => <button type="button" key={item.id} aria-pressed={collection === item.id} onClick={() => setCollection(item.id)}>{item.title}</button>)}
       </div>
@@ -214,15 +250,17 @@ export function PhotoWall() {
       </button>)}</div>
     </section>
     <section className="cz-wall-finish" aria-labelledby="cz-wall-finish-title">
-      <div><span className="cz-wall-eyebrow">03 — Twój zestaw</span><h2 id="cz-wall-finish-title">Zachowaj ten widok.</h2><p>Zapisz kompozycję lub podziel się nią linkiem.</p></div>
-      <div className="cz-wall-save-actions"><button type="button" onClick={save}><Save size={16} aria-hidden="true" />Zapisz układ</button>
+      <div><h2 id="cz-wall-finish-title">Mój układ</h2><p>Zapis zostaje w tej przeglądarce. Link otworzysz też na innym urządzeniu.</p></div>
+      <div className="cz-wall-save-actions">
+        <button type="button" onClick={() => { openTour(true); intro.current?.querySelector('button')?.focus({ preventScroll:true }) }}><GalleryHorizontalEnd size={16} aria-hidden="true" />Zobacz w 3D</button>
+        <button type="button" onClick={save}><Save size={16} aria-hidden="true" />Zapisz układ</button>
         <button type="button" onClick={share}><Copy size={16} aria-hidden="true" />Kopiuj link</button>
         {saved && <button type="button" className="cz-wall-load" onClick={() => { change(saved); setSelected(0); setLayout(''); setMessage('Wczytano zapisany układ.') }}>Wczytaj zapisany</button>}
       </div>
       <p className="cz-wall-status" role="status" aria-live="polite">{message}</p>
       {shareLink && <label className="cz-wall-share-field">Link do tej kompozycji<input readOnly value={shareLink} onFocus={event => event.target.select()} /></label>}
-      <div className="cz-wall-inquiry"><div><h3>Chcesz mieć te kadry u siebie?</h3><p>Przygotuj zapytanie o odbitki wybranych fotografii.<br />Dostępne formaty i szczegóły ustalimy w wiadomości.</p></div>
-        <button type="button" className="cz-wall-primary" aria-expanded={inquiryOpen} aria-controls="cz-wall-inquiry-details" onClick={() => setInquiryOpen(value => !value)}>Zapytaj o ten zestaw <span aria-hidden="true">↗</span></button>
+      <div className="cz-wall-inquiry"><div><h3>Odbitki</h3><p>Wybierz zdjęcia i rozmiary. O szczegóły zapytaj mnie mailem.</p></div>
+        <button type="button" className="cz-wall-primary" aria-expanded={inquiryOpen} aria-controls="cz-wall-inquiry-details" onClick={() => setInquiryOpen(value => !value)}>Zapytaj o odbitki <span aria-hidden="true">↗</span></button>
       </div>
       {inquiryOpen && <div id="cz-wall-inquiry-details" className="cz-wall-inquiry-details">
         <h3>Twoje zapytanie</h3><p>Sprawdź zestaw, a następnie otwórz wiadomość w swojej poczcie.</p>
@@ -231,7 +269,9 @@ export function PhotoWall() {
         <a href={inquiry.href} className="cz-wall-primary">Otwórz wiadomość e-mail ↗</a>
         <label className="cz-wall-share-field">Treść do skopiowania<textarea readOnly rows={7} value={inquiry.body} onFocus={event => event.target.select()} /></label>
       </div>}
-      <p className="cz-wall-disclaimer">Wizualizacja jest poglądowa. Kolory i proporcje we wnętrzu mogą się różnić. Zapis układu pozostaje w tej przeglądarce.</p>
+      <p className="cz-wall-disclaimer">Kolory na wydruku mogą się różnić od tych na ekranie.</p>
     </section>
+    </>}
+    <nav className="cz-studio-exits" aria-label="Fotografia"><a href="/fotografia">← Portfolio</a><a href="/fotografia#tapety">Tapety na telefon i komputer ↗</a></nav>
   </CollectionShell>
 }

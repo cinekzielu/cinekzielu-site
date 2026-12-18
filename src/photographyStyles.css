@@ -1,3 +1,13 @@
+.cz-photography-lead nav { display:flex; flex-wrap:wrap; gap:0 clamp(16px,2.4vw,36px); align-items:center; }
+.cz-photography-lead nav a { gap:8px; font-size:14px; }
+.cz-photography-lead nav a:hover { color:var(--cz-ink) }
+@media (max-width:950px) { .cz-photography .cz-photography-lead { flex-direction:column; align-items:start; gap:8px } }
+@media (max-width:450px) {
+  .cz-photography-lead nav { gap:0 16px }
+  .cz-photography-lead nav a { font-size:12px; gap:6px }
+  .cz-photography-lead nav a svg { width:15px }
+}
+@media (max-width:365px) { .cz-photography-lead nav a svg { display:none } }
 .cz-photo-collections{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
 .cz-photography .cz-photo-collections:not(.cz-photo-collections-compact){grid-template-columns:repeat(6,minmax(0,1fr))}
 .cz-photography .cz-photo-collections:not(.cz-photo-collections-compact) .cz-photo-collection{grid-column:span 2}
