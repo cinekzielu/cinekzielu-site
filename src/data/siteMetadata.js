@@ -20,7 +20,7 @@ const page = (path, title, description, image = shareImages.default) => ({ path,
 export const sitePages = [
   page('/', 'Cinek Zielu | Góry, podróże i film', 'Zdjęcia, filmy i trasy z moich wyjazdów. Tatry, Alpy, podróże i Hungaroring. Marcin Zieliński / Cinek Zielu.'),
   page('/fotografia', 'Fotografia — portfolio | Cinek Zielu', 'Moje ulubione zdjęcia z gór, podróży i Hungaroringu. Portfolio fotograficzne Marcina Zielińskiego / Cinek Zielu.', shareImages['alpy-2026']),
-  page('/fotografia/sciana', 'Studio fotografii — Cinek Zielu', 'Sprawdź, jak moje fotografie wyglądają w ramkach. Wybierz zdjęcia, zmień ich rozmiary i ułóż je na wirtualnej ścianie.', shareImages['alpy-2026']),
+  page('/fotografia/sciana', 'Studio fotografii — Cinek Zielu', 'Obejrzyj zdjęcia z Alp, Tatr, Sycylii i Hungaroringu na wystawie 3D. Wybierz własny zestaw, ułóż ramki i zapisz układ.', shareImages['alpy-2026']),
   page('/o-mnie', 'Marcin Zieliński — o mnie i kontakt | Cinek Zielu', 'Marcin Zieliński, Cinek Zielu. Góry, fotografia i film. Kilka słów o autorze, kontakt i profile społecznościowe.', shareImages.about),
   page('/mapa', 'Mapa wypraw — Cinek Zielu', 'Miejsca z moich wyjazdów. Wybierz punkt na mapie, żeby zobaczyć zdjęcia, filmy i trasy.'),
   page('/filmy', 'Filmy z gór i podróży — Cinek Zielu', 'Moje filmy z Tatr, Alp, Jury, Maroka i Hungaroringu. Dłuższe filmy, krótkie nagrania i pierwszy odcinek Across the Alps.', shareImages['maroko-2025']),

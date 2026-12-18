@@ -10,7 +10,8 @@ const sections = [ { id: 'fotografia', label: 'Fotografia' }, { id: 'wyprawy', l
 const groups = {
   fotografia: [
     { href: '/fotografia', label: 'Portfolio', description: 'Wybrane fotografie Marcina' },
-    { href: '/fotografia/sciana', label: 'Studio fotografii', description: 'Wybierz zdjęcia i ułóż ramki na ścianie' },
+    { href: '/fotografia/sciana', label: 'Studio fotografii', description: 'Spacer 3D i układanie ramek' },
+    { href: '/fotografia#tapety', label: 'Tapety', description: 'Na telefon i komputer' },
   ],
   wyprawy: [
     { href: '/kierunki', label: 'Kierunki', description: 'Kraje, pasma i ich materiały' },
