@@ -5,7 +5,7 @@ import { atlasAncestry, atlasNodeById } from './atlasContent.js'
 import { switzerlandPlaces } from './switzerlandPlaces.js'
 import { moroccoPlaces, isMoroccoAtlas } from './moroccoPlaces.js'
 import { tatryLocations } from './tatryAtlas.js'
-import { countryPlaceIds } from './placeGeography.js'
+import { countryPlaceIds, notedPlaces } from './placeGeography.js'
 import { sicilyPlaces, hungaryPlaces } from './summer2026Places.js'
 import { alpsCountryIds, alpsPlaces } from './alpsPlaces.js'
 import { romaniaPlaces } from './romaniaPlaces.js'
@@ -16,7 +16,7 @@ const countries = {
   romania:romaniaPlaces.map(place => ({...place,lng:place.lon})),
   italy:sicilyPlaces.map(place => ({...place,lng:place.lon})),
   hungary:hungaryPlaces.map(place => ({...place,lng:place.lon})),
-  ...Object.fromEntries(alpsCountryIds.map(id => [id, alpsPlaces.filter(place => place.parent === id)])),
+  ...Object.fromEntries(alpsCountryIds.map(id => [id, [...alpsPlaces, ...notedPlaces].filter(place => place.parent === id)])),
   switzerland: [...swiss, ...alpsPlaces.filter(place => place.parent === 'switzerland')],
   morocco,
   poland: [...tatryLocations.filter(point => countryPlaceIds.poland.includes(point.id)), turbaczLocation],
@@ -48,7 +48,7 @@ export function atlasTerrainProfile(id) {
     locationById:Object.fromEntries(locations.map(point => [point.id,point])),
     overview:bounds ? corners(bounds) : locations,
     resetLabel:node.kind === 'Kraj' ? 'Cały kraj' : 'Cały obszar',
-    focusZoom:scope === 'morocco' || ['etna','transalpina','transfagarasan'].includes(id) ? 11 : 13.5,
+    focusZoom:atlasNodeById[id]?.note ? 15.5 : scope === 'morocco' || ['etna','transalpina','transfagarasan'].includes(id) ? 11 : 13.5,
   }
 }
 

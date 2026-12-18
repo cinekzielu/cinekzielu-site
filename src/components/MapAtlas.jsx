@@ -445,7 +445,8 @@ function PlacesAtlas({ standalone, europeOverlay }) {
             {stop && !emptyArea && <strong>Etap {stop.number} · {stop.day} lipca 2024</strong>}
           </p>
           <h3>{selected.name}</h3>
-          {!filteredOverview && !emptyArea && selected.description && !visit && <p className="cz-atlas-description">{selected.description}</p>}
+          {!filteredOverview && !emptyArea && selected.description && !visit && !selected.note && (!selected.overviewOnly || year === 'all') &&
+            <p className="cz-atlas-description">{selected.description}</p>}
           <div className="cz-atlas-place-actions">
             {romaniaView && !emptyArea && <a className="cz-cycle-link" href={tripHref}><Bike size={18} aria-hidden="true"/>{stop ? 'Zobacz ten etap' : 'Miejsca i zdjęcia'} <ArrowUpRight size={15} aria-hidden="true"/></a>}
             {!emptyArea && summitHref && <a className="cz-atlas-summit-page" href={summitHref}>Strona szczytu <ArrowUpRight size={16} aria-hidden="true" /></a>}
@@ -457,6 +458,15 @@ function PlacesAtlas({ standalone, europeOverlay }) {
         {layerArea && !emptyArea && <AtlasLayerResults key={[scope,year,...layers].join('/')} nodes={matchingIds.map(id => atlasNodeById[id])}
           rows={rows} onSelect={chooseListedPlace} year={year} />}
         {!filteredOverview && !emptyArea && !layerArea && <>
+        {materials.notes.map(place => place.id === selectedId
+          ? <section key={place.id} className="cz-atlas-visit" aria-label="Miejsce odwiedzin">
+            <p>{place.note.date}</p>
+            <h4>{place.note.title}</h4>
+            <small>{place.note.address} · {place.name}</small>
+          </section>
+          : <div key={place.id} className="cz-atlas-related">
+            <button type="button" onClick={() => chooseListedPlace(place.id)}>{place.name} · {place.note.title} · {place.note.year} →</button>
+          </div>)}
         {visit && <section className="cz-atlas-visit" aria-label="Dane wejścia">
           <p>Across the Alps · {visit.number}/05</p>
           <h4>Sierpień {visit.year}</h4>
@@ -487,7 +497,7 @@ function PlacesAtlas({ standalone, europeOverlay }) {
           <p>Daty dotyczą zapisów GPS.</p>{selected.kind === 'Szczyt' && !summitHref && <a href={`/szczyty?q=${encodeURIComponent(selected.name)}#szczyt-${selected.id}`}>Zobacz opisane wejścia ↗</a>}
         </section>}
         {materials.films.length > 0 && <section className="cz-atlas-films" aria-label="Filmy z tego miejsca"><h4><Film size={17} aria-hidden="true" />{selected.chapter ? 'Ten moment w filmie' : 'Filmy'} <span>{materials.films.length}</span></h4>{materials.films.slice(0, showAllFilms ? undefined : 3).map(film => <FilmLink key={film.id} href={atlasFilmHref(selected, film)} target="_blank" rel="noreferrer"><Play size={15} aria-hidden="true" /><span>{film.title}<small>{selected.chapter?.videoId === film.youtubeId ? `Oglądaj od ${selected.chapter.time}` : `${film.format} · ${film.duration}`}</small></span><ArrowUpRight size={15} aria-hidden="true" /></FilmLink>)}{materials.films.length > 3 && <button type="button" className="cz-atlas-library" aria-expanded={showAllFilms} onClick={() => setShowAllFilms(value => !value)}>{showAllFilms ? 'Zwiń filmy' : `Pokaż wszystkie filmy (${materials.films.length})`}</button>}</section>}
-        {selected.status !== 'planned' && !materials.films.length && !materials.galleries.length && !materials.routes.length && <div className="cz-atlas-no-content"><p>{year === 'all' ? 'Nie ma jeszcze opublikowanych materiałów z tego miejsca.' : 'Brak materiałów z wybranego roku.'}</p><button type="button" onClick={() => select(selected.parent || 'world')}>← {atlasNodeById[selected.parent || 'world'].name}</button></div>}
+        {selected.status !== 'planned' && !materials.films.length && !materials.galleries.length && !materials.routes.length && !materials.notes.length && <div className="cz-atlas-no-content"><p>{year === 'all' ? 'Nie ma jeszcze opublikowanych materiałów z tego miejsca.' : 'Brak materiałów z wybranego roku.'}</p><button type="button" onClick={() => select(selected.parent || 'world')}>← {atlasNodeById[selected.parent || 'world'].name}</button></div>}
         </>}
         </>}
       </aside>

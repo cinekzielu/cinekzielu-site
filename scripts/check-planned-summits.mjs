@@ -12,7 +12,7 @@ for (const peak of plannedSummits) {
   assert(!summits.some(done => done.id === peak.id),'A goal is not a completed ascent')
   assert.equal(atlasNodeById[peak.id].status,'planned')
   assert(!peak.visit && !peak.ascents && !peak.filmIds && !peak.year)
-  assert.deepEqual(getAtlasMaterials(peak.id),{films:[],galleries:[],routes:[],photoCount:0})
+  assert.deepEqual(getAtlasMaterials(peak.id),{films:[],galleries:[],routes:[],notes:[],photoCount:0})
   assert(showPlannedSummit(peak.id)); assert(!showPlannedSummit(peak.id,'2026'))
   assert.equal(readAtlasYear(`?atlas=${peak.id}&rok=2026`),'all')
   for (const scope of [...peak.countryIds,'alpy']) {

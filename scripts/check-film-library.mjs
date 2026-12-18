@@ -51,7 +51,7 @@ assert.equal(filmCatalog.filter(film => film.youtubeId === grossglockner.youtube
 assert.equal(grossglockner.publishedAt, '2026-12-03')
 assert.equal(filmDurationSeconds(grossglockner.duration), 2944)
 assert.equal(grossglockner.series, 'Across the Alps · 02/05')
-assert.equal(homeUpdates[0].href, grossglockner.youtubeUrl)
+assert.equal(homeUpdates.find(item => item.kind === 'film')?.href, grossglockner.youtubeUrl)
 assert.equal(atlasFilmLibraryHref('austria'), '/filmy?miejsce=austria')
 assert.equal(readFilmFilters('?miejsce=austria').region, 'austria')
 for (const region of ['austria', 'alpy']) {

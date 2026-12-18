@@ -162,8 +162,8 @@ html:has(.cz-tour-dialog[open]) { overflow:hidden }
   .cz-tour-tools { top:10px; right:10px }
 }
 @media (min-width:761px) and (max-height:815px) {
-  .cz-wall-studio .cz-studio-heading { padding-top:34px; padding-bottom:21px }
-  .cz-wall-studio .cz-studio-heading::before { top:15px }
+  .cz-alps-exhibition .cz-gallery-intro { padding-top:34px; padding-bottom:21px }
+  .cz-alps-exhibition .cz-gallery-intro::before { top:15px }
   .cz-tour-controls { padding-block:9px }
 }
 @media (max-width:760px) {
@@ -175,3 +175,54 @@ html:has(.cz-tour-dialog[open]) { overflow:hidden }
   .cz-tour-dialog .cz-tour-caption { display:none }
 }
 @media (prefers-reduced-motion: reduce) { .cz-room-world { transition:none } }
+
+/* The five Alpine chapters use the same camera and wall proportions. */
+.cz-room-sign {
+  position:absolute; bottom:7%; left:50%; transform:translateX(-50%); white-space:nowrap;
+  letter-spacing:.19em; text-transform:uppercase; font-weight:550;
+  font-size:min(3.2cqh, 3cqw); line-height:1; color:#2c231dad; pointer-events:none;
+}
+.cz-room-wall.is-dark .cz-room-sign { color:#eee0c8d6 }
+.is-close .cz-room-sign { visibility:hidden }
+.cz-tour.is-alpine .cz-tour-controls {
+  display:grid; grid-template-columns:auto 1fr; gap:9px 22px; align-items:center;
+  padding-block:19px 8px;
+}
+.is-alpine .cz-tour-caption { gap:16px; flex-wrap:nowrap }
+.is-alpine .cz-tour-caption>span { white-space:nowrap }
+.cz-tour-caption small { font-size:15px; color:var(--cz-gold); letter-spacing:0; white-space:nowrap; margin-left:5px }
+.cz-tour-caption p { margin:5px 0 0; font-size:13px; color:var(--cz-muted) }
+.is-alpine .cz-tour-stops { justify-content:flex-end; gap:clamp(10px,1.8vw,30px) }
+.is-alpine .cz-tour-stops button span:first-child { display:none }
+.cz-tour-links { display:flex; flex-wrap:wrap; grid-column:1/-1; gap:0 24px; align-items:center }
+.cz-tour-links a {
+  display:inline-flex; align-items:center; min-height:44px; gap:6px; font-size:13px; color:var(--cz-ink);
+}
+.cz-tour-links a[aria-haspopup=dialog], .cz-tour-links a:hover { color:var(--cz-gold) }
+.cz-tour-links svg { color:var(--cz-gold) }
+.cz-tour-dialog .is-alpine .cz-tour-controls { padding-block:12px max(9px, env(safe-area-inset-bottom)) }
+@container (max-width:760px) {
+  .cz-room-sign { bottom:4.5% }
+}
+@container (max-aspect-ratio:11/10) {
+  .is-alpine .cz-room-print::after { display:none }
+}
+@media(max-width:960px) {
+  .cz-tour.is-alpine .cz-tour-controls { grid-template-columns:1fr; row-gap:6px; padding-top:14px }
+  .is-alpine .cz-tour-stops { justify-content:flex-start; gap:0 18px }
+  .cz-tour-dialog .is-alpine .cz-tour-caption { display:flex }
+  .cz-tour-links { gap:0 18px }
+}
+@media(max-width:530px) {
+  .is-alpine .cz-tour-stops { display:grid; grid-template-columns:repeat(5,1fr); gap:5px }
+  .is-alpine .cz-tour-stops button { font-variant-numeric:tabular-nums; border-bottom-color:var(--cz-rule) }
+  .is-alpine .cz-tour-stops button[aria-pressed=true] { border-bottom-color:currentColor }
+  .is-alpine .cz-tour-stops button span:first-child { display:inline }
+  .is-alpine .cz-tour-stops button span:last-child { display:none }
+  .cz-tour-links a[aria-haspopup=dialog] { width:100% }
+  .cz-tour-caption small { font-size:13px }
+  .is-alpine .cz-tour-caption { gap:11px }
+  .is-alpine .cz-tour-caption>span { display:none }
+  .is-alpine .cz-tour-caption h2 { font-size:23px }
+  .cz-tour-dialog .is-alpine .cz-tour-room { height:max(260px,100dvh - 253px) }
+}

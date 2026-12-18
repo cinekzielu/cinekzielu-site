@@ -1,13 +1,43 @@
 import { alpsEpisodes } from './alpsEpisodes.js'
 import { photoGalleries } from './galleryData.js'
 import { portfolioPhotos } from './portfolioData.js'
+import { alpsExhibition, alpsExhibitionHref } from './alpsExhibition.js'
+import { editHref } from './photoSettings.js'
+import { wallpaperSets } from './wallpapers.js'
 
 const hungaroring = photoGalleries.find(gallery => gallery.id === 'hungaroring-2026')
 
 // Dates describe film publication on YouTube or photo updates on the site, not the trip date.
 // Keep this a short editorial selection of material updates; copy fixes are omitted.
-// Photography entries were published together in PR189 on 2 November 2026.
+const previewId = 'hungaroring-29'
+export const comparisonPreview = {
+  label: 'Hungaroring',
+  title: 'Przed i po obróbce',
+  photoId: previewId,
+  href: editHref(previewId),
+}
+
 export const homeUpdates = [
+  {
+    id: 'alps-exhibition',
+    publishedAt: '2026-12-18',
+    kind: 'photography',
+    label: 'Wystawa fotografii',
+    title: 'Across the Alps',
+    description: '14 zdjęć z pięciu etapów, od Triglavu po Zugspitze.',
+    href: alpsExhibitionHref(),
+    photo: alpsExhibition[0].pictures[1].photo,
+  },
+  {
+    id: 'wallpapers',
+    publishedAt: '2026-12-18',
+    kind: 'photography',
+    label: 'Do pobrania',
+    title: 'Tapety',
+    description: 'Pięć zdjęć na telefon i pięć na komputer.',
+    href: '/fotografia#tapety',
+    photo: wallpaperSets[0].komputer.photo,
+  },
   {
     id: 'grossglockner-episode-two',
     publishedAt: alpsEpisodes.grossglockner.publishedAt,

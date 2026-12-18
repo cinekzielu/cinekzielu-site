@@ -49,3 +49,40 @@
   .cz-photo-viewer .cz-photo-viewport{min-height:78px}
   .cz-photo-viewer[open]{overflow-y:auto}
 }
+
+/* Keep both arrows clear of the links, including when a stage title wraps. */
+.cz-photo-viewer[data-immersive=false] .cz-lightbox-bottom:has(.cz-photo-options) {
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto auto;
+  max-width:1100px; gap:0 clamp(10px,1.8vw,22px)
+}
+.cz-photo-options {
+  display:flex; align-items:center; justify-content:center;
+  column-gap:clamp(14px,1.7vw,22px); grid-column:3; grid-row:1;
+  border-left:1px solid #d6c6a82e; padding-left:clamp(14px,1.7vw,22px)
+}
+.cz-photo-options a,.cz-photo-options button.cz-terrain-link {
+  display:inline-flex; justify-content:center; align-items:center; gap:7px;
+  min-width:44px; min-height:44px; padding:0; border:none; background:none;
+  color:#e2c99e; font-size:13px; line-height:1.35; text-decoration:none; white-space:nowrap
+}
+.cz-photo-options a:hover,.cz-photo-options button.cz-terrain-link:hover {
+  background:none; color:#fff1d2; text-decoration:underline; text-underline-offset:4px
+}
+.cz-photo-viewer .cz-lightbox-bottom a:focus-visible { outline:2px solid #c9a36d; outline-offset:2px }
+@media(max-width:980px) {
+  .cz-photo-viewer[data-immersive=false] .cz-lightbox-bottom:has(.cz-photo-options) {
+    grid-template-columns:auto minmax(0,1fr) auto; max-width:720px; column-gap:6px
+  }
+  .cz-photo-options {
+    grid-column:1 / -1; grid-row:2; flex-wrap:wrap; border-left:none; padding-left:0;
+    column-gap:clamp(10px,4vw,25px)
+  }
+}
+@media(max-width:700px) {
+  .cz-photo-options .cz-photo-device-name { display:none }
+  .cz-photo-options a,.cz-photo-options button.cz-terrain-link { font-size:12px; gap:5px }
+}
+@media(max-width:375px) {
+  .cz-photo-options a,.cz-photo-options button.cz-terrain-link { font-size:11px; gap:4px }
+  .cz-photo-options svg { width:15px }
+}

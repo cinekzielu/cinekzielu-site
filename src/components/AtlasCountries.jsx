@@ -106,6 +106,9 @@ function CountryDetails({ country, year, onBack }) {
       {singleGallery ? <a href={preview.images[0].href}>{thumbnails}</a> : <div>{thumbnails}</div>}
     </figure>}
     <a className="cz-country-map-link" href={atlasHref(country.id, year)}><MapIcon size={16} aria-hidden="true" />Pokaż miejsca na mapie ↗</a>
+    {country.notes.map(place => <article key={place.id}>
+      <a href={atlasHref(place.id, place.note.year)}>{place.name} · {place.note.title} · {place.note.date.toLowerCase()} ↗</a>
+    </article>)}
     {trips.length > 0 && <section>
       <h4><Images size={17} aria-hidden="true" />Wyprawy</h4>
       {trips.slice(0, moreTrips ? undefined : 3).map(trip => <article key={trip.id}>

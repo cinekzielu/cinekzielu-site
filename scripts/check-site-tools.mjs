@@ -2,12 +2,12 @@ import assert from 'node:assert/strict'
 import { siteSearchIndex, searchSite, normalizeSearch } from '../src/data/siteSearch.js'
 import { resolveFilmLink, durationSeconds, readVideoTime, formatVideoTime } from '../src/data/videoPlayer.js'
 import { atlasContentNodes, atlasNodeById } from '../src/data/atlasContent.js'
-import { sitePages } from '../src/data/siteMetadata.js'
+import { sitePages, utilityPages } from '../src/data/siteMetadata.js'
 import { filmCatalog } from '../src/data/filmCatalog.js'
 
 assert.equal(normalizeSearch('Łódź, ŚWINICA!'), 'lodz swinica')
 assert.deepEqual(searchSite('swinica'), searchSite('Świnica'))
-assert.deepEqual(new Set(searchSite('swinica').map(item => item.kind)), new Set(['place','route','expedition','gallery','film']))
+assert.deepEqual(new Set(searchSite('swinica').map(item => item.kind)), new Set(['place','route','expedition','gallery','film','photo']))
 assert(searchSite('lodowa kopa').some(item => item.title === 'Lodowa Kopa'))
 assert.deepEqual(searchSite(''), [])
 assert.deepEqual(searchSite('   '), [])
@@ -20,7 +20,7 @@ for (const [id, name] of [['gerlach', 'Gerlach'], ['baranie-rogi', 'Baranie Rogi
   assert(results[0].actions.some(action => action.label === 'Na mapie' && action.href === `/mapa?atlas=${id}`), `Preserve direct map access for ${name}`)
 }
 
-const paths = new Set(sitePages.map(page => page.path))
+const paths = new Set([...sitePages, ...utilityPages].map(page => page.path))
 for (const item of siteSearchIndex) {
   if (item.kind === 'film') {
     assert.equal(resolveFilmLink(item.href)?.film.youtubeId, item.film.youtubeId)

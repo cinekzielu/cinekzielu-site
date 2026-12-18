@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Download, Monitor, Smartphone } from 'lucide-react'
-import { wallpaperFormats, wallpaperSets } from '../data/wallpapers'
+import { wallpaperById, wallpaperFormats, wallpaperSets } from '../data/wallpapers'
 import { galleryHref } from '../data/galleryNavigation'
 import { photoViewId } from '../data/photoView'
 import { ResponsivePhoto } from './ResponsivePhoto'
@@ -23,13 +23,33 @@ export function Wallpapers() {
   const phone = device === 'telefon'
 
   useEffect(() => {
-    if (window.matchMedia('(max-width: 700px)').matches) setDevice('telefon')
+    const sync = () => {
+      const requested = wallpaperById(new URLSearchParams(window.location.search).get('tapeta'))
+      setDevice(requested?.device || (window.matchMedia('(max-width: 700px)').matches ? 'telefon' : 'komputer'))
+      setTheme(requested?.theme || wallpaperSets[0])
+      setStatus('')
+    }
+    sync()
+    window.addEventListener('popstate', sync)
     // The portfolio above switches to one column after hydration on phones.
-    if (window.location.hash === '#tapety') {
-      const frame = window.requestAnimationFrame(() => section.current?.scrollIntoView({ behavior: 'instant' }))
-      return () => window.cancelAnimationFrame(frame)
+    const frame = window.requestAnimationFrame(() => {
+      if (window.location.hash === '#tapety') section.current?.scrollIntoView({ behavior: 'instant' })
+    })
+    return () => {
+      window.cancelAnimationFrame(frame)
+      window.removeEventListener('popstate', sync)
     }
   }, [])
+
+  const select = (next, variant) => {
+    setTheme(next)
+    setDevice(variant)
+    setStatus('')
+    const url = new URL(window.location.href)
+    url.searchParams.set('tapeta', photoViewId(next[variant].photo))
+    url.hash = 'tapety'
+    window.history.replaceState(window.history.state, '', url.href)
+  }
 
   const download = async () => {
     setStatus('busy')
@@ -48,7 +68,7 @@ export function Wallpapers() {
       <div role="group" aria-label="Format tapety">
         {devices.map(({ id, name, Icon }) =>
           <button type="button" key={id} aria-pressed={device === id} disabled={busy}
-            onClick={() => { setDevice(id); setStatus('') }}>
+            onClick={() => select(theme, id)}>
             <Icon size={16} aria-hidden="true" />{name}
           </button>)}
       </div>
@@ -75,7 +95,7 @@ export function Wallpapers() {
       </div>
       <div role="group" aria-label="Wybierz tapetę" className="cz-wallpaper-choices">
         {wallpaperSets.map(item => <button key={item.title} type="button" disabled={busy} aria-label={item[device].label}
-          title={item[device].label} aria-pressed={theme === item} onClick={() => { setTheme(item); setStatus('') }}>
+          title={item[device].label} aria-pressed={theme === item} onClick={() => select(item, device)}>
           <ResponsivePhoto photo={item[device].photo} alt="" sizes="84px" loading="lazy" />
         </button>)}
       </div>

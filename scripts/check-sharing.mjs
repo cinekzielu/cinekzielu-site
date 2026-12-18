@@ -18,7 +18,7 @@ assert.equal(sitePages.length, 54 + summitPages.length, 'Canonical inventory inc
 assert.equal(sharePages.length, photos.length + photographyCollections.length + sharedAtlasIds.length)
 assert.equal(new Set(sharePages.map(page => page.path)).size, sharePages.length)
 assert.equal(sharePageMetadata.length, sharePages.length)
-assert.equal(sharedAtlasIds.length, 104)
+assert.equal(sharedAtlasIds.length, 105)
 const canonicalPaths = new Set(sitePages.map(page => page.path))
 function webpDimensions(bytes) {
   assert.equal(bytes.toString('ascii', 0, 4), 'RIFF')

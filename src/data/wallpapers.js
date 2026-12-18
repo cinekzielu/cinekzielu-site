@@ -21,3 +21,21 @@ export const wallpaperSets = [
   pair('Krywań', 'krywan-2025', ['krywan-2025-08', 20], ['krywan-2025-06', 48]),
   pair('Hungaroring', 'hungaroring-2026', ['hungaroring-04', 33], ['hungaroring-25', 64]),
 ]
+
+// Each approved crop is for one specific file and one format. The same
+// subject on another device can be a different photograph.
+const wallShots = new Map(wallpaperSets.flatMap(theme => Object.keys(wallpaperFormats).map(device => {
+  const id = photoViewId(theme[device].photo)
+  return [id, { theme, device, href: '/fotografia?tapeta=' + encodeURIComponent(id) + '#tapety' }]
+})))
+
+export const wallpaperById = id => wallShots.get(id) || null
+
+export function wallpaperForPhoto(photo) {
+  if (!photo?.full) return null
+  const item = wallpaperById(photoViewId(photo))
+  if (!item || item.theme[item.device].photo.full !== photo.full) return null
+  return item
+}
+
+export const wallpaperHref = photo => wallpaperForPhoto(photo)?.href || null

@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { countriesHref, countryPeakHref, countryPreview, countryView, visitedCountries } from '../src/data/atlasCountries.js'
-import { atlasHref, readAtlasYear } from '../src/data/atlasContent.js'
+import { atlasHref, atlasYears, getAtlasMaterials, hasAtlasMaterials, readAtlasYear, searchAtlasNodes } from '../src/data/atlasContent.js'
+import { atlasTerrainProfile } from '../src/data/atlasTerrain.js'
+import { atlasShareHref } from '../src/data/sharePages.js'
+import { searchSite } from '../src/data/siteSearch.js'
 import { filterSummits, readSummitFilters, summits } from '../src/data/summits.js'
 import { getSummitPageContent, readSummitPageYear } from '../src/data/summitPages.js'
 import { expeditionPages, findExpeditionPage } from '../src/data/expeditionPages.js'
@@ -25,6 +28,24 @@ assert(!all.countries.some(country => country.peaks.some(peak => peak.id === 'ma
 assert.equal(countryView(index, '?kraj=constructor&rok=2099').selected, undefined)
 assert.equal(countryView(index, '?kraj=romania&rok=2026').selected, undefined)
 assert.equal(countryView(index, '?kraj=morocco&rok=foo').year, 'all')
+// Munich is a confirmed stop, not another summit, GPX, or gallery.
+const germany = countryView(index, '?kraj=germany&rok=2025').selected
+assert.deepEqual(germany.notes.map(place => place.id), ['monachium'])
+assert.equal(germany.trips.length + germany.peaks.length, 0)
+assert.equal(countryView(index, '?kraj=germany&rok=2026').selected.notes.length, 0)
+assert.deepEqual(atlasYears('monachium'), ['2025'])
+assert(hasAtlasMaterials('monachium', '2025'))
+assert(!hasAtlasMaterials('monachium', '2026'))
+assert(!atlasTerrainProfile('alpy').locationById.monachium)
+const point = atlasTerrainProfile('germany').locationById.monachium
+assert.deepEqual([point.lat, point.lng], [48.1768, 11.5591])
+const city = getAtlasMaterials('monachium')
+assert.equal(city.routes.length + city.photoCount + city.films.length + city.galleries.length, 0)
+for (const query of ['München', 'Munich', 'Muzeum BMW', 'Monachium 2025', 'BMW Museum']) {
+  assert(searchAtlasNodes(query).some(p => p.id === 'monachium'), query)
+  assert.equal(searchSite(query)[0].href, '/mapa?atlas=monachium&rok=2025', query)
+}
+assert.equal(atlasShareHref(atlasHref(point.id, '2025')), '/udostepnij/mapa/monachium?rok=2025')
 assert.deepEqual(countryView(index, '?rok=undated').countries.flatMap(c => c.peaks.map(p => p.id)).sort(), ['szatan', 'wysoka'])
 const outlines = readFileSync(new URL('../src/assets/maps/europe-country-overlays.svg', import.meta.url), 'utf8')
 for (const { id } of all.countries) {
@@ -42,7 +63,13 @@ for (const year of ['all', ...index.years]) {
     assert.equal(readAtlasYear(url(atlasHref(id, year)).search), year)
     assert.equal(new Set(trips.map(trip => trip.id)).size, trips.length)
     assert.equal(new Set(peaks.map(peak => peak.id)).size, peaks.length)
-    assert(trips.length || peaks.length)
+    assert(trips.length || peaks.length || country.notes.length)
+    for (const place of country.notes) {
+      assert.equal(place.parent, id)
+      assert(year === 'all' || place.note.year === year)
+      assert.equal(readAtlasYear(url(atlasHref(place.id, place.note.year)).search), place.note.year)
+      links++
+    }
     for (const peak of peaks) {
       const target = url(countryPeakHref(peak, year))
       if (target.pathname === '/szczyty') {

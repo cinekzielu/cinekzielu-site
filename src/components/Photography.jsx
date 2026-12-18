@@ -51,7 +51,7 @@ export function PhotographyPage() {
     <div className="cz-photography-lead">
       <p>Moje ulubione zdjęcia z gór, podróży i Hungaroringu.</p>
       <nav aria-label="Więcej fotografii">
-        <a href="/fotografia/sciana"><GalleryHorizontalEnd size={17} aria-hidden="true" />Spacer 3D</a>
+        <a href="/fotografia/sciana"><GalleryHorizontalEnd size={17} aria-hidden="true" />Wystawa Across the Alps</a>
         <a href="#obrobka" onClick={revisitComparison}><SplitSquareHorizontal size={17} aria-hidden="true" />Przed i po</a>
         <a href="#tapety"><MonitorSmartphone size={17} aria-hidden="true" />Tapety</a>
         <a href="/galerie"><Images size={17} aria-hidden="true" />Galerie z wypraw</a>

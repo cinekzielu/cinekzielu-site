@@ -12,11 +12,11 @@ const subjects = photoEdits.map(edit => ({
 }))
 const modes = [[100, 'Przed'], [50, 'Porównaj'], [0, 'Po']]
 
-function SplitPhoto({ subject, expanded, toggle, position, setPosition }) {
+function SplitPhoto({ subject, expanded, toggle, position, setPosition, compact = false }) {
   const { id, photo } = subject
   const base = '/assets/photos/before/' + id
   const portrait = photo.height > photo.width
-  const sizes = expanded ? '100vw' : '(max-width: 860px) 94vw, (max-width: 1500px) 59vw, 980px'
+  const sizes = expanded ? '100vw' : compact ? '(max-width: 800px) 95vw, (max-width: 1490px) 53vw, 760px' : '(max-width: 860px) 94vw, (max-width: 1500px) 59vw, 980px'
   const [failed, setFailed] = useState(false)
   const [loaded, setLoaded] = useState({ before: false, after: false })
   const ready = loaded.before && loaded.after
@@ -30,7 +30,7 @@ function SplitPhoto({ subject, expanded, toggle, position, setPosition }) {
     if (after?.complete && after.naturalWidth && before?.complete && before.naturalWidth && !ready) setLoaded({ before:true, after:true })
   }
   return <div className="cz-develop-figure">
-    <div className="cz-develop-stage">
+    <div className="cz-develop-stage" style={compact ? { aspectRatio: photo.width / photo.height } : undefined}>
       <div className="cz-develop-image" data-portrait={portrait} style={{ '--ratio': photo.width / photo.height, '--split': percent }}
         ref={checkImages} data-ready={ready}>
         <ResponsivePhoto photo={photo} full sizes={sizes} loading={expanded ? 'eager' : 'lazy'}
@@ -50,7 +50,7 @@ function SplitPhoto({ subject, expanded, toggle, position, setPosition }) {
         {failed && <span className="cz-develop-error" role="status">Nie udało się wczytać porównania.</span>}
       </div>
     </div>
-    <div className="cz-develop-tools">
+    {!compact && <div className="cz-develop-tools">
       <div role="group" aria-label="Widok zdjęcia">
         {modes.map(([value, name]) => <button key={name} type="button" disabled={!ready}
           aria-pressed={value === 50 ? position > 0 && position < 100 : position === value}
@@ -60,8 +60,15 @@ function SplitPhoto({ subject, expanded, toggle, position, setPosition }) {
         title={expanded ? 'Zamknij' : 'Powiększ'} onClick={toggle}>
         {expanded ? <Minimize size={18} /> : <Maximize size={18} />}
       </button>
-    </div>
+    </div>}
   </div>
+}
+
+// Keep the interactive preview independent of the full section's URL and dialog.
+export function PhotoDevelopPreview({ id }) {
+  const [position, setPosition] = useState(50)
+  const subject = subjects.find(item => item.id === id)
+  return subject ? <SplitPhoto subject={subject} compact position={position} setPosition={setPosition} /> : null
 }
 
 export function PhotoDevelop() {
