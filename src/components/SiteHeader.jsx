@@ -9,8 +9,9 @@ import brandLogo from '../assets/brand/cinek-zielu-logo-biale.svg'
 const sections = [ { id: 'fotografia', label: 'Fotografia' }, { id: 'wyprawy', label: 'Wyprawy' }, { id: 'szczyty', label: 'Moje szczyty' }, { id: 'filmy', label: 'Filmy' }, { id: 'mapa', label: 'Mapa' }, { id: 'galerie', label: 'Galerie' }, { id: 'o-mnie', label: 'O mnie' } ]
 const groups = {
   fotografia: [
-    { href: '/fotografia', label: 'Portfolio', description: 'Wybrane fotografie Marcina' },
+    { href: '/fotografia', label: 'Portfolio' },
     { href: '/fotografia/sciana', label: 'Studio fotografii', description: 'Spacer 3D i układanie ramek' },
+    { href: '/fotografia#obrobka', label: 'Przed i po', description: 'Obróbka i parametry zdjęć' },
     { href: '/fotografia#tapety', label: 'Tapety', description: 'Na telefon i komputer' },
   ],
   wyprawy: [
@@ -65,7 +66,7 @@ export function SiteHeader({ section, detail = false }) {
             onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false }}
             onKeyDown={event => { if (event.key === 'Escape' && event.currentTarget.open) { event.stopPropagation(); event.currentTarget.open = false; event.currentTarget.querySelector('summary')?.focus() } }}>
             <summary>{item.label}<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg></summary>
-            <div className="cz-nav-submenu">{groups[item.id].map(link => <a key={link.href} href={link.href} aria-current={activePath === link.href ? 'page' : undefined} onClick={closeMenu}><span>{link.label}</span><small>{link.description}</small></a>)}</div>
+            <div className="cz-nav-submenu">{groups[item.id].map(link => <a key={link.href} href={link.href} aria-current={activePath === link.href ? 'page' : undefined} onClick={closeMenu}><span>{link.label}</span>{link.description && <small>{link.description}</small>}</a>)}</div>
           </details> : <a key={item.id} href={`/${item.id}`} aria-current={item.id === activeSection && !detail ? 'page' : undefined} onClick={closeMenu} className={item.id === activeSection ? 'is-active' : ''}>{item.label}</a>)}
         </nav>
       </header>

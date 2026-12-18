@@ -1,0 +1,97 @@
+.cz-develop {
+  display:grid; grid-template-columns:minmax(0,1.8fr) minmax(330px,1fr);
+  grid-template-areas:"figure heading" "figure details";
+  column-gap:clamp(28px,4.4vw,70px); row-gap:23px;
+  padding-top:clamp(28px,4vw,56px); margin-top:clamp(52px,6vw,88px);
+  border-top:1px solid var(--cz-rule); scroll-margin-top:12px;
+}
+.cz-develop-heading { grid-area:heading; align-self:end }
+.cz-develop-heading h2 { font-size:clamp(29px,3vw,44px); line-height:1.12; margin:0 0 16px }
+.cz-develop-heading p { max-width:42ch; margin:0; font-size:14px; line-height:1.65; color:var(--cz-muted) }
+.cz-develop-details { grid-area:details; min-width:0 }
+.cz-develop-details,.cz-develop-heading { width:100%; max-width:440px }
+.cz-develop button {
+  display:inline-flex; align-items:center; justify-content:center; min-height:44px;
+  margin:0; cursor:pointer; padding:0; background:none; color:var(--cz-muted);
+  font:inherit; font-size:14px; border:0; border-radius:var(--cz-radius)
+}
+.cz-develop button:disabled { opacity:.5; cursor:default }
+.cz-develop button:not(:disabled):hover { color:var(--cz-ink) }
+.cz-develop button:focus-visible,.cz-develop a:focus-visible { outline:2px solid var(--cz-gold); outline-offset:3px }
+.cz-develop-picks { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:clamp(5px,.6vw,10px) }
+.cz-develop-picks button { width:100%; aspect-ratio:1; padding:3px; border:1px solid transparent }
+.cz-develop-picks button[aria-pressed=true] { border-color:var(--cz-gold) }
+.cz-develop-picks img { display:block; width:100%; height:100%; object-fit:cover; opacity:.72 }
+.cz-develop-picks button:hover img,.cz-develop-picks button[aria-pressed=true] img { opacity:1 }
+.cz-develop-source { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0 9px; margin:16px 0 12px }
+.cz-develop-source h3 { margin:0; font-size:clamp(19px,1.7vw,24px); line-height:1.3 }
+.cz-develop-source a { display:inline-flex; align-items:center; min-height:44px; font-size:13px; color:var(--cz-gold); text-decoration:none }
+.cz-develop-source a:hover { text-decoration:underline }
+.cz-develop-figure {
+  grid-area:figure; align-self:center; min-width:0; width:100%; display:flex;
+  flex-direction:column; gap:12px;
+}
+.cz-develop-stage {
+  display:grid; place-items:center; position:relative; isolation:isolate; container-type:size;
+  width:100%; height:clamp(350px,34vw,620px); max-height:72svh;
+  background:#0e0d0c; box-shadow:inset 0 0 0 1px #ffffff0d; overflow:hidden;
+}
+.cz-develop-image {
+  position:relative; width:min(100cqw,100cqh * var(--ratio)); aspect-ratio:var(--ratio);
+  user-select:none; -webkit-user-select:none; overflow:hidden; background:#151412
+}
+.cz-develop-image img { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:cover; pointer-events:none }
+.cz-develop-before { clip-path:inset(0 calc(100% - var(--split)) 0 0) }
+.cz-develop-image:not([data-ready=true]) .cz-develop-before { visibility:hidden }
+.cz-develop-image input {
+  position:absolute; z-index:2; cursor:ew-resize; margin:0; width:100%; height:100%;
+  inset:0; background:transparent; appearance:none; -webkit-appearance:none; padding:0;
+  touch-action:pan-y pinch-zoom; border:0; opacity:0;
+}
+.cz-develop-image input::-webkit-slider-thumb { appearance:none; -webkit-appearance:none; width:2px; height:100% }
+.cz-develop-image input::-moz-range-thumb { width:2px; border:none; height:100% }
+.cz-develop-image:has(input:focus-visible) { outline:3px solid var(--cz-gold); outline-offset:-3px }
+.cz-develop-line {
+  position:absolute; z-index:1; pointer-events:none; inset-block:0;
+  left:clamp(1px,var(--split),100% - 1px); width:2px; transform:translateX(-1px);
+  background:#f6ead3; box-shadow:0 0 8px #0007;
+}
+.cz-develop-line svg {
+  background:#181511e8; color:#f7e5c4; border:1px solid #e8d2a7; border-radius:50%;
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); padding:7px; box-sizing:content-box;
+}
+.cz-develop-image:has(input:focus-visible) .cz-develop-line svg { background:#f7e5c4; color:#181511 }
+.cz-develop-image:has(input:active) .cz-develop-line svg { opacity:.45 }
+.cz-develop-side,.cz-develop-error {
+  position:absolute; top:14px; color:#fff9ed; font-size:12px; line-height:1.3;
+  background:#151310cc; padding:7px 11px; border-radius:var(--cz-radius);
+}
+.cz-develop-side.is-before,.cz-develop-error { left:14px }
+.cz-develop-side.is-after { right:14px }
+.cz-develop-tools { display:flex; align-items:center; justify-content:center; gap:12px }
+.cz-develop-tools>div { display:flex; flex:1; min-width:0; max-width:380px; border:1px solid var(--cz-control); border-radius:var(--cz-radius); padding:3px }
+.cz-develop-tools>button { width:50px; height:52px; border:1px solid var(--cz-control) }
+.cz-develop-tools>div button { flex:1 }
+.cz-develop .cz-develop-tools button[aria-pressed=true] { color:#1b1712; background:#e9d4ae }
+html:has(.cz-develop-dialog[open]) { overflow:hidden }
+.cz-develop-dialog {
+  position:fixed; inset:0; margin:0; height:100dvh; max-height:100dvh;
+  width:100%; max-width:none; padding:0; border:0; color:var(--cz-ink); background:#0e0d0c;
+}
+.cz-develop-dialog .cz-develop-stage { height:calc(100dvh - 84px - env(safe-area-inset-bottom)); max-height:none }
+.cz-develop-dialog .cz-develop-tools { padding:0 12px }
+@media (max-width:860px) {
+  .cz-develop { grid-template-columns:1fr; grid-template-areas:"heading" "figure" "details"; gap:18px }
+  .cz-develop-heading,.cz-develop-details { max-width:unset }
+  .cz-develop-heading p { max-width:58ch; font-size:13px }
+  .cz-develop-heading h2 { margin-bottom:10px }
+  .cz-develop-stage { height:clamp(215px,58vw,470px) }
+  .cz-develop>.cz-develop-figure .cz-develop-stage:has([data-portrait=true]) { height:min(110vw,55svh) }
+  .cz-develop-details { max-width:445px; margin:auto }
+  .cz-develop-source { margin:10px 0 6px }
+  .cz-develop-tools { gap:8px }
+  .cz-develop-tools button { font-size:13px }
+  .cz-develop-side { top:9px; padding:5px 8px; font-size:11px }
+  .cz-develop-side.is-before { left:9px }
+  .cz-develop-side.is-after { right:9px }
+}
