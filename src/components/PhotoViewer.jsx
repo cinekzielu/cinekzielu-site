@@ -2,7 +2,9 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { fittedPhotoSize, photoViewUrl } from '../data/photoView'
 import { photoInquiry } from '../data/photoInquiry'
 import { photoSharePath } from '../data/sharePages'
-import { Images, MapPinned, Maximize, Minimize } from 'lucide-react'
+import { Camera, Images, MapPinned, Maximize, Minimize } from 'lucide-react'
+import { CameraSettings } from './CameraSettings'
+import { photoSettings } from '../data/photoSettings'
 import { PhotoThumbnails, usePhotoFullscreen } from './PhotoControls'
 import { photoContext } from '../data/photoContext'
 import '../photoViewer.css'
@@ -13,6 +15,8 @@ export function PhotoViewer({ gallery, current, onStep, onClose, shareable, trig
   const photo = gallery.photos[current]
   const frames = gallery.mediaKind === 'video-frames'
   const source = !frames && photoContext(photo)
+  const settings = !frames && photoSettings(photo)
+  const [details, setDetails] = useState(false)
   const [fullscreen, toggleFullscreen] = usePhotoFullscreen()
   const [thumbnails, setThumbnails] = useState(true)
   const hasStrip = !frames && gallery.photos.length > 1
@@ -23,7 +27,8 @@ export function PhotoViewer({ gallery, current, onStep, onClose, shareable, trig
   const [failed, setFailed] = useState(false)
   const [share, setShare] = useState(null)
   const [copyStatus, setCopyStatus] = useState('')
-  const showStrip = hasStrip && thumbnails && !share && zoom === 1 && !fullscreen
+  const showSettings = !!settings && details && !share && !fullscreen
+  const showStrip = hasStrip && thumbnails && !share && !showSettings && zoom === 1 && !fullscreen
   const shareRevision = useRef(0)
   useEffect(() => {
     if (share) { linkInput.current?.focus(); linkInput.current?.select() }
@@ -55,6 +60,7 @@ export function PhotoViewer({ gallery, current, onStep, onClose, shareable, trig
   }, [zoom, size])
   const step = delta => { setZoom(1); setFailed(false); setShare(null); setCopyStatus(''); shareRevision.current++; gesture.current = null; onStep(delta) }
   const copyLink = async () => {
+    setDetails(false)
     const revision = ++shareRevision.current
     const path = photoSharePath(gallery.id, photo)
     const url = path ? new URL(path, window.location.href).href : photoViewUrl(window.location.href, photo)
@@ -81,8 +87,12 @@ export function PhotoViewer({ gallery, current, onStep, onClose, shareable, trig
     <div className="cz-lightbox-top">
       <span aria-live="polite">{String(current + 1).padStart(2, '0')} / {gallery.photos.length}</span>
       <div>
+        {settings && <button type="button" aria-label="Parametry zdjęcia" aria-expanded={showSettings} title="Parametry zdjęcia"
+          onClick={() => { setShare(null); setDetails(!showSettings) }}>
+          <Camera size={18} aria-hidden="true" /><span>Parametry</span>
+        </button>}
         {hasStrip && <button type="button" aria-label="Miniatury" aria-expanded={showStrip}
-          onClick={() => { setZoom(1); setShare(null); setThumbnails(!showStrip) }}>
+          onClick={() => { setZoom(1); setShare(null); setDetails(false); setThumbnails(!showStrip) }}>
           <Images size={18} aria-hidden="true" /><span>Miniatury</span>
         </button>}
         <button type="button" aria-label="Pełny ekran" title="Pełny ekran (F)" onClick={toggleFullscreen}>
@@ -129,6 +139,7 @@ export function PhotoViewer({ gallery, current, onStep, onClose, shareable, trig
       </div> : <span className="cz-lightbox-hint">{zoom > 1 ? 'Przeciągnij zdjęcie lub użyj strzałek' : 'Przesuń, użyj strzałek lub powiększ +'}</span>}
       {photo.sourceHref && <a className="cz-lightbox-source" href={photo.sourceHref}>{photo.sourceLabel} ↗</a>}
     </div><button type="button" onClick={() => step(1)} aria-label={frames ? 'Następny kadr' : 'Następne zdjęcie'}>→</button></div>
+    {showSettings && <CameraSettings settings={settings} withLink />}
     {showStrip && <nav aria-label="Miniatury fotografii" className="cz-viewer-strip">
       <PhotoThumbnails photos={gallery.photos} current={current} onPick={index => step(index - current)} />
     </nav>}
