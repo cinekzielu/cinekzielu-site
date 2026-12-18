@@ -8,7 +8,7 @@ import '../tatryExplorer.css'
 
 const nodes = atlasContentNodes.filter(node => node.parent === 'tatry').sort((a, b) => a.name.localeCompare(b.name, 'pl'))
 
-export function TatryExplorer({ filter, renderOverlay, selectedId, onSelect, onlyMaterials, setOnlyMaterials, onShowMaterials, year = 'all' }) {
+export function TatryExplorer({ filter, photoPlaces, renderOverlay, selectedId, onSelect, onlyMaterials, setOnlyMaterials, onShowMaterials, year = 'all' }) {
   const [query, setQuery] = useState('')
   const [focusRequest, setFocusRequest] = useState(0)
   const mapRef = useRef(null)
@@ -25,8 +25,8 @@ export function TatryExplorer({ filter, renderOverlay, selectedId, onSelect, onl
   }, [focusRequest])
 
   return <section className="cz-tatry" aria-label="Atlas Tatr" ref={mapRef}>
-    <TatryTerrainMap renderOverlay={renderOverlay} points={points} selectedId={selectedId} onSelect={onSelect} focusRequest={focusRequest} initialTone="dark" />
-    <div className="cz-atlas-terrain-hint"><span>Przeciągnij mapę · przybliż + / −</span><span>N ↑</span></div>
+    <TatryTerrainMap photoPlaces={photoPlaces} renderOverlay={renderOverlay} points={points} selectedId={selectedId} onSelect={onSelect} focusRequest={focusRequest} initialTone="dark" />
+    <div className="cz-atlas-terrain-hint"><span>{photoPlaces?.size ? 'Wybierz miniaturę, żeby otworzyć zdjęcia.' : 'Przeciągnij mapę · przybliż + / −'}</span><span>N ↑</span></div>
     <AtlasPlaces filtered={!!filter} nodes={currentNodes} selectedId={selectedId} year={year} label="Miejsca w Tatrach"
       onlyMaterials={onlyMaterials} setOnlyMaterials={setOnlyMaterials}
       onSelect={id => { setQuery(''); setFocusRequest(current => current + 1); onSelect(id) }}>

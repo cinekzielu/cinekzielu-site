@@ -2,6 +2,8 @@ import { CollectionShell } from './CollectionShell'
 import { CollectionFilters, useCollectionFilters } from './CollectionFilters'
 import { findFilm } from '../data/filmCatalog'
 import React from 'react'
+import { Images, MapPinned } from 'lucide-react'
+import { seasonYears } from '../data/seasons'
 import { PhotoGrid } from './PhotoGrid'
 import { AlpsGalleryStages } from './AlpsPhotoStages'
 import { GalleryPhotoSelection } from './GalleryPhotoSelection'
@@ -9,8 +11,8 @@ import { photographyCollections, photographyCollectionHref } from '../data/portf
 import { FilmLink } from './SiteTools'
 import { ResponsivePhoto } from './ResponsivePhoto'
 import { photoGalleries as galleryData } from '../data/galleryData'
-import { expeditionHref } from '../data/expeditionPages'
-import { galleryHref, galleryMapLinks, galleryItemCount, galleryCollectionCount, expeditionCount } from '../data/galleryNavigation'
+import { GalleryOpening, RelatedGalleries } from './GalleryOpening'
+import { galleryHref, galleryItemCount, galleryCollectionCount, expeditionCount } from '../data/galleryNavigation'
 import '../galleryStyles.css'
 
 export function GalleryCards({ galleries = galleryData, compact = false }) {
@@ -37,7 +39,14 @@ function GalleryShell({ children, detail = false }) {
 export function GalleryIndex() {
   const view = useCollectionFilters(galleryData)
   return <GalleryShell>
-    <div className="cz-gallery-intro"><h1>Galerie</h1><span className="cz-gallery-count">{expeditionCount(galleryData.length)} · {galleryCollectionCount(galleryData)}</span></div>
+    <div className="cz-gallery-intro">
+      <h1>Galerie</h1>
+      <span className="cz-gallery-count">{expeditionCount(galleryData.length)} · {galleryCollectionCount(galleryData)}</span>
+      <nav className="cz-album-shortcuts" aria-label="Przeglądaj fotografie">
+        <a href="/mapa?warstwy=zdjecia"><MapPinned size={16} aria-hidden="true" />Zdjęcia na mapie</a>
+        <a href={`/sezony/${seasonYears[0]}`}><Images size={16} aria-hidden="true" />Rok w kadrach</a>
+      </nav>
+    </div>
     <nav className="cz-gallery-themes" aria-label="Fotografia według tematu"><span>Według tematu</span>{photographyCollections.map(collection => <a key={collection.id} href={photographyCollectionHref(collection)}>{collection.title} ↗</a>)}<a href="/fotografia">Całe portfolio ↗</a></nav>
     <CollectionFilters view={view} emptyLabel="Brak pasujących galerii" />
     <GalleryCards galleries={view.matches} />
@@ -47,17 +56,11 @@ export function GalleryIndex() {
 export function GalleryPage({ slug }) {
   const gallery = galleryData.find(item => item.id === slug)
   if (!gallery) return <GalleryShell detail><div className="cz-gallery-intro"><h1>Nie znaleziono galerii</h1></div><a className="cz-gallery-text-link" href="/galerie">Zobacz wszystkie galerie →</a></GalleryShell>
-  const next = galleryData[(galleryData.indexOf(gallery) + 1) % galleryData.length]
   return <GalleryShell detail>
-    <div className="cz-gallery-intro"><h1>{gallery.title} <span className="cz-gallery-year">{gallery.year}</span></h1><span className="cz-gallery-count">{galleryItemCount(gallery)}{gallery.sourceLabel && ` · ${gallery.sourceLabel}`}</span></div>
-    <nav className="cz-gallery-context" aria-label="Materiały z wyprawy">
-      <a href={expeditionHref(gallery)}>O wyprawie ↗</a>
-      {galleryMapLinks(gallery).map(place => <a key={place.id} href={place.href}>Na mapie: {place.label} ↗</a>)}
-      {gallery.films.length > 0 && <FilmLink href={gallery.films[0].url} target="_blank" rel="noreferrer">{gallery.films[0].label === 'Zwiastun' ? 'Obejrzyj zwiastun' : 'Obejrzyj film'} ▷</FilmLink>}
-      {gallery.films.length > 1 && <a href="#filmy">Wszystkie filmy ↓</a>}
-    </nav>
-    {gallery.id === 'alpy-2026' ? <AlpsGalleryStages gallery={gallery} /> : gallery.curatedPhotoIds?.length ? <GalleryPhotoSelection gallery={gallery} /> : <PhotoGrid gallery={gallery} shareable selectable />}
+    {gallery.id === 'alpy-2026' ? <AlpsGalleryStages gallery={gallery} Opening={GalleryOpening} />
+      : gallery.curatedPhotoIds?.length ? <GalleryPhotoSelection gallery={gallery} Opening={GalleryOpening} />
+      : <><GalleryOpening gallery={gallery} /><PhotoGrid gallery={gallery} eagerFirst={false} shareable selectable /></>}
     {gallery.films.length > 1 && <section id="filmy" className="cz-gallery-films" aria-labelledby="gallery-films-title"><h2 id="gallery-films-title">Filmy z wyprawy</h2><div>{gallery.films.map(film => <FilmLink key={film.id} href={film.url} target="_blank" rel="noreferrer"><span>{film.label} · {findFilm(film.id)?.duration}</span>{film.title}<span aria-hidden="true">▷</span></FilmLink>)}</div></section>}
-    <div className="cz-gallery-next"><span>Kolejna galeria</span><a href={galleryHref(next)}>{next.title} <span className="cz-gallery-year">{next.year}</span> ↗</a></div>
+    <RelatedGalleries gallery={gallery} />
   </GalleryShell>
 }

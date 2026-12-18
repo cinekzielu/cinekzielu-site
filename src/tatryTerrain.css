@@ -82,6 +82,50 @@
   color: #171412;
   border-color: #2b2113;
 }
+/* Retain the same 44px hit areas and positioning as the other terrain pins. */
+.is-place-atlas .cz-terrain-marker.has-photo > span {
+  width: 40px;
+  height: 40px;
+  isolation: isolate;
+  background: #191714;
+  color: #fff;
+  border: 2px solid #f1d299;
+  box-shadow: 0 0 0 1px #1a1713, 0 2px 6px #000b;
+}
+.cz-terrain-marker.has-photo img {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.cz-terrain-marker.has-photo svg {
+  position: absolute;
+  bottom: -3px;
+  right: -3px;
+  box-sizing: content-box;
+  padding: 3px;
+  border-radius: 50%;
+  color: #191714;
+  background: #f1d299;
+  box-shadow: 0 1px 3px #0009;
+}
+.is-place-atlas .cz-terrain-marker.has-photo.is-stack > span {
+  font-size: 15px;
+  border-style: double;
+  border-width: 3px;
+}
+.cz-terrain-marker.has-photo.is-stack img { opacity: .42; }
+.is-place-atlas .cz-terrain-marker.has-photo:is(.is-active, :hover, :focus-visible) > span {
+  border-color: #fff8eb;
+  box-shadow: 0 0 0 2px #191714, 0 0 0 4px #dbb573aa;
+}
+.cz-terrain-photo-dialog[data-single=true] :is(.cz-lightbox-bottom > button, .cz-lightbox-hint) { display: none; }
+.cz-terrain-photo-dialog[data-single=true] .cz-lightbox-bottom { justify-content: center; }
+.cz-terrain-photo-dialog .cz-lightbox-source { text-align: center; white-space: normal; }
 .is-place-atlas .cz-terrain-label {
   box-sizing: border-box;
   width: max-content;

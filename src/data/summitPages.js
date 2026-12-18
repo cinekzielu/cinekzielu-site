@@ -8,6 +8,12 @@ import { galleryHref, galleryLinkLabel } from './galleryNavigation.js'
 
 // These pages collect existing ascent records; they do not add new ascents or
 // infer summit dates from GPS recordings or trip photographs.
+const yearDescriptions = {
+  koscielec: {
+    2024: 'Z sierpniowego wejścia na Kościelec w 2024 roku mam zapis trasy.',
+    2026: 'W marcu 2026 wszedłem na Kościelec przez Żleb Zaruskiego.',
+  },
+}
 const descriptions = {
   gerlach: 'Moje wejścia na Gerlach: wrzesień 2024 i zima 2025. Są tu trasy GPX oraz kadry z zimowego wyjścia.',
   'baranie-rogi': 'Baranie Rogi zimą w 2025 i latem w 2026 roku. Zdjęcia, filmy i trasy z obu wejść.',
@@ -17,6 +23,9 @@ const descriptions = {
   rysy: 'Rysy podczas wyprawy z Wysoką i Gankiem w sierpniu 2026. Zdjęcia z całej wyprawy i wspólny zapis GPX.',
   triglav: 'Od Triglavu w Słowenii zaczęliśmy Across the Alps. Po zejściu ruszyliśmy pod Grossglockner.',
   grossglockner: 'Po Triglavie pojechaliśmy na Grossglockner. Górną część trasy przeszliśmy we mgle.',
+  krywan: 'Na Krywań wszedłem we wrześniu 2025. Z tego dnia wybrałem do galerii same krajobrazy.',
+  koscielec: 'Na Kościelcu byłem w sierpniu 2024 i w marcu 2026. Zdjęcia i filmy są z zimowego wejścia przez Żleb Zaruskiego.',
+  'zabi-kon': 'We wrześniu 2026 wszedłem na Żabiego Konia. Na zdjęciach widać, jak wąska jest ta grań.',
 }
 const tripById = new Map(expeditionPages.map(trip => [trip.id, trip]))
 const dufour = alpsStory.find(chapter => chapter.id === 'dufourspitze')
@@ -95,6 +104,9 @@ export function getSummitPageContent(id, year = 'all') {
     if (id === 'dufourspitze') scope = 'Zdjęcia etapu Dufourspitze; pełna galeria i zwiastun obejmują całą wyprawę Across the Alps.'
     else if (trip.gallery.mediaKind === 'video-frames') scope = 'Kadry z nagrań wyprawy.'
     else if (id === 'baranie-rogi') scope = 'Fotografie z całej wyprawy, obejmującej także Lodowy Szczyt.'
+    else if (id === 'krywan') scope = 'Skaliste granie, doliny i niskie słońce między drzewami.'
+    else if (id === 'koscielec') scope = 'Podejście po śniegu, wspinaczka w żlebie i powrót w stronę lasu.'
+    else if (id === 'zabi-kon') scope = 'Od porannego światła nad doliną po zdjęcie przy skrzynce na szczycie.'
     return {
       ...trip,
       photo: tripCover(trip, id),
@@ -107,5 +119,6 @@ export function getSummitPageContent(id, year = 'all') {
     .filter(film => !page.stage?.episode || film.youtubeId === page.stage.episode.youtubeId)
   const routes = summitRoutes(id, { year: selected })
   const years = [...new Set([...page.summit.ascents.map(ascent => ascent.year || 'unknown'), ...summitRoutes(id).map(route => route.sortDate.slice(0, 4))])].sort().reverse()
-  return { ...page, year: selected, ascents, trips, films, routes, years }
+  const description = yearDescriptions[id]?.[selected] ?? page.description
+  return { ...page, description, year: selected, ascents, trips, films, routes, years }
 }

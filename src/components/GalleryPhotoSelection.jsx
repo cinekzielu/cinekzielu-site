@@ -3,7 +3,7 @@ import { useInitialLocation } from '../PageLocation'
 import { curatedGalleryPhotos, gallerySelectionMode } from '../data/gallerySelection'
 import { PhotoGrid } from './PhotoGrid'
 
-export function GalleryPhotoSelection({ gallery }) {
+export function GalleryPhotoSelection({ gallery, Opening }) {
   const initial = useInitialLocation()
   const [mode, setMode] = useState(() => gallerySelectionMode(gallery, initial.search))
   useEffect(() => {
@@ -21,11 +21,13 @@ export function GalleryPhotoSelection({ gallery }) {
     window.history.pushState({}, '', url.pathname + url.search + url.hash)
     setMode(value)
   }
+  const selection = { ...gallery, photos }
   return <>
+    <Opening key={`cover-${mode}`} gallery={selection} />
     <div className="cz-gallery-selection">
       <div role="group" aria-label="Wybór fotografii"><button type="button" aria-pressed={mode === 'selected'} onClick={() => choose('selected')}>Wybrane · {selected.length}</button><button type="button" aria-pressed={mode === 'all'} onClick={() => choose('all')}>Cały weekend · {gallery.photos.length}</button></div>
       <p role="status">{mode === 'all' ? 'Fotografie z toru i z trybun.' : 'Wybrane fotografie z toru.'}</p>
     </div>
-    <PhotoGrid key={mode} gallery={{ ...gallery, photos }} shareable selectable />
+    <PhotoGrid key={mode} gallery={selection} eagerFirst={false} shareable selectable />
   </>
 }
