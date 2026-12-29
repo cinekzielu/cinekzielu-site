@@ -102,6 +102,13 @@ export const shareImages = {
     "height": 1489,
     "alt": "Marcin Zieliński na górskim szczycie"
   },
+  "gerlach-zima-2026": {
+    "src": "/share/gerlach-zima-2026.jpg",
+    "width": 1600,
+    "height": 1066,
+    "alt": "Podejście w głębokim śniegu pod rozświetloną granią Gerlacha",
+    "bytes": 177339
+  },
   "gerlach-zima-2025": {
     "src": "/share/gerlach-zima-2025.jpg",
     "width": 1600,

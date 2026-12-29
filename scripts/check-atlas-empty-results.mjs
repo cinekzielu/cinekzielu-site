@@ -25,7 +25,7 @@ try {
   // Real Tatry searches hidden by a valid year. Turning off the material-only
   // toggle cannot restore them; keeping the query and changing to all years can.
   const tatryNodes = atlasContentNodes.filter(node => node.parent === 'tatry')
-  for (const [query, year, id] of [['Łomnica', '2024', 'lomnica'], ['Gerlach', '2026', 'gerlach'], ['Staroleśny', '2025', 'starolesny-szczyt']]) {
+  for (const [query, year, id] of [['Łomnica', '2024', 'lomnica'], ['Krywań', '2026', 'krywan'], ['Staroleśny', '2025', 'starolesny-szczyt']]) {
     assert.equal(readAtlasYear(`?atlas=tatry&rok=${year}`), year)
     const matches = searchAtlasNodes(query, tatryNodes)
     assert(matches.some(node => node.id === id), query)

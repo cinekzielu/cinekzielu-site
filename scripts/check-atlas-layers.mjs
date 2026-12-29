@@ -61,18 +61,19 @@ for (const { id } of romaniaPlaces) {
   assert.equal(readAtlasYear(view.search), '2024')
 }
 assert(!all('rowery').includes('rysy'))
-assert.equal(all('zdjecia').matches.size, 40)
+assert.equal(all('zdjecia').matches.size, 41)
 assert(all('zdjecia').includes('hungaroring'))
 assert(!all('zdjecia').includes('toubkal'), 'Film frames do not qualify as photographs')
-assert(!all('zdjecia').includes('gerlach'), 'No photo gallery for Gerlach yet')
+assert(all('zdjecia').includes('gerlach'))
+assert(!filterAtlasLayers(['zdjecia'], '2025').matches.has('gerlach'))
 assert.deepEqual(filterAtlasLayers(['3d'], '2024').matches, new Set(['gerlach']))
-assert.deepEqual(filterAtlasLayers(['3d'], '2026').matches, new Set(['rysy', 'dufourspitze', 'grossglockner', 'triglav']))
+assert.deepEqual(filterAtlasLayers(['3d'], '2026').matches, new Set(['gerlach', 'rysy', 'dufourspitze', 'grossglockner', 'triglav']))
 assert.deepEqual(filterAtlasLayers(['szczyty'], 'undated').matches, new Set(['szatan', 'wysoka']))
 
 // Route-linked pins are not route totals. A recording may visit multiple places,
 // and the catalogue also contains walks without a dedicated summit marker.
 const regions = ['tatry', 'alpy', 'gorce', 'morocco-atlas']
-assert.equal(catalog.length, 42)
+assert.equal(catalog.length, 43)
 assert.equal(all('trasy').matches.size, 45)
 for (const year of ['all', '2024', '2025', '2026', 'undated']) {
   const tracks = regions.flatMap(scope => layerTracks(scope, year))
@@ -97,4 +98,4 @@ for (const year of ['all', '2024', '2025', '2026', 'undated']) {
     assert.equal(total, union.size, 'Border summits must not be counted twice')
   }
 }
-console.log('PASS: 6 layers, 315 year/layer combinations, 42 GPX recordings, 9 cycling places without GPX, share and camera round trips.')
+console.log('PASS: 6 layers, 315 year/layer combinations, 43 GPX recordings, 9 cycling places without GPX, share and camera round trips.')

@@ -48,7 +48,7 @@ export const summits = [
     orderDate: '2026-08', sequence: Number(chapter.number), tripHref: `/wyprawy/alpy-2026#alpy-${chapter.id}`,
   })], { range: 'Alpy', rangeName: 'Alpy', altitudeSource: `https://www.openstreetmap.org/node/${chapter.osmNode}` })),
   peak('toubkal', 'Toubkal', 4167, [visit('maroko-2025', null, ['BiWk6apjJOg'], { orderDate: '2025', date: '2025' })], { range: 'Atlas Wysoki', rangeName: 'Atlas Wysoki', altitudeSource: 'https://www.openstreetmap.org/node/87828608' }),
-  peak('gerlach', 'Gerlach', 2654, [visit('gerlach-zima-2025', 'zima'), recordedVisit('gerlach-2024', '2024-09-12', '12 września 2024')], { altitudeSource: 'https://www.tatry.sk/wp-content/uploads/2026/02/mapa-zima-2025-26.pdf' }),
+  peak('gerlach', 'Gerlach', 2654, [visit('gerlach-zima-2026', 'zima'), visit('gerlach-zima-2025', 'zima'), recordedVisit('gerlach-2024', '2024-09-12', '12 września 2024')], { altitudeSource: 'https://www.tatry.sk/wp-content/uploads/2026/02/mapa-zima-2025-26.pdf' }),
   peak('lomnica', 'Łomnica', 2634, [visit('durny-lomnica-2025', 'lato', ['zb8zqv8gpZk'])], { altitudeSource: tanap }),
   peak('durny-szczyt', 'Durny Szczyt', 2621, [visit('durny-lomnica-2025', 'lato', ['WGqn-Kley2w'])]),
   peak('lodowy-szczyt', 'Lodowy Szczyt', 2627, [visit('baranie-rogi-lodowy-szczyt-2026', 'lato', ['eB5BItG2tfk'], { sequence: 2 }), recordedVisit('lodowy-2025', '2025-02-22', '22 lutego 2025')], { altitudeSource: tanap }),

@@ -27,7 +27,7 @@ export const sitePages = [
   page('/szczyty', 'Moje szczyty — Cinek Zielu', 'Szczyty, na które wszedłem, latem i zimą. Daty wejść, zdjęcia, filmy i trasy z moich wypraw.', shareImages['konczysta-2026']),
   ...summitPages.map(item => page(item.path, item.title, item.description, ['video-frames', 'trip-photos'].includes(item.coverMediaKind) ? shareImages[item.coverTripId] : photoShareImage(item.cover))),
   page('/galerie', 'Galerie z wypraw — Cinek Zielu', `${galleryCollectionCount(photoGalleries)} z ${photoGalleries.length} wypraw. Moje zdjęcia z Alp, Tatr, Sycylii i Hungaroringu.`, shareImages['szwajcaria-2025']),
-  page('/trasy', 'Trasy GPX — atlas przejść | Cinek Zielu', `Moje przejścia w Tatrach, Alpach, Gorcach i Atlasie Wysokim. ${routeCatalog.length} tras GPX do obejrzenia na mapie i porównania.`, shareImages['alpy-2026']),
+  page('/trasy', 'Trasy GPX — atlas przejść | Cinek Zielu', `Moje przejścia w Tatrach, Alpach, Gorcach i Atlasie Wysokim. Na mapie możesz obejrzeć i porównać trasy GPX (${routeCatalog.length}).`, shareImages['alpy-2026']),
   page('/kierunki', 'Kierunki — kraje i pasma | Cinek Zielu', 'Moje wyjazdy według krajów i pasm górskich. Wybierz miejsce, żeby zobaczyć zdjęcia, filmy i trasy.', shareImages['szwajcaria-2025']),
   ...destinations.filter(item => !item.existing).map(item => page(`/kierunki/${item.id}`, `${item.name} — wyprawy i materiały | Cinek Zielu`, `${item.description} Zdjęcia, filmy i trasy z moich wyjazdów.`, shareImages[item.coverTrip])),
   page('/kierunki/tatry', 'Tatry — letnie i zimowe wyprawy | Cinek Zielu', 'Moje wyjścia w polskie i słowackie Tatry, latem i zimą. Zdjęcia, filmy, szczyty i trasy GPX.', shareImages['konczysta-2026']),
@@ -95,7 +95,8 @@ export function pageStructuredData(metadata) {
       '@type': 'ImageObject', '@id': SITE_ORIGIN + photo.full + '#image',
       contentUrl: SITE_ORIGIN + photo.full, thumbnailUrl: SITE_ORIGIN + photo.src,
       url: SITE_ORIGIN + photoSharePath(photo), name: photo.alt, caption: photo.alt,
-      width: image.width, height: image.height, creator: { '@id': person['@id'] }, creditText: author.name,
+      width: image.width, height: image.height,
+      ...(photo.credit ? { creditText: photo.credit } : { creator: { '@id': person['@id'] }, creditText: author.name }),
     }
   }
   const itemList = items => ({ '@type': 'ItemList', numberOfItems: items.length,

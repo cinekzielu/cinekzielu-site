@@ -29,5 +29,5 @@ for (const year of seasonYears) {
   console.log(`${year}: ${season.trips.length} trips, ${season.peaks.length} distinct peaks, ${season.ascents.length} ascents, ${season.photoCount} photographs, ${season.tracks.length} GPX`)
 }
 assert.equal(getSeason('2025').tracks.length,21)
-assert.equal(getSeason('2026').tracks.length,12)
+assert.equal(getSeason('2026').tracks.length,13)
 console.log('PASS: stage assignments, distinct year statistics, SEO/search.')

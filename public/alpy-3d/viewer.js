@@ -77,7 +77,10 @@ function updatePins(r){
  if(path&&state.track&&state.pos<.998){
   let q=at(state.pos);add(q,value(q[2]),'now')
  }
- if(state.label)p.pins.forEach((q,i)=>add(q,q[3],i===0?'summit':''));
+ if(state.label)p.pins.forEach((q,i)=>{
+  const point=state.k==='gerlach' && i===1 && path ? path[0] : q
+  add(point,q[3],i===0?'summit':'')
+ });
 }
 function at(pos){
  let i=path.findIndex(q=>q[3]>=pos*10000);if(i<1)return i===0?path[0]:path.at(-1);
@@ -335,7 +338,7 @@ function describe(k) {
  $('#track-label').textContent=k==='D'?'Ślad wejścia · dzień 2':k==='rysy'?'Ślad od Ganku':'Ślad podejścia'
  $('#passes').hidden=k!=='gerlach'
  for (const el of all('[data-pass]')) on(el,el.dataset.pass===trackId)
- $('#leg').innerHTML=k==='D'?ascentTitle:k==='rysy'?'Ganek <span>→</span> Wysoka <span>→</span> Rysy':k==='gerlach'?'Gerlach · '+(trackId==='gerlach-2024'?'wrzesień 2024':'zima 2025'):'Start GPS <span>→</span> '+p.name
+ $('#leg').innerHTML=k==='D'?ascentTitle:k==='rysy'?'Ganek <span>→</span> Wysoka <span>→</span> Rysy':k==='gerlach'?'Gerlach · '+$('#passes [aria-pressed=true]').textContent.toLowerCase():'Start GPS <span>→</span> '+p.name
  $('#ele').title=original?defaultEle:'Wysokość z modelu Copernicus DEM. Na końcu podano wysokość szczytu.'
  all('[data-k]').forEach(el=>on(el,el.dataset.k===k))
  $('h1').textContent=p.name;$('#range').textContent=p.range;$('#height').textContent=value(p.alt);$('#coords').textContent=p.coords
@@ -373,7 +376,7 @@ function fallback(e){
  unavailable=true;ready=false;play(false);spin(false);$('#loading').hidden=false;
  $('#v').hidden=true;$('#guide').hidden=true;
  $('#loading').textContent='Podgląd statyczny · model 3D wymaga WebGL 2 i dostępu do danych terenu.';$('#loading').style.cssText='inset:auto 0 6px;font-size:12px;text-align:center';
- $('#stage').style.background='url('+new URL((trackId==='gerlach-2024'?trackId:state.k)+'.jpg',import.meta.url)+') center/contain no-repeat';
+ $('#stage').style.background='url('+new URL((state.k==='gerlach'&&trackId!=='gerlach-zima-2025'?trackId:state.k)+'.jpg',import.meta.url)+') center/contain no-repeat';
  for(let q of all('.opts,.views,#player,#tools,.helper,#compass,#shadow'))q.hidden=true;
  $('#stage').style.inset='10px';pins.replaceChildren()
 }

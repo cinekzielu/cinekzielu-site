@@ -11,7 +11,7 @@ Sekcja `/szczyty/dufourspitze#model-3d` pojawia się po wejściach, przed fotogr
 
 ## Triglav, Grossglockner, Gerlach i Rysy
 
-Modele są dostępne w atlasie, przy odpowiednich profilach GPX i na stronach szczytów. Wspólny rejestr w `src/data/summitTerrains.js` wiąże rok, trasę i opcjonalny dzień. Wybór Gerlacha na mapie bez roku domyślnie pokazuje zimę 2025. Oba wejścia korzystają z tego samego podkładu satelitarnego. Zdjęcia satelitarne przedstawiają dzień przelotu, niezależnie od daty wejścia. W razie braku WebGL wyświetla się zapisany kadr modelu.
+Modele są dostępne w atlasie, przy odpowiednich profilach GPX i na stronach szczytów. Wspólny rejestr w `src/data/summitTerrains.js` wiąże rok, trasę i opcjonalny dzień. Wybór Gerlacha na mapie bez roku domyślnie pokazuje grudzień 2026. Wszystkie trzy wejścia korzystają z tego samego podkładu satelitarnego. Zdjęcia satelitarne przedstawiają dzień przelotu, niezależnie od daty wejścia. W razie braku WebGL wyświetla się zapisany kadr modelu.
 
 Dane źródłowe z [Copernicus DEM GLO-30](https://registry.opendata.aws/copernicus-dem/), wydanie 2021. Arkusze N46 E013, N47 E012, N49 E020. Model powierzchni ma rozdzielczość około 30 m. Siatki są interpolowane dwuliniowo w lokalnym odwzorowaniu poprzecznym Mercatora o skali 1, co 20 m. Wysokości w decymetrach zapisano jako Uint16 little-endian. Relief pochodzi z gradientu wysokości przy północno-zachodnim oświetleniu. Dwie kolejne warstwy to barwy wysokościowe i nachylenie obliczone z tego samego gradientu. Wygładzenie modelu szczególnie widać na graniach i przy szczytach. Wysokości na kartach i na końcu odtwarzania są wysokościami z rejestru szczytów.
 
@@ -21,7 +21,7 @@ Zdjęcia z [Sentinel-2 L2A](https://registry.opendata.aws/sentinel-2-l2a-cogs/) 
 | --- | --- | --- | --- |
 | Triglav | S2A_33TVM_20240825_0_L2A | 46.3945, 13.843 | triglav 0–771 |
 | Grossglockner | S2B_32TQT_20240731_0_L2A | 47.048, 12.695 | grossglockner 0–888 |
-| Gerlach | S2B_34UDV_20240814_0_L2A | 49.141, 20.125 | gerlach-2024 0–942 oraz gerlach-zima-2025 0–1113 |
+| Gerlach | S2B_34UDV_20240814_0_L2A | 49.141, 20.125 | gerlach-2024 0–942, gerlach-zima-2025 0–1113 oraz gerlach-zima-2026 0–1224 |
 | Rysy | S2B_34UDV_20240814_0_L2A | 49.1743, 20.095 | ganek-wysoka-rysy 1846–2366 |
 
 Na Rysach pokazano część od Ganku przez Wysoką do wierzchołka granicznego. Punkty skrajne wyznaczono według najmniejszej odległości od punktów atlasu. Żaden odcinek nie łączy osobnych segmentów. Próbki zachowują kolejność i dystans z zapisu. Widok służy wyłącznie do oglądania. Dane pobierane są lokalnie po otwarciu widoku.

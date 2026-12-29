@@ -40,7 +40,7 @@ export function GalleryOpening({ gallery, stage }) {
         <div className="cz-album-meta">
           <span><CalendarDays size={16} aria-hidden="true" />{date}</span>
           <span><Images size={16} aria-hidden="true" />{galleryItemCount(gallery)}</span>
-          {gallery.sourceLabel && <span>{gallery.sourceLabel}</span>}
+          {gallery.sourceLabel && !gallery.frameGallery && <span>{gallery.sourceLabel}</span>}
         </div>
       </div>
       <button type="button" ref={trigger} aria-haspopup="dialog" aria-label="Powiększ zdjęcie otwierające galerię" onClick={() => setCurrent(gallery.photos.indexOf(photo))}>
@@ -50,6 +50,7 @@ export function GalleryOpening({ gallery, stage }) {
     {current !== null && <PhotoViewer gallery={gallery} current={current} trigger={trigger} shareable
       onClose={() => setCurrent(null)} onStep={delta => setCurrent(i => (i + delta + gallery.photos.length) % gallery.photos.length)} />}
     <nav className="cz-album-links" aria-label="Materiały z wyprawy">
+      {gallery.frameGallery && <a href={tripHref + '#kadry'}><Play size={16} aria-hidden="true" />Kadry z nagrań</a>}
       <a href={tripHref}><Signpost size={17} aria-hidden="true" />{stage?.routeId ? 'O etapie' : 'O wyprawie'}</a>
       <GalleryLinks links={routes} icon={Route} label="Trasa GPX" plural="Trasy GPX" />
       <GalleryLinks links={pages} icon={Mountain} label={stage || pages[0]?.label === gallery.title ? 'O szczycie' : undefined} plural="Szczyty" />

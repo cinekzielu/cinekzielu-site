@@ -38,6 +38,7 @@ export function SimilarRoutes({ routeId }) {
 export function SummitRoutes({ summit, filters, expanded }) {
   const rows = summitRoutes(summit.id, filters)
   if (!rows.length) return null
+  const winters = rows.filter(row => routeSeason(row.id) === 'zima')
   return <details className="cz-summit-routes" open={expanded}>
     <summary>Przejścia z GPS <span>{rows.length}</span></summary>
     <p>Daty dotyczą zapisów GPS; materiały z opisanych wejść są powyżej.</p>
@@ -45,6 +46,7 @@ export function SummitRoutes({ summit, filters, expanded }) {
       <div><span className="cz-related-date">{tripRoutes[row.id].dates}</span><h3><a href={routeLink(row.id)}>{tripRoutes[row.id].title}</a></h3><Metrics row={row} /></div>
       <nav aria-label={`GPS: ${tripRoutes[row.id].title}`}><a href={routeLink(row.id)}>Profil trasy ↗</a>{row.trip && <a href={`/wyprawy/${row.trip}#${tripRoutes[row.id].anchor}`}>Trasa w wyprawie ↗</a>}</nav>
     </article>)}</div>
+    {rows.length > 2 && winters.length === 2 && <a className="cz-summit-routes-compare" href={summitCompareLink(summit.id, winters[0].id, winters[1].id)}>Porównaj zimowe przejścia ↗</a>}
     {rows.length === 2 && <><a className="cz-summit-routes-compare" href={summitCompareLink(summit.id, rows[0].id, rows[1].id)}>Porównaj te przejścia ↗</a><p>W zapisie wielodniowym porównanie wybiera dzień z tym szczytem.</p></>}
   </details>
 }

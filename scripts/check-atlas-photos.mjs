@@ -34,10 +34,12 @@ for (const year of ['all', '2024', '2025', '2026', 'undated']) {
   }
 }
 for (const src of sources) assert(existsSync('public' + src), 'Missing asset ' + src)
-assert(!world.has('gerlach') && !world.has('toubkal') && !world.has('matterhorn'))
+assert(world.has('gerlach') && !world.has('toubkal') && !world.has('matterhorn'))
 assert(!atlasPhotoPlaces('tatry', '2025').has('baranie-rogi'), 'Winter video stills are not photographs')
 assert(atlasPhotoPlaces('tatry', '2025').get('swinica').photos.every(photo => photo.sourceHref === '/galerie/swinica-2025'))
 const files = id => world.get(id).photos.map(photo => photo.full)
+assert.deepEqual(files('gerlach'), originals('gerlach-zima-2026').map(photo => photo.full))
+assert(!atlasPhotoPlaces('tatry', '2025').has('gerlach'))
 assert.deepEqual(files('krywan'), originals('krywan-2025').map(photo => photo.full))
 for (const [id, day] of [['baranie-rogi', 0], ['lodowa-kopa', 1], ['lodowy-szczyt', 1]]) {
   assert.deepEqual(files(id), baraniePhotoStory[day].photos.map(photo => photo.full))

@@ -14,7 +14,7 @@ import { shareImages } from '../src/data/shareImages.js'
 
 const root = new URL('../public/', import.meta.url)
 const photos = photoGalleries.flatMap(gallery => gallery.photos.map(photo => ({ gallery, photo })))
-assert.equal(sitePages.length, 54 + summitPages.length, 'Canonical inventory includes the published photo wall; share views do not')
+assert.equal(sitePages.length, 56 + summitPages.length, 'Canonical inventory includes the published photo wall; share views do not')
 assert.equal(sharePages.length, photos.length + photographyCollections.length + sharedAtlasIds.length)
 assert.equal(new Set(sharePages.map(page => page.path)).size, sharePages.length)
 assert.equal(sharePageMetadata.length, sharePages.length)
@@ -30,7 +30,6 @@ function webpDimensions(bytes) {
   throw new Error(`Unexpected WebP chunk ${chunk}`)
 }
 const summitShareExports = {
-  gerlach: 'gerlach-zima-2025',
   lomnica: 'durny-lomnica-2025',
   wysoka: 'wysoka-ganek-rysy-2026',
   rysy: 'wysoka-ganek-rysy-2026',
@@ -135,8 +134,10 @@ for (const gallery of photoGalleries) {
   assert.equal(schema.mainEntity.numberOfItems, gallery.photos.length)
   schema.image.forEach((image, index) => {
     assert.equal(image.contentUrl, SITE_ORIGIN + gallery.photos[index].full)
-    assert.equal(image.creditText, author.name)
-    assert.equal(image.creator['@id'], home.author['@id'])
+    const credit = gallery.photos[index].credit
+    assert.equal(image.creditText, credit || author.name)
+    if (credit) assert.equal(image.creator, undefined)
+    else assert.equal(image.creator['@id'], home.author['@id'])
     assert(!image.license && !image.acquireLicensePage, 'No unapproved licensing or shop claims')
   })
 }

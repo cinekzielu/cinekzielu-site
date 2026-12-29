@@ -29,7 +29,7 @@ for (const id of ['etna', 'matterhorn', 'saxer-lucke', 'liptowskie-mury']) asser
 const heights = select({}).map(peak => peak.altitude)
 assert.deepEqual(heights, [...heights].sort((a, b) => b - a))
 assert.equal(select({})[0].id, 'dufourspitze')
-assert.equal(select({ sort: 'latest' })[0].id, 'zabi-kon')
+assert.equal(select({ sort: 'latest' })[0].id, 'gerlach')
 assert.equal(select({ sort: 'latest' }).at(-1).id, 'szatan')
 assert.equal(select({ query: 'Baranie', year: '2025', season: 'lato' }).length, 0)
 assert.equal(select({ query: 'Baranie', year: '2026', season: 'zima' }).length, 0)
