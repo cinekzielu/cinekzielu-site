@@ -11,6 +11,7 @@ import catalog from './routeCatalog.json' with { type: 'json' }
 // The wide crop is independent of the gallery grid and of its public photo numbers.
 // The three suggestions follow the subject, terrain or mood of the photographs.
 const editorial = {
+  'gerlach-zima-2026': ['gerlach-zima-2026-06', '50% 55%', ['koscielec-2026', 'konczysta-2026', 'turbacz-2026']],
   'hungaroring-2026': ['hungaroring-27', '55% 69%', ['katania-2026', 'szwajcaria-2025', 'alpy-2026']],
   'katania-2026': ['catania-23', '65% 41%', ['szwajcaria-2025', 'hungaroring-2026', 'alpy-2026']],
   'szwajcaria-2025': ['szwajcaria-18', '70% 59%', ['alpy-2026', 'katania-2026', 'szpiglasowy-wierch-2025']],
@@ -55,7 +56,7 @@ export function galleryContext(gallery, stage) {
   }
   const trip = findExpeditionPage(gallery.id)
   const peaks = summits.filter(s => s.ascents.some(a => a.tripId === gallery.id))
-  const subject = peaks.find(s => s.name === gallery.title)
+  const subject = peaks.find(s => s.name === gallery.title || (s.id === gallery.mapNodeId && gallery.title === s.name + ' zimą'))
   const pages = peaks.map(s => ({ label: s.name, href: summitPageHref(s.id, String(gallery.year)) })).filter(s => s.href)
   const routes = catalog.filter(row => row.trip === gallery.id).reverse()
     .map(({ id }) => ({ label: tripRoutes[id].title, href: routeLink(id) }))

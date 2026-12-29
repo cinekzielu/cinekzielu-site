@@ -137,7 +137,7 @@ export function RouteCatalog() {
     requestAnimationFrame(() => { mapSection.current?.scrollIntoView({ behavior: 'instant', block: 'start' }); mapSection.current?.focus({ preventScroll: true }) })
   }
   return <CollectionShell section="wyprawy" detail className="cz-routes">
-    <div className="cz-gallery-intro"><h1>Trasy</h1><span className="cz-gallery-count">{catalog.length} tras GPX · {routeRegions.join(' · ')}</span></div>
+    <div className="cz-gallery-intro"><h1>Trasy</h1><span className="cz-gallery-count">Trasy GPX · {catalog.length} · {routeRegions.join(' · ')}</span></div>
     <p className="cz-route-catalog-intro">Zobacz przebieg trasy na mapie albo porównaj dwa profile wysokości.</p>
     <RouteLinkNotice search={searchRef.current} outsideArea={areaReady && Boolean(requestedSelected) && !selected} />
     <ComparisonPicks state={state} onSelect={pick => openComparison({ compare: pick.compare, compareDays: pick.compareDays })} />

@@ -846,5 +846,27 @@
       "lng": 19.878003
     },
     "trip": null
+  },
+  {
+    "id": "gerlach-zima-2026",
+    "title": "Gerlach w grudniu",
+    "anchor": "trasa-gerlach-zima-2026",
+    "dates": "27 grudnia 2026",
+    "intro": "Przez Dolinę Batyżowiecką na Gerlach i z powrotem. Całe wyjście zajęło nam niecałe 12 godzin.",
+    "peaks": [
+      {
+        "id": "gerlach",
+        "name": "Gerlach",
+        "altitude": 2654,
+        "lat": 49.1640319,
+        "lng": 20.1340595,
+        "source": "https://www.tatry.sk/wp-content/uploads/2026/02/mapa-zima-2025-26.pdf"
+      }
+    ],
+    "marker": {
+      "lat": 49.118068,
+      "lng": 20.124212
+    },
+    "trip": "gerlach-zima-2026"
   }
 ]

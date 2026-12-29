@@ -42,7 +42,7 @@ const imagePages = photoGalleries.flatMap(gallery => gallery.photos.map(photo =>
     path: `/udostepnij/zdjecie/${gallery.id}/${photoId}`,
     kind: 'photo', galleryId: gallery.id, photoId,
     title: `${gallery.title} ${gallery.year} — fotografia | Cinek Zielu`,
-    description: `${photo.alt}. Fotografia Marcina Zielińskiego z kolekcji ${gallery.title} ${gallery.year}.`,
+    description: photo.credit ? `${photo.alt}. ${photo.credit}.` : `${photo.alt}. Fotografia Marcina Zielińskiego z kolekcji ${gallery.title} ${gallery.year}.`,
     image: photoShareImage(photo),
     view: { pathname: `/galerie/${gallery.id}`, search: `?zdjecie=${encodeURIComponent(photoId)}` },
   }

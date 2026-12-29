@@ -7,9 +7,9 @@ import { sitePages } from '../src/data/siteMetadata.js'
 import { resolveFilmLink } from '../src/data/videoPlayer.js'
 
 const all = getTatryDestination()
-assert.equal(all.trips.length,14)
-assert.equal(all.photoCount,120)
-assert.equal(all.tracks.length,29)
+assert.equal(all.trips.length,15)
+assert.equal(all.photoCount,141)
+assert.equal(all.tracks.length,30)
 assert.equal(all.films.length,16)
 assert.equal(all.peaks.length,32)
 assert(all.galleries.every(g => !['video-frames','trip-photos'].includes(g.mediaKind)))
@@ -35,6 +35,10 @@ assert.equal(undated.peaks.length,2)
 assert.equal(undated.tracks.length,0)
 assert(!all.peaks.some(p=>p.id==='matterhorn'))
 
+const gerlach = getTatryDestination({year:'2026',season:'zima'})
+assert(gerlach.trips.some(t => t.id === 'gerlach-zima-2026'))
+assert(gerlach.tracks.some(t => t.id === 'gerlach-zima-2026'))
+assert(searchSite('Gerlach Sony A6700').some(i => i.id === 'expedition:gerlach-zima-2026'))
 const winter = searchSite('Baranie zima 2025')
 assert(winter.some(i=>i.id==='expedition:baranie-rogi-zima-2025'))
 assert(!winter.some(i=>i.id.includes('lato-2026')))

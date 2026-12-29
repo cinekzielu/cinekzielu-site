@@ -53,4 +53,4 @@ for (const row of catalog) {
 const source = await readFile(new URL('../src/components/RouteCard.jsx', import.meta.url), 'utf8')
 assert(source.includes('id="route-card-description"'))
 assert(source.includes('aria-describedby="route-card-description"'))
-console.log('PASS: 42 card descriptions agree with GPS/catalog and drawing text, complete-day scope, unknown summits, filtered totals, deduplication, geometries and recording gaps. No browser or pixel QA.')
+console.log('PASS: 43 card descriptions agree with GPS/catalog and drawing text, complete-day scope, unknown summits, filtered totals, deduplication, geometries and recording gaps. No browser or pixel QA.')

@@ -3,6 +3,11 @@ import { galleryData } from './galleryData.js'
 // Dates come from reviewed photo metadata; years also match the approved galleries.
 // Route wording comes from verified film titles or the owner's description.
 const details = {
+  'gerlach-zima-2026': {
+    sortDate: '2026-12-27',
+    region: 'Tatry Wysokie', date: '27 grudnia 2026', kind: 'Zimowe wejście',
+    description: 'Trzeci raz na Gerlachu, drugi raz zimą.',
+  },
   'mieguszowiecki-posrednia-gran-2025': {
     sortDate: '2025-07-05', region: 'Tatry Wysokie', date: '5–6 lipca 2025', kind: 'Dwa dni w Tatrach',
     description: 'Dwa dni w Tatrach: Mięguszowiecki Szczyt Wielki i Pośrednia Grań. Z każdego wejścia jest osobny film.',

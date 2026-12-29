@@ -173,6 +173,7 @@ export function PhotoViewer({ gallery, current, onStep, onClose, shareable, trig
         <a href={source.trip} title="O wyprawie">{source.label} ↗</a>
         <a href={source.map} aria-label="Na mapie" title={source.label + ' na mapie'}><MapPinned size={17} aria-hidden="true" /><span>Na mapie</span></a>
       </div> : <span className="cz-lightbox-hint">{zoom > 1 ? 'Przeciągnij zdjęcie lub użyj strzałek' : 'Przesuń, użyj strzałek lub powiększ +'}</span>}
+      {photo.credit && <span className="cz-lightbox-source">{photo.credit}</span>}
       {photo.sourceHref && photo.sourceHref !== source?.trip && <a className="cz-lightbox-source" href={photo.sourceHref}>{photo.sourceLabel} ↗</a>}
     </div><button type="button" onClick={() => step(1)} aria-label={frames ? 'Następny kadr' : 'Następne zdjęcie'}>→</button>
       {source && <PhotoOptions terrain={source.terrain} wallpaper={source.wallpaper}

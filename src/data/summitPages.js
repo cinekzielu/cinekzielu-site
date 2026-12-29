@@ -9,6 +9,11 @@ import { galleryHref, galleryLinkLabel } from './galleryNavigation.js'
 // These pages collect existing ascent records; they do not add new ascents or
 // infer summit dates from GPS recordings or trip photographs.
 const yearDescriptions = {
+  gerlach: {
+    2024: 'We wrześniu 2024 wszedłem na Gerlach po raz pierwszy. Z tego dnia mam zapis trasy.',
+    2025: 'Na pierwsze zimowe wejście w styczniu 2025 zabrałem pożyczoną kamerę GoPro.',
+    2026: '27 grudnia 2026 wróciłem na Gerlach przez Dolinę Batyżowiecką. Tym razem nagrywałem aparatem Sony A6700.',
+  },
   koscielec: {
     2024: 'Z sierpniowego wejścia na Kościelec w 2024 roku mam zapis trasy.',
     2026: 'W marcu 2026 wszedłem na Kościelec przez Żleb Zaruskiego.',
@@ -23,7 +28,7 @@ const yearDescriptions = {
   },
 }
 const descriptions = {
-  gerlach: 'Moje wejścia na Gerlach: wrzesień 2024 i zima 2025. Są tu trasy GPX oraz kadry z zimowego wyjścia.',
+  gerlach: 'Pierwszy raz wszedłem na Gerlach we wrześniu 2024. Później wróciłem tu dwa razy zimą, w styczniu 2025 i w grudniu 2026.',
   'baranie-rogi': 'Baranie Rogi zimą w 2025 i latem w 2026 roku. Zdjęcia, filmy i trasy z obu wejść.',
   dufourspitze: 'Dufourspitze podczas Across the Alps 2026. Zdjęcia i trasa z trzech dni: podejścia, wejścia na szczyt i powrotu.',
   lomnica: 'Letnie wejście na Łomnicę podczas wyprawy na Durny Szczyt i Łomnicę w czerwcu 2025. Film, kadry z nagrań i trasa GPX.',
@@ -125,7 +130,9 @@ export function getSummitPageContent(id, year = 'all') {
     else if (tripId === 'swinica-2025') scope = 'Zdjęcia z lipcowego wyjazdu na Kasprowy Wierch i Świnicę.'
     else if (tripId === 'szpiglasowy-wierch-2025') scope = 'Tatrzańskie stawy i panorama ze Szpiglasowego Wierchu.'
     else if (id === 'konczysta') scope = 'Podejście po śniegu i przejście granią we mgle.'
-    else if (trip.gallery.mediaKind === 'video-frames') scope = 'Kadry z nagrań wyprawy.'
+    else if (trip.gallery.mediaKind === 'video-frames') scope = trip.gallery.sourceLabel
+      ? `Kadry z nagrań · ${trip.gallery.sourceLabel}`
+      : 'Kadry z nagrań wyprawy.'
     else if (id === 'baranie-rogi') scope = 'Fotografie z całej wyprawy, obejmującej także Lodowy Szczyt.'
     else if (id === 'krywan') scope = 'Skaliste granie, doliny i niskie słońce między drzewami.'
     else if (id === 'koscielec') scope = 'Podejście po śniegu, wspinaczka w żlebie i powrót w stronę lasu.'

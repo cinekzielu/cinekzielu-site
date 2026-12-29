@@ -134,6 +134,7 @@ export const terrain = {
       ]
     ],
     "tracks": [
+      "gerlach-zima-2026",
       "gerlach-zima-2025",
       "gerlach-2024"
     ],

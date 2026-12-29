@@ -41,7 +41,7 @@ for (const m of searchModels) {
     assert(result.href.endsWith('?rok=' + year + '#model-3d'))
   }
 }
-assert(!searchSite('Gerlach 3D 2026').some(item => item.kind === 'model'))
+assert.equal(searchSite('Gerlach 3D 2026').find(item => item.kind === 'model')?.viewer, '/alpy-3d/index.html#gerlach-zima-2026')
 assert.equal(homeUpdates.length, 3)
 assert(!shortcuts.some(item => item.id === 'studio'))
 assert(!homeUpdates.some(item => item.id === 'photo-studio'))

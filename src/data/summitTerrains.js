@@ -20,8 +20,9 @@ const models = {
   },
   gerlach: {
     area: 'Tatry Wysokie · Słowacja',
-    description: 'Na Gerlach wchodziłem we wrześniu 2024 i zimą 2025. Wybierz na modelu jeden z dwóch śladów.',
+    description: 'Porównaj trzy podejścia na Gerlach. W modelu możesz przełączać się między wrześniem 2024, styczniem 2025 i grudniem 2026.',
     visits: [
+      { year: '2026', route: 'gerlach-zima-2026', caption: 'Gerlach · grudzień 2026' },
       { year: '2025', route: 'gerlach-zima-2025', caption: 'Gerlach · zima 2025' },
       { year: '2024', route: 'gerlach-2024', caption: 'Gerlach · wrzesień 2024' },
     ],
@@ -41,7 +42,7 @@ export function terrainForSummit(id, year = 'all') {
   const slug = id === 'gerlach' ? visit.route : id
   return {
     ...model,
-    poster: '/alpy-3d/' + (slug === 'gerlach-2024' ? slug : model.poster || id) + '.jpg',
+    poster: '/alpy-3d/' + (id === 'gerlach' && slug !== 'gerlach-zima-2025' ? slug : model.poster || id) + '.jpg',
     credit: model.credit || 'Copernicus DEM · Sentinel-2',
     viewer: '/alpy-3d/index.html#' + slug,
     caption: visit?.caption,

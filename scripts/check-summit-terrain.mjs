@@ -69,15 +69,17 @@ const cos = Math.cos(angle), sin = Math.sin(angle)
 const rotated = local.map(([x, y]) => [startX + x*cos - y*sin, startY - x*sin - y*cos])
 assert(overlay.every(([x,y]) => rotated.some(([a,b]) => Math.hypot(x-a,y-b) < 12)), 'Overlay follows day two')
 
-// Independent route matching, including both Gerlach recordings and the Rysy traverse.
+// Independent route matching, including all three Gerlach recordings and the Rysy traverse.
 const ranges = {
   triglav: [0,771], grossglockner: [0,888], 'gerlach-2024': [0,942],
-  'gerlach-zima-2025': [0,1113], 'ganek-wysoka-rysy': [1846,2366],
+  'gerlach-zima-2026': [0,1224], 'gerlach-zima-2025': [0,1113], 'ganek-wysoka-rysy': [1846,2366],
 }
 assert.deepEqual(Object.keys(terrain).sort(), ['gerlach','grossglockner','rysy','triglav'])
 assert(!terrainForSummit('matterhorn', '2026'))
 assert(terrainForSummit('matterhorn').viewer.endsWith('#matterhorn'))
-assert(!terrainForSummit('gerlach', '2026'))
+assert.equal(terrainForSummit('gerlach', '2026').viewer, terrainForRoute('gerlach-zima-2026').viewer)
+assert.equal(terrainForSummit('gerlach').viewer, '/alpy-3d/index.html#gerlach-zima-2026')
+assert.equal(new Set(['2024', '2025', '2026'].map(year => terrainForSummit('gerlach', year).poster)).size, 3)
 assert(!terrainForSummit('wysoka'))
 assert(!terrainForRoute('zugspitze'))
 assert(!terrainForRoute('dufourspitze','1') && !terrainForRoute('dufourspitze','3'))
@@ -116,4 +118,4 @@ for (const [id,p] of Object.entries(terrain)) {
     assert(Math.hypot(path.at(-1)[0]-sx,path.at(-1)[1]-sy)<12)
   }
 }
-console.log('Summit terrain OK: six models, 24 layers, five summit pages, six GPS overlays, year/day scoping.')
+console.log('Summit terrain OK: six models, 24 layers, five summit pages, seven GPS overlays, year/day scoping.')

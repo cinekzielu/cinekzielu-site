@@ -1,6 +1,7 @@
 // Reviewed web exports only; original files and private source paths stay outside this project.
 import { moroccoGallery } from './moroccoGallery.js'
 import { alpsEpisodes } from './alpsEpisodes.js'
+import { gerlach2026Gallery } from './gerlach2026Gallery.js'
 import { gerlachGallery } from './gerlachGallery.js'
 import { baranieWinterGallery } from './baranieWinterGallery.js'
 import { kiezmarskiWinterGallery } from './kiezmarskiWinterGallery.js'
@@ -11,6 +12,7 @@ import { romaniaGallery } from './romaniaGallery.js'
 import { mswPosredniaGallery } from './mswPosredniaGallery.js'
 import { wysokaGanekRysyGallery } from './wysokaGanekRysyGallery.js'
 export const galleryData = [
+  gerlach2026Gallery,
   mswPosredniaGallery,
   wysokaGanekRysyGallery,
   durnyLomnicaGallery,

@@ -7,7 +7,7 @@ import { searchSite } from '../src/data/siteSearch.js'
 import { sharePages } from '../src/data/sharePages.js'
 
 assert.equal(summits.length,43)
-assert.equal(summits.flatMap(peak => peak.ascents).length,50)
+assert.equal(summits.flatMap(peak => peak.ascents).length,51)
 for (const peak of plannedSummits) {
   assert(!summits.some(done => done.id === peak.id),'A goal is not a completed ascent')
   assert.equal(atlasNodeById[peak.id].status,'planned')
@@ -26,4 +26,4 @@ for (const peak of plannedSummits) {
 }
 assert.equal(plannedSummits[0].elevation,4478)
 assert.equal(plannedSummits[0].coordinateRecord,149915)
-console.log('PASS: goals isolated from 43 summits/50 ascents and media; country/region pins, year filters, search and share status.')
+console.log('PASS: goals isolated from 43 summits/51 ascents and media; country/region pins, year filters, search and share status.')
