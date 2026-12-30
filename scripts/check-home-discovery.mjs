@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
-import { comparisonPreview, homeUpdates } from '../src/data/homeUpdates.js'
+import { comparisonPreview, homeUpdateArchive, homeUpdates } from '../src/data/homeUpdates.js'
 import { searchSite } from '../src/data/siteSearch.js'
 import { searchPhotos, searchModels, shortcuts } from '../src/data/discoverySearch.js'
 import { photoGalleries } from '../src/data/galleryData.js'
@@ -43,6 +43,12 @@ for (const m of searchModels) {
 }
 assert.equal(searchSite('Gerlach 3D 2026').find(item => item.kind === 'model')?.viewer, '/alpy-3d/index.html#gerlach-zima-2026')
 assert.equal(homeUpdates.length, 3)
+assert.deepEqual(homeUpdates, homeUpdateArchive.slice(0, 3))
+const gerlach = homeUpdates[0]
+assert.equal(gerlach.href, '/wyprawy/gerlach-zima-2026')
+assert.equal(gerlach.publishedAt, '2026-12-29')
+assert.equal(gerlach.description, 'Trzeci raz na Gerlachu, drugi raz zimą.')
+assert.equal(gerlach.photo.src, galleries.get('/galerie/gerlach-zima-2026').coverImage)
 assert(!shortcuts.some(item => item.id === 'studio'))
 assert(!homeUpdates.some(item => item.id === 'photo-studio'))
 assert(homeUpdates.some(item => item.id === 'alps-exhibition' && item.href === shortcuts.find(s => s.id === 'exhibition').href))

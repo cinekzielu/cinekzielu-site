@@ -1,4 +1,5 @@
 import { alpsEpisodes } from './alpsEpisodes.js'
+import { expeditionHref, findExpeditionPage } from './expeditionPages.js'
 import { photoGalleries } from './galleryData.js'
 import { portfolioPhotos } from './portfolioData.js'
 import { alpsExhibition, alpsExhibitionHref } from './alpsExhibition.js'
@@ -6,9 +7,8 @@ import { editHref } from './photoSettings.js'
 import { wallpaperSets } from './wallpapers.js'
 
 const hungaroring = photoGalleries.find(gallery => gallery.id === 'hungaroring-2026')
+const gerlach = findExpeditionPage('gerlach-zima-2026')
 
-// Dates describe film publication on YouTube or photo updates on the site, not the trip date.
-// Keep this a short editorial selection of material updates; copy fixes are omitted.
 const previewId = 'hungaroring-29'
 export const comparisonPreview = {
   label: 'Hungaroring',
@@ -17,7 +17,18 @@ export const comparisonPreview = {
   href: editHref(previewId),
 }
 
-export const homeUpdates = [
+// Use the publication date on the site or YouTube. Omit minor copy edits.
+export const homeUpdateArchive = [
+  {
+    id: gerlach.id,
+    publishedAt: '2026-12-29',
+    kind: 'expedition',
+    label: 'Nowa wyprawa',
+    title: `${gerlach.title} ${gerlach.year}`,
+    description: gerlach.description,
+    href: expeditionHref(gerlach),
+    photo: gerlach.gallery.photos.find(photo => photo.src === gerlach.gallery.coverImage),
+  },
   {
     id: 'alps-exhibition',
     publishedAt: '2026-12-18',
@@ -83,4 +94,6 @@ export const homeUpdates = [
     action: 'Zobacz portfolio',
     photo: portfolioPhotos.find(photo => photo.sourceHref === '/galerie/katania-2026'),
   },
-].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)).slice(0, 3)
+].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+
+export const homeUpdates = homeUpdateArchive.slice(0, 3)

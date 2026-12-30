@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react'
-import { ArrowUpRight, Play, ChartNoAxesColumn, GalleryHorizontalEnd, MonitorSmartphone } from 'lucide-react'
+import { ArrowUpRight, Play, ChartNoAxesColumn, GalleryHorizontalEnd, MonitorSmartphone, Mountain } from 'lucide-react'
 import { PhotoDevelopPreview } from './PhotoDevelop'
 import { TerrainButton } from './SummitTerrain'
 import { comparisonPreview, homeUpdates } from '../data/homeUpdates'
@@ -36,7 +36,9 @@ export function HomeUpdates() {
       </figure>
       <ol className="cz-home-updates-list">
         {homeUpdates.map(update => {
-          const Icon = update.id === 'alps-exhibition' ? GalleryHorizontalEnd : update.id === 'wallpapers' ? MonitorSmartphone : null
+          const Icon = update.kind === 'expedition' ? Mountain
+            : update.id === 'alps-exhibition' ? GalleryHorizontalEnd
+            : update.id === 'wallpapers' ? MonitorSmartphone : null
           const Link = update.kind === 'film' ? FilmLink : 'a'
           return <li key={update.id}>
             <Link href={update.href} className="cz-home-update" aria-labelledby={`${update.id}-title`} aria-describedby={`${update.id}-meta ${update.id}-description`}>
