@@ -3,7 +3,7 @@ import { filmCatalog, filterFilms, findFilm } from '../src/data/filmCatalog.js'
 import { defaultFilmFilters, filmLengths, filmDurationSeconds, readFilmFilters, filmLibraryHref, filterFilmLibrary } from '../src/data/filmLibrary.js'
 import { searchSite } from '../src/data/siteSearch.js'
 import { getAtlasMaterials, atlasNodeById, atlasFilmLibraryHref } from '../src/data/atlasContent.js'
-import { homeUpdates } from '../src/data/homeUpdates.js'
+import { homeUpdateArchive } from '../src/data/homeUpdates.js'
 import { getDestination } from '../src/data/destinations.js'
 import { resolveFilmLink } from '../src/data/videoPlayer.js'
 
@@ -51,7 +51,7 @@ assert.equal(filmCatalog.filter(film => film.youtubeId === grossglockner.youtube
 assert.equal(grossglockner.publishedAt, '2026-12-03')
 assert.equal(filmDurationSeconds(grossglockner.duration), 2944)
 assert.equal(grossglockner.series, 'Across the Alps · 02/05')
-assert.equal(homeUpdates.find(item => item.kind === 'film')?.href, grossglockner.youtubeUrl)
+assert.equal(homeUpdateArchive.find(item => item.id === 'grossglockner-episode-two' && item.kind === 'film')?.href, grossglockner.youtubeUrl)
 assert.equal(atlasFilmLibraryHref('austria'), '/filmy?miejsce=austria')
 assert.equal(readFilmFilters('?miejsce=austria').region, 'austria')
 for (const region of ['austria', 'alpy']) {
